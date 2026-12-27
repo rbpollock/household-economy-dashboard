@@ -670,6 +670,10 @@ class Handler(BaseHTTPRequestHandler):
                 with open(os.path.join(BASE, "v2.html"), "rb") as f:
                     self._send(200, f.read(), "text/html; charset=utf-8")
                 return
+            if path in ("/localization", "/localization.html"):
+                with open(os.path.join(BASE, "localization.html"), "rb") as f:
+                    self._send(200, f.read(), "text/html; charset=utf-8")
+                return
             if path == "/model.js":
                 with open(os.path.join(BASE, "model.js"), "rb") as f:
                     self._send(200, f.read(), "application/javascript; charset=utf-8")

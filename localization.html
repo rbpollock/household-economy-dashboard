@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Zero Leakage — What would it take?</title>
+<link rel="stylesheet" href="/theme.css" />
+<style>
+  .leak-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+  .leak-card{background:var(--paper);border:1px solid var(--line);padding:16px}
+  .leak-card .n{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:34px;line-height:1;color:var(--red)}
+  .leak-card .t{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-top:7px}
+  .leak-card p{font-size:11px;line-height:1.45;margin:6px 0 0}
+  .planner{overflow-x:auto}
+  .planner table{min-width:900px}
+  .planner td{vertical-align:middle}
+  .planner input[type=range]{min-width:110px;accent-color:var(--red)}
+  .diff{letter-spacing:1px;color:var(--red);font-size:10px;white-space:nowrap}
+  .row-note{font-size:10px;color:var(--muted);line-height:1.35;margin-top:3px}
+  .hard-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+  .hard{background:var(--paper);border:1px solid var(--line);padding:15px}
+  .hard h4{margin:0 0 5px;font-size:12px}
+  .hard p{font-size:11px;line-height:1.45;margin:0;color:#4b4539}
+  .checklist{columns:2;column-gap:28px;font-size:11.5px;line-height:1.5;color:#3f392f}
+  .checklist p{break-inside:avoid;margin:0 0 8px}
+  .big-callout{background:#fbf6e8;border-left:3px solid var(--red);padding:14px 16px;font-size:12.5px;line-height:1.55;margin:14px 0}
+  @media(max-width:800px){.leak-grid{grid-template-columns:1fr}.hard-grid{grid-template-columns:1fr}.checklist{columns:1}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="mark">■</span>Kitchen-Table Economy</div>
+    <nav class="pnav">
+      <a href="/">Live dashboard</a>
+      <a href="/transition">Transition model</a>
+      <a href="/v2">Model v2</a>
+      <a href="/localization" class="active">Zero leakage</a>
+    </nav>
+    <span class="tag">LOCALIZATION LAB · ILLUSTRATIVE</span>
+  </div>
+</div>
+
+<main class="page">
+  <header>
+    <div class="kicker">Localization lab</div>
+    <h1>Zero leakage</h1>
+    <p class="deck">What would it take to eliminate spending that leaves the local economy for large corporations, multinationals, big ag and national brands? The honest answer: ownership can be localized much further than production; complete supply-chain localization is impossible for many goods without autarky, rationing and large sacrifices. This page maps the difference, the hard constraints and the creative local replacements.</p>
+  </header>
+
+  <section>
+    <div class="eyebrow">First, define the target</div>
+    <h2>Three different “zeroes”</h2>
+    <div class="leak-grid">
+      <div class="leak-card"><div class="n">01</div><div class="t">Zero ownership leakage</div><p>Local co-ops, public utilities, credit unions, CLTs and municipal enterprises own the institution — even if it imports goods or uses global inputs. This is the most achievable “zero.”</p></div>
+      <div class="leak-card"><div class="n">02</div><div class="t">Zero supply-chain leakage</div><p>Goods and inputs are produced locally/regionally. Far harder: climate, soil, water, minerals, semiconductors, pharmaceuticals, vehicles and tropical foods set hard limits.</p></div>
+      <div class="leak-card"><div class="n">03</div><div class="t">Zero large-corporate suppliers</div><p>No purchases from large corporations at all. This requires local/public alternatives and often rationing, import substitution or regional public trading bodies — not just consumer choice.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Planner</div>
+    <h2>How far can each sector go?</h2>
+    <p class="sub">Start from the 2028 food+housing 90 scenario. Move each “local replacement effort” slider toward the maximum feasible local share. The maximum is a practical/technical ceiling, not a moral limit.</p>
+    <div class="card" style="margin-top:16px">
+      <div class="preset-row">
+        <button class="action" id="reset">Reset to current</button>
+        <button class="action primary" id="max">Set all to maximum feasible</button>
+      </div>
+      <div class="leak-grid">
+        <div class="leak-card"><div class="n" id="k-local-share">—</div><div class="t">Planned local share</div><p id="k-local-sub">—</p></div>
+        <div class="leak-card"><div class="n" id="k-leak">—</div><div class="t">Residual leakage</div><p id="k-leak-sub">—</p></div>
+        <div class="leak-card"><div class="n" id="k-local">—</div><div class="t">Local dollars</div><p id="k-local-dollars">—</p></div>
+      </div>
+      <div class="planner" id="planner"></div>
+      <div class="big-callout" id="planner-note"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Hard limits</div>
+    <h2>What cannot be fully localized</h2>
+    <p class="sub">These are not reasons to give up; they are the places where “local” must mean local ownership, regional sourcing, public importers or substitution — not local production.</p>
+    <div class="hard-grid">
+      <div class="hard"><h4>Geology, climate and season</h4><p>Coffee, cocoa, tea, tropical fruit, spices, salt, olive oil and many crops cannot be produced in most locales. Water, arable land and growing season are binding in dense metros, arid regions, cold climates and islands. Local food at 75–80% is plausible in some regions under a broad definition; not in most.</p></div>
+      <div class="hard"><h4>Semiconductors, pharmaceuticals and devices</h4><p>Microchips, rare-earth magnets, generic drugs, vaccines, medical devices, routers, phones and lab equipment depend on global supply chains, specialized capital and regulation. Local assembly is possible; full local production is not at neighborhood scale.</p></div>
+      <div class="hard"><h4>Heavy materials and capital goods</h4><p>Steel, cement, glass, fertilizer, plastics, refining, turbines, solar wafers, batteries and vehicles require enormous capital, energy and scale. Regional production is realistic in some places; local production is not.</p></div>
+      <div class="hard"><h4>Finance and payment rails</h4><p>Local credit unions can hold deposits and lend locally, but card rails, correspondent banking, capital markets, insurance/reinsurance and currency ultimately connect to national and global systems. A public bank or mutual guarantee can reduce leakage; it cannot abolish it alone.</p></div>
+      <div class="hard"><h4>Health care and insurance</h4><p>Community health centers, co-op clinics and public health can localize care delivery. Pharmaceuticals, devices, specialized tertiary care, insurance and reinsurance remain national/global.</p></div>
+      <div class="hard"><h4>Transport, shipping and energy reliability</h4><p>Vehicles, ships, aviation, rail, oil and gas are global. Local transit, car-share, repair, EV charging and community energy can cut ownership and fuel leakage, but grid reliability needs regional interconnection and storage.</p></div>
+      <div class="hard"><h4>Law, trade and procurement</h4><p>Property, tax, labor, building, health, utility and procurement law are state/federal. Localization requires enabling law, capital, procurement reform and sometimes trade rules — not just consumer demand.</p></div>
+      <div class="hard"><h4>Labor, land and processing</h4><p>Local food systems need farmers, land, water, slaughter, milling, dairy, cold chain, packaging, distribution and affordable retail. The missing middle — processing and logistics — is often the real bottleneck.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Creative replacements</div>
+    <h2>What local replacement actually looks like</h2>
+    <div class="hard-grid">
+      <div class="hard"><h4>Ownership, not autarky</h4><p>Co-op retail and buying clubs, municipal utilities, public banks and credit unions, CLTs and housing co-ops, platform co-ops, worker co-ops, community land banks, municipal broadband and co-op cloud. These localize ownership and surplus even when the product is imported.</p></div>
+      <div class="hard"><h4>Regional food, not isolated food</h4><p>Food hubs, regional mills, shared kitchens, CSAs, market gardens, urban farms, mobile slaughter, cold storage, seed and compost cooperatives, public procurement of regional food, seasonal menus and community gardens.</p></div>
+      <div class="hard"><h4>Repair, reuse and sharing</h4><p>Tool libraries, repair cafés, maker spaces, salvage and building-material reuse, refill shops, appliance repair co-ops, clothing mending and textile swaps. This cuts both spending and material leakage.</p></div>
+      <div class="hard"><h4>Energy and transport commons</h4><p>Community solar and wind, microgrids, storage co-ops, municipal utilities, transit co-ops, car clubs, bike co-ops, EV charging co-ops, shared maintenance and local retrofit co-ops.</p></div>
+      <div class="hard"><h4>Care and mutual aid</h4><p>Childcare and eldercare co-ops, time banks, mutual aid funds, community health workers, respite networks, neighbor labor and emergency support. These localize care and trust, not just money.</p></div>
+      <div class="hard"><h4>Local finance and procurement</h4><p>Credit unions, public banking, revolving loan funds, community shares, co-op insurance captives, local bonds, anchor-institution procurement and community wealth building. Use local suppliers where possible; pool purchasing to get scale.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">What it would take</div>
+    <h2>The work plan</h2>
+    <div class="card checklist" style="margin-top:12px">
+      <p><b>1. Land and housing:</b> land banks, CLTs, zoning reform, public land, community mortgages, local construction co-ops and building-material reuse.</p>
+      <p><b>2. Capital:</b> public/co-op banks, revolving funds, credit unions, community shares, loan guarantees, patient capital and municipal bonds.</p>
+      <p><b>3. Supply chains:</b> regional food hubs, shared processing and cold chain, local repair/refurbishment, local manufacturing where scale allows, public importers for what cannot be made locally.</p>
+      <p><b>4. Energy:</b> municipal/co-op utilities, community solar/wind, storage, microgrids, grid interconnection, efficiency and retrofit co-ops.</p>
+      <p><b>5. Communications:</b> municipal broadband, community ISPs, co-op cloud/email, local data centers, open-source software, digital security and hardware reuse.</p>
+      <p><b>6. Care:</b> childcare/eldercare co-ops, time banks, mutual aid, community health workers, respite and neighbor-support networks.</p>
+      <p><b>7. Law and procurement:</b> cooperative statutes, zoning, utility regulation, public procurement, tax treatment, benefit cliffs, trade rules and local preference policies.</p>
+      <p><b>8. Governance:</b> member control, board training, conflict resolution, anti-capture rules, transparency, audits, reserves and failure plans.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Residual ledger</div>
+    <h2>What likely remains</h2>
+    <div class="card" style="margin-top:12px">
+      <p style="font-size:12.5px;line-height:1.55;margin:0">Even at maximum feasible effort, the planner leaves a residual: imported food and inputs, semiconductors and devices, pharmaceuticals, heavy materials, vehicles/fuel, payment rails, insurance/reinsurance, specialized health care and state/federal taxes. Some of that can be converted from corporate leakage into <b>public or co-op import channels</b> (municipal import boards, public procurement, regional co-ops), but it is still non-local production. Zero leakage is therefore not one policy; it is a portfolio of ownership change, regional supply, substitution, rationing and public trade — and it has real costs in price, choice, quality, resilience and liberty.</p>
+    </div>
+  </section>
+
+  <div class="footer">
+    <span>Illustrative localization model · baseline 2028 food+housing 90 · local shares from model v2.12</span>
+    <span><a href="/v2" style="color:var(--red)">Open Model v2 →</a></span>
+  </div>
+</main>
+
+<script src="/model.js"></script>
+<script>
+const TM = window.TransitionModel;
+const p = TM.PRESETS.target90fh;
+const baseState = Object.assign(TM.defaultState(), p);
+baseState.targets = Object.assign({}, TM.defaultState().targets, p.targets);
+baseState.weights = Object.assign({}, TM.WEIGHT_PRESETS.equal.weights);
+const base = TM.compute(baseState);
+
+const META = {
+  housing: { max: 0.95, diff: 5, what: "Land, capital, zoning, construction capacity; local building co-ops", creative: "CLT, housing co-op, land bank, community mortgage, salvage/reuse" },
+  utilities: { max: 0.90, diff: 4, what: "Capital, grid regulation, interconnection, storage", creative: "Municipal utility, community solar/wind, microgrid, storage co-op" },
+  food: { max: 0.80, diff: 5, what: "Arable land, water, season, processing, cold chain, affordability", creative: "Food hub, regional mill/dairy/meat, CSA, market gardens, public procurement" },
+  transport: { max: 0.55, diff: 5, what: "Vehicles are global; roads, fuel, transit, charging", creative: "Transit co-op, car club, bike co-op, repair, EV charging co-op" },
+  householdOps: { max: 0.90, diff: 3, what: "Labor, liability, credentials, insurance", creative: "Care co-op, time bank, mutual aid, community center, worker co-op" },
+  furnishings: { max: 0.45, diff: 4, what: "Manufacturing scale, materials, electronics", creative: "Tool library, repair café, salvage, local maker, modular furniture" },
+  communications: { max: 0.70, diff: 4, what: "Capital, spectrum, cybersecurity, hardware, upstream transit", creative: "Municipal broadband, community ISP, co-op cloud/email, local data center" },
+  other: { max: 0.50, diff: 5, what: "Health, insurance, finance, taxes and many services are regional/national", creative: "Public bank, credit union, co-op insurance, community health center, local procurement" }
+};
+const efforts = {};
+base.localBreakdown.forEach(b => { efforts[b.key] = 0; });
+
+function money(v){const n=Math.round(v);return (n<0?"−$":"$")+Math.abs(n).toLocaleString("en-US");}
+function pct(v,d=1){return (v*100).toFixed(d)+"%";}
+function render(){
+  const rows = base.localBreakdown.map(b => {
+    const meta = META[b.key] || { max: b.share, diff: 3, what: "", creative: "" };
+    const max = Math.max(b.share, meta.max);
+    const eff = efforts[b.key] || 0;
+    const share = b.share + (max - b.share) * eff / 100;
+    const local = b.spend * share;
+    const leak = b.spend - local;
+    return { ...b, meta, max, eff, plannedShare: share, plannedLocal: local, plannedLeak: leak };
+  });
+  const totalSpend = rows.reduce((a,b)=>a+b.spend,0);
+  const plannedLocal = rows.reduce((a,b)=>a+b.plannedLocal,0);
+  const plannedShare = plannedLocal / totalSpend;
+  const leak = totalSpend - plannedLocal;
+  document.getElementById("k-local-share").textContent = pct(plannedShare);
+  document.getElementById("k-local-sub").textContent = `from ${pct(base.localShare)} current; $${money(plannedLocal)} local`;
+  document.getElementById("k-leak").textContent = money(leak);
+  document.getElementById("k-leak-sub").textContent = `of ${money(totalSpend)} modeled spending; ${pct(1-plannedShare)} non-local`;
+  document.getElementById("k-local").textContent = money(plannedLocal);
+  document.getElementById("k-local-dollars").textContent = `${money(plannedLocal - base.localSpend)} more than current local spending`;
+
+  document.getElementById("planner").innerHTML = `<table class="data-table">
+    <thead><tr><th>Sector</th><th class="num">Spend</th><th>Current local</th><th>Effort</th><th>Planned local</th><th class="num">Local $</th><th class="num">Leakage</th><th>Difficulty</th><th>Bottleneck / creative replacement</th></tr></thead>
+    <tbody>${rows.map(r => `<tr>
+      <td><b>${r.label}</b></td>
+      <td class="num">${money(r.spend)}</td>
+      <td class="num">${pct(r.share,0)}</td>
+      <td><input type="range" min="0" max="100" step="1" value="${r.eff}" data-key="${r.key}" aria-label="${r.label} effort" /><div class="row-note">max ${pct(r.max,0)}</div></td>
+      <td class="num"><b>${pct(r.plannedShare,0)}</b></td>
+      <td class="num">${money(r.plannedLocal)}</td>
+      <td class="num">${money(r.plannedLeak)}</td>
+      <td><span class="diff" title="${r.meta.diff}/5">${"●".repeat(r.meta.diff)}${"○".repeat(5-r.meta.diff)}</span></td>
+      <td style="max-width:330px">${r.meta.what}<div class="row-note">${r.meta.creative}</div></td>
+    </tr>`).join("")}</tbody>
+    <tfoot><tr><td>Total</td><td class="num">${money(totalSpend)}</td><td class="num">${pct(base.localShare)}</td><td></td><td class="num">${pct(plannedShare)}</td><td class="num">${money(plannedLocal)}</td><td class="num">${money(leak)}</td><td></td><td>even max feasible leaves residual</td></tr></tfoot>
+  </table>`;
+  document.querySelectorAll("#planner input[data-key]").forEach(inp => inp.addEventListener("input", () => {
+    efforts[inp.dataset.key] = Number(inp.value);
+    render();
+  }));
+  const maxShare = rows.reduce((a,r)=>a+r.spend*r.max,0)/totalSpend;
+  document.getElementById("planner-note").innerHTML =
+    `<b>What this shows:</b> current local share is ${pct(base.localShare)} (${money(base.localSpend)}). At maximum feasible effort the share is about <b>${pct(maxShare)}</b>, leaving <b>${money(totalSpend*(1-maxShare))}</b> in non-local leakage. Complete zero leakage requires going beyond these ceilings: local production of goods that are not technically local, public/co-op ownership of imports, or reduced consumption. The slider is a planning lens, not a prediction.`;
+}
+function setAll(v){ Object.keys(efforts).forEach(k=>efforts[k]=v); render(); }
+document.getElementById("max").addEventListener("click", ()=>setAll(100));
+document.getElementById("reset").addEventListener("click", ()=>setAll(0));
+render();
+</script>
+</body>
+</html>

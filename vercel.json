@@ -4,7 +4,8 @@
   "trailingSlash": false,
   "rewrites": [
     { "source": "/transition", "destination": "/transition.html" },
-    { "source": "/v2", "destination": "/v2.html" }
+    { "source": "/v2", "destination": "/v2.html" },
+    { "source": "/localization", "destination": "/localization.html" }
   ],
   "functions": {
     "api/data.py": {
