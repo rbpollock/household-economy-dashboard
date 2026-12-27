@@ -461,12 +461,13 @@ function renderViews(m) {
         <h3>For a household</h3>
         ${kpiCards(base)}
         ${smallCards([
-          { l: "Monthly cash freed", v: money(m.net / 12), s: "average household, net" },
+          { l: "Annual cash freed", v: money(m.net), s: `~${money(m.net / 12)}/mo · before community` },
           { l: "Community value", v: money(m.communityTotal), s: `core + extended · ${(m.communityConnection * 100).toFixed(0)}% connection` },
-          { l: "Total cash-equivalent", v: money(m.totalCashEquivalent), s: "cash + community value" },
+          { l: "Total cash-equivalent", v: money(m.totalCashEquivalent), s: "annual cash + community value" },
           { l: "Housing cost burden", v: m.housingBurden.toFixed(1) + "%", s: "after-tax income" },
           { l: "Communications spend", v: money(m.commsSpend), s: `from ${money(BASE.communications)} · save ${money(m.commsSaving)}/yr` }
         ])}
+        <p class="chart-note" style="border-top:0;padding-top:0;margin-top:6px"><b>Adding it up:</b> total cash-equivalent = <b>annual cash freed + community value</b>. High-end market replacement and the WELLBY satellite are shown separately and are not part of that total. The monthly figure is annual cash ÷ 12; multiplying the rounded monthly display by 12 can differ by a few dollars from the annual figure.</p>
         <div class="view-callout"><b>What this means:</b> about ${money(m.net / 12)} a month in cash (${money(m.net)} a year), plus ${money(m.communityTotal)} a year in cash-equivalent community value (core + extended), for the average budget if the targets are met. A separate wellbeing-equivalent satellite adds ${money(m.wellbeingEquivalent)} for reduced loneliness and mental-health strain; that is not cash. The biggest modeled gains are ${top}.</div>
         <ul class="view-list">
           <li>This is an <b>average consumer unit</b>, not your household. Renters, owners, low-income households and people with disabilities will see very different results.</li>
