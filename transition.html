@@ -37,6 +37,9 @@
   .sub{font-size:12.5px;color:var(--muted);max-width:780px;margin:0}
   section{margin:28px 0}
   .card{background:var(--paper);border:1px solid var(--line);padding:22px 22px 16px;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+  .model-layout{margin:28px 0}
+  .model-main{min-width:0}
+  .controls-side{margin:0}
   .chart-note{font-size:11px;color:var(--muted);margin:12px 0 0;border-top:1px solid var(--line);padding-top:10px;line-height:1.5}
   .chart-note b{color:#3a352b}
 
@@ -120,6 +123,19 @@
   details a{color:#3b4e7a;word-break:break-all}
   .footer{font-size:10.5px;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 
+  @media(min-width:1100px){
+    .model-layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:22px;align-items:start}
+    .controls-side{position:sticky;top:62px;max-height:calc(100vh - 78px);overflow-y:auto;overscroll-behavior:contain;padding:18px 18px 14px;scrollbar-width:thin}
+    .controls-side .controls-head{flex-direction:column;align-items:flex-start;gap:10px}
+    .controls-side .driver-grid{grid-template-columns:1fr;gap:12px}
+    .controls-side .driver-grid > *{min-width:0}
+    .controls-side input[type=range]{min-width:0}
+    .controls-side .lever-grid{grid-template-columns:1fr}
+    .controls-side h2{font-size:28px}
+    .controls-side .sub{font-size:11px}
+    .model-main > section{margin-top:0}
+    .model-main > #wellbeing{margin-top:28px}
+  }
   @media(max-width:980px){
     .page{padding:24px 18px 50px}
     .topbar-inner{padding:9px 18px}
@@ -165,7 +181,8 @@
     <p class="livebase" id="live-base">Live baselines loading…</p>
   </header>
 
-  <section class="card" id="controls">
+  <div class="model-layout">
+  <aside class="card controls-side" id="controls">
     <div class="controls-head">
       <div>
         <div class="eyebrow">1 · Scenario</div>
@@ -259,8 +276,9 @@
 
     <div class="eyebrow" style="margin-top:16px">4 · Mature participation targets</div>
     <div class="lever-grid" id="levers"></div>
-  </section>
+  </aside>
 
+  <div class="model-main">
   <section id="outcomes">
     <div class="eyebrow">5 · Outcomes at the selected year</div>
     <h2 id="outcome-title">2045: the household balance sheet</h2>
@@ -304,6 +322,8 @@
       <p class="chart-note">Each point recomputes the model at that year with the current levers. The dotted line marks the selected year.</p>
     </div>
   </section>
+  </div>
+  </div>
 
   <section class="method">
     <div class="eyebrow">Method &amp; caveats</div>
