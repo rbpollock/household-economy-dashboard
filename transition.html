@@ -308,6 +308,7 @@
     <div class="eyebrow">6 · Wellbeing</div>
     <h2>Community wellbeing gain</h2>
     <p class="sub">Composite index, 0 = 2026 baseline and 100 = full gain across seven equally weighted dimensions. It is a relative gain index, not a survey score or a forecast.</p>
+    <p class="chart-note" style="border-top:0;padding-top:0;margin-top:6px"><b>Current model ceiling:</b> ~75/100 by 2028 with every slider at its bound; ~77 at 2050; ~82 if slider caps are removed. The binding ceilings are food security (~29–33 max) and housing stability (~22–49 max). A 90 score is not reachable without changing those equations or adding income/benefit levers.</p>
     <div class="wellbeing-wrap">
       <div class="wellbeing-score">
         <div class="wv" id="wellbeing-score">0</div>
@@ -343,8 +344,9 @@
         <li><b>Adoption path:</b> logistic; midpoint = adoption midpoint (slider) − 0.12×(trust − 50); scale = diffusion speed (slider) − 0.02×(trust − 50), floor 1.5. Normalized so 2026 = 0 and 2050 = 1. Effective participation = mature target × progress.</li>
         <li><b>Metric mapping:</b> saving rate = 4.2% + net gain ÷ after-tax income; credit card debt = $9,350 × exp(−net gain ÷ 7,000); hardship withdrawals = 6.0% × exp(−0.8 × net gain ÷ 6,000); housing burden = (shelter + utilities − net housing/energy saving) ÷ after-tax income; gasoline spend reduced 40% × transport participation; food insecurity = 13.7% × exp(−0.15 × food participation − 0.25 × effective mutual aid reach); labor share = 52.8% + 10 × worker-co-op participation; measured spending = $81,905 − net spending savings.</li>
         <li><b>Housing stability:</b> 0–100 relative gain vs 2026 = 0.5 × cost-burden gain + 0.3 × tenure-security gain + 0.2 × cost-volatility gain. Participants are assumed to have 85% lower involuntary-exit (eviction/foreclosure) risk and 60% lower monthly-cost volatility; co-op/CLT shelter costs 25% lower. The index averages across all households; participating households see much larger gains. Limited-equity resale rules preserve affordability but cap wealth gains.</li>
-        <li><b>Time bank:</b> hours/year = participation × hours/week × 52; time-credit value = hours × local value per hour × redeemable share. It is local purchasing power, not cash, and is not added to the saving rate.</li>
-        <li><b>Wellbeing gain index:</b> equal-weight average of seven 0–100 gains vs the 2026 baseline — food security, housing stability, financial resilience, savings buffer, mutual aid reach, trust index and time-bank participation. It is a relative gain index, not a survey or forecast.</li>
+        <li><b>Time bank:</b> hours/year = participation × hours/week × 52; time-credit value = hours × local value per hour × redeemable share; wellbeing activity = participation × min(1, hours/10) × redeemable share. It is local purchasing power, not cash, and is not added to the saving rate.</li>
+        <li><b>Wellbeing gain index:</b> equal-weight average of seven 0–100 gains vs the 2026 baseline — food security, housing stability, financial resilience, savings buffer, mutual aid reach, trust index and time-bank activity (participation × hours × redeemability). It is a relative gain index, not a survey or forecast.</li>
+        <li><b>Direct levers:</b> subscription, mutual aid, time-bank and trust settings are direct scenario assumptions, not scaled by the adoption curve. If they are gated by the same 2028 progress (73%), the 2-year ceiling falls to ~65.</li>
         <li><b>Baselines:</b> saving rate 4.2% (Nov 2026, live); credit card debt $1.29T ÷ 138M consumer units = $9,350; hardship withdrawals 6.0% (Vanguard 2025); food insecurity 13.7% (USDA 2024); labor share 52.8% (BLS Q2 2026).</li>
       </ul>
     </details>
@@ -403,7 +405,8 @@ const PRESETS = {
   max: { label: "Max sharing 2050", year: 2050, trust: 75, gov: 15, subShare: 0, subMonthly: 111, targets: { housing: 60, transport: 80, food: 50, energy: 60, durables: 50, care: 40, finance: 80, worker: 30 } },
   platform: { label: "Platform co-op swap", year: 2026, trust: 30, gov: 15, subShare: 100, subMonthly: 111, coopShare: 100, coopPrice: 70, targets: { housing: 0, transport: 0, food: 0, energy: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
   foodaid: { label: "Food co-op + mutual aid", year: 2050, trust: 55, gov: 15, subShare: 0, subMonthly: 111, coopShare: 0, coopPrice: 70, mutualAid: 60, targets: { housing: 0, transport: 0, food: 60, energy: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
-  community: { label: "Community take-off 2030", year: 2030, midYear: 2028, speed: 2.5, trust: 75, gov: 8, subShare: 100, subMonthly: 111, coopShare: 100, coopPrice: 70, mutualAid: 70, timeShare: 70, timeHours: 10, timeValue: 18, timeRedeem: 70, targets: { housing: 40, transport: 60, food: 80, energy: 40, durables: 40, care: 50, finance: 50, worker: 20 } }
+  community: { label: "Community take-off 2030", year: 2030, midYear: 2028, speed: 2.5, trust: 75, gov: 8, subShare: 100, subMonthly: 111, coopShare: 100, coopPrice: 70, mutualAid: 70, timeShare: 70, timeHours: 10, timeValue: 18, timeRedeem: 70, targets: { housing: 40, transport: 60, food: 80, energy: 40, durables: 40, care: 50, finance: 50, worker: 20 } },
+  max2y: { label: "2-year max 2028", year: 2028, midYear: 2026, speed: 2, trust: 100, gov: 0, subShare: 100, subMonthly: 250, coopShare: 0, coopPrice: 50, mutualAid: 100, timeShare: 100, timeHours: 20, timeValue: 30, timeRedeem: 100, targets: { housing: 60, transport: 100, food: 60, energy: 60, durables: 60, care: 60, finance: 80, worker: 40 } }
 };
 
 const state = {
@@ -468,6 +471,7 @@ function compute(yearOverride) {
 
   const timeHoursYear = state.timeShare / 100 * state.timeHours * 52;
   const timeCreditValue = timeHoursYear * state.timeValue * state.timeRedeem / 100;
+  const timeActivity = clamp(state.timeShare * Math.min(1, state.timeHours / 10) * (state.timeRedeem / 100));
 
   const comps = [
     { key: "food", label: "Food security", value: clamp((BASE.foodInsecurity - foodInsecurity) / BASE.foodInsecurity * 100) },
@@ -476,7 +480,7 @@ function compute(yearOverride) {
     { key: "saving", label: "Savings buffer", value: clamp((savingRate - BASE.savingRate) / 10 * 100) },
     { key: "community", label: "Mutual aid reach", value: clamp(maEffective * 100) },
     { key: "trust", label: "Trust index gain", value: clamp((state.trust - 30) / 70 * 100) },
-    { key: "time", label: "Time-bank participation", value: clamp(state.timeShare) }
+    { key: "time", label: "Time-bank activity", value: clamp(timeActivity) }
   ];
   const wellbeing = {
     score: comps.reduce((a, c) => a + c.value, 0) / comps.length,
