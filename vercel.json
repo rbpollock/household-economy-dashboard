@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/transition", "destination": "/transition.html" }
+  ],
+  "functions": {
+    "api/data.py": {
+      "maxDuration": 60,
+      "memory": 1024,
+      "includeFiles": "api/fallback_raw.json"
+    }
+  }
+}

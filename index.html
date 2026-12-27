@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Kitchen-Table Economy — Live</title>
+<style>
+  :root{
+    --bg:#f3efe4; --paper:#fffdf7; --ink:#181611; --muted:#6c6455; --line:#dcd2be;
+    --red:#a01c14; --red-soft:#f2d6d1; --amber:#9a5b00; --amber-soft:#f5e2c2;
+    --green:#2c6740; --green-soft:#d8e8d8; --purple:#6b4ea8;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .page{max-width:1120px;margin:0 auto;padding:30px 34px 70px}
+
+  /* top bar */
+  .topbar{position:sticky;top:0;z-index:40;background:rgba(243,239,228,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .topbar-inner{max-width:1120px;margin:0 auto;padding:9px 34px;display:flex;align-items:center;gap:18px}
+  .brand{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:15px;font-weight:600;white-space:nowrap}
+  .brand .mark{color:var(--red);margin-right:6px}
+  .nav{display:flex;gap:15px;flex:1;overflow-x:auto;scrollbar-width:none;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{color:var(--muted);text-decoration:none;white-space:nowrap;padding:4px 0}
+  .nav a:hover{color:var(--red)}
+  .live-wrap{display:flex;align-items:center;gap:10px;white-space:nowrap}
+  .live-pill{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:800;letter-spacing:.08em;border:1px solid #b8cfb8;background:#e9f1e8;color:#245a33;padding:3px 7px;border-radius:99px}
+  .live-pill .dot{width:6px;height:6px;border-radius:50%;background:#2c6740;display:inline-block;box-shadow:0 0 0 3px rgba(44,103,64,.14)}
+  .live-pill.partial{border-color:#e0c48a;background:#f8ecd3;color:#744400}
+  .live-pill.partial .dot{background:#c17a22;box-shadow:0 0 0 3px rgba(193,122,34,.14)}
+  .live-pill.stale{border-color:#e0b3ad;background:#f7e2de;color:#7e140e}
+  .live-pill.stale .dot{background:#a01c14;box-shadow:0 0 0 3px rgba(160,28,20,.14)}
+  .updated{font-size:10.5px;color:var(--muted)}
+  .btn{font:inherit;font-size:11px;font-weight:700;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:5px 10px;border-radius:3px;cursor:pointer}
+  .btn:hover{border-color:#b9ad94}
+  .btn:disabled{opacity:.55;cursor:wait}
+
+  /* hero */
+  .kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--red);font-weight:700}
+  h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:clamp(40px,5.6vw,70px);line-height:.96;letter-spacing:-.025em;margin:12px 0 16px;font-weight:600}
+  .deck{font-size:clamp(16px,1.9vw,20px);line-height:1.45;color:#3d382e;max-width:800px;margin:0 0 12px}
+  .byline{font-size:11.5px;color:var(--muted);margin:0 0 22px}
+  .banner{border:1px solid #e0c48a;background:#f8ecd3;color:#5e3a00;font-size:11.5px;padding:9px 12px;margin:0 0 16px;border-radius:3px}
+  .banner.hidden{display:none}
+  h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:clamp(27px,3.4vw,38px);line-height:1.05;letter-spacing:-.015em;margin:6px 0 9px;font-weight:600}
+  h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:22px;margin:0 0 9px;font-weight:600}
+  .eyebrow{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--red);font-weight:700}
+  .src-pill{display:inline-block;margin-left:6px;font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:800;color:#245a33;border:1px solid #b8cfb8;background:#e9f1e8;padding:1px 5px;border-radius:99px;vertical-align:1px}
+  .sub{font-size:12.5px;color:var(--muted);max-width:780px;margin:0}
+  section{margin:30px 0}
+  section[id]{scroll-margin-top:64px}
+  .section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:14px;flex-wrap:wrap}
+  .chart-card{background:var(--paper);border:1px solid var(--line);padding:24px 24px 16px;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+  .chart-note{font-size:11px;color:var(--muted);margin:12px 0 0;border-top:1px solid var(--line);padding-top:10px;line-height:1.5}
+  .chart-note b{color:#3a352b}
+
+  /* KPI grid */
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:22px 0 26px}
+  .kpi{background:var(--paper);padding:15px 17px 12px;min-height:152px;position:relative}
+  .kpi-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .kpi-label{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .kpi-tag{font-size:9px;letter-spacing:.08em;font-weight:800;color:#8a8170;border:1px solid var(--line);padding:1px 5px;border-radius:2px}
+  .kpi-value{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:38px;line-height:1;letter-spacing:-.02em;margin-top:8px}
+  .kpi.red .kpi-value{color:var(--red)}
+  .kpi.amber .kpi-value{color:#9a5b00}
+  .kpi.green .kpi-value{color:var(--green)}
+  .kpi-sub{font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.35}
+  .spark{display:block;width:100%;height:30px;margin-top:8px}
+
+  /* category bars */
+  .cat-axis,.cat-row{display:grid;grid-template-columns:280px 1fr 66px;gap:12px;align-items:center}
+  .cat-axis{height:20px;margin-bottom:2px}
+  .cat-axis-track{position:relative;height:14px}
+  .cat-axis-track span{position:absolute;top:0;font-size:9.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .cat-row{padding:5px 0;border-top:1px solid #eee6d4}
+  .cat-row:hover{background:#faf5e8}
+  .cat-row.bench{background:#fbf6e8}
+  .cat-label{font-size:12.5px;font-weight:600;line-height:1.2}
+  .cat-label small{display:block;font-weight:400;color:var(--muted);font-size:10px;margin-top:2px}
+  .bench-tag{display:inline-block;margin-left:6px;font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:#7e140e;background:var(--red-soft);padding:1px 5px;border-radius:99px;vertical-align:1px}
+  .cat-track{height:22px;background:#f1ead9}
+  .cat-bar{height:100%;border-radius:0 2px 2px 0;min-width:2px}
+  .cat-val{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:17px;text-align:right;font-variant-numeric:tabular-nums}
+  .fact-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:0 0 18px}
+  .fact{background:var(--paper);padding:12px 14px}
+  .fact span{display:block;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .fact b{display:block;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:25px;line-height:1.1;margin-top:4px;font-weight:600}
+  .fact b.red{color:var(--red)}
+  .fact b.amber{color:#9a5b00}
+  .fact b.green{color:var(--green)}
+
+  /* energy stat cards */
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:0 0 18px}
+  .stat{background:var(--paper);padding:14px 16px}
+  .stat .s-label{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .stat .s-value{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:33px;line-height:1;margin-top:6px}
+  .stat .s-sub{font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.35}
+
+  /* line chart */
+  .line-legend{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .leg-btn{font:inherit;display:inline-flex;align-items:center;gap:6px;font-size:11px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:4px 9px;border-radius:99px;cursor:pointer}
+  .leg-btn:hover{border-color:#b9ad94}
+  .leg-btn.off{opacity:.35}
+  .leg-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .line-wrap{position:relative}
+  .line-wrap svg{display:block;width:100%;height:auto}
+  .line-tip{position:absolute;display:none;pointer-events:none;background:#181611;color:#fffdf7;font-size:10.5px;line-height:1.5;padding:8px 10px;border-radius:3px;box-shadow:0 6px 18px rgba(0,0,0,.2);z-index:6;min-width:185px}
+  .line-tip b{display:block;font-size:11px;margin-bottom:3px}
+  .line-tip .tt-row{display:flex;align-items:center;gap:6px;justify-content:space-between}
+  .line-tip .tt-row span:first-child{display:inline-flex;align-items:center;gap:5px;opacity:.85}
+  .tt-dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+
+  /* rides */
+  .ride-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}
+  .ride-panel{background:var(--paper);border:1px solid var(--line);padding:22px 22px 16px}
+  .ride-big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:4px 0 2px}
+  .ride-big .rv{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:54px;line-height:1;color:var(--red);letter-spacing:-.02em}
+  .ride-big .rl{font-size:11.5px;color:var(--muted);max-width:250px;line-height:1.35}
+  .mini-row{display:grid;grid-template-columns:175px 1fr 56px;gap:9px;align-items:center;margin:7px 0}
+  .mini-label{font-size:11.5px;line-height:1.2}
+  .mini-track{height:17px;background:#f1ead9}
+  .mini-bar{height:100%;min-width:2px}
+  .mini-val{font-size:12px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+  .gw-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:10px}
+  .gw{background:var(--paper);padding:11px 12px}
+  .gw .gv{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:23px;line-height:1}
+  .gw .gl{font-size:9.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;margin-top:4px;line-height:1.25}
+  .gw .gc{font-size:10.5px;margin-top:3px;color:var(--muted)}
+  .gw .gc.up{color:var(--red)}
+  .gw .gc.flat{color:var(--muted)}
+
+  /* price chart */
+  .paxis,.prow{display:grid;grid-template-columns:200px 1fr 104px;gap:12px;align-items:center}
+  .paxis{height:20px;margin-bottom:2px}
+  .paxis-track{position:relative;height:14px}
+  .paxis-track span{position:absolute;top:0;font-size:9.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .prow{padding:3px 0}
+  .prow:hover{background:#faf5e8}
+  .plabel{font-size:12px;line-height:1.2}
+  .pnow{display:block;font-size:9.5px;color:var(--muted);margin-top:1px}
+  .ptrack{position:relative;height:20px;background:#f1ead9}
+  .pzero{position:absolute;top:0;bottom:0;width:1px;background:#b9ad94;z-index:3}
+  .pbar{position:absolute;top:2px;height:16px;z-index:1}
+  .pdiamond{position:absolute;top:50%;width:8px;height:8px;background:#fffdf7;border:1.6px solid #181611;transform:translate(-50%,-50%) rotate(45deg);z-index:4}
+  .pval{text-align:right;line-height:1.1}
+  .p5{display:block;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:16px;font-variant-numeric:tabular-nums}
+  .p12{display:block;font-size:9.5px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+
+  /* tally + table */
+  .tally{display:flex;gap:3px;margin:14px 0 8px;height:17px}
+  .tally div{flex:1;border-radius:1px}
+  .tally-legend{display:flex;gap:16px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+  .table-wrap{overflow-x:auto;margin-top:16px;border:1px solid var(--line);background:var(--paper)}
+  table{width:100%;border-collapse:collapse;min-width:880px}
+  th{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;text-align:left;color:var(--muted);font-weight:700;padding:11px 12px 8px;border-bottom:1px solid var(--line);background:#fbf6ea}
+  td{padding:12px 12px;border-bottom:1px solid #ece4d2;vertical-align:top;font-size:12px;line-height:1.38}
+  tr:last-child td{border-bottom:0}
+  .ind{font-weight:700;font-size:12.5px}
+  .ind small{display:block;font-weight:400;color:var(--muted);font-size:10.5px;margin-top:2px}
+  .latest{font-weight:600}
+  .pill{display:inline-block;padding:2px 7px;border-radius:99px;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+  .pill.red{background:var(--red-soft);color:#7e140e}
+  .pill.amber{background:var(--amber-soft);color:#744400}
+  .pill.calm{background:var(--green-soft);color:#22502f}
+  .status-tag{display:inline-block;font-size:8.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:800;border:1px solid var(--line);color:var(--muted);padding:1px 4px;border-radius:2px;margin-left:4px;vertical-align:1px}
+  .status-tag.live{color:#245a33;border-color:#b8cfb8;background:#e9f1e8}
+  .src{color:var(--muted);font-size:10.5px}
+
+  /* macro grid */
+  .macro-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+  .macro{background:var(--paper);padding:15px 17px;min-height:108px}
+  .macro .ml{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .macro .mv{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:31px;line-height:1.05;margin-top:5px}
+  .macro .ms{font-size:10.5px;color:var(--muted);margin-top:5px;line-height:1.35}
+  .macro .mv.red{color:var(--red)}
+  .macro .mv.amber{color:#9a5b00}
+  .macro .mv.green{color:var(--green)}
+
+  /* method */
+  .method{font-size:12px;color:#4b4539;line-height:1.55;border-top:1px solid var(--line);padding-top:18px;margin-top:34px}
+  .method ul{padding-left:18px;margin:8px 0}
+  .method li{margin:4px 0}
+  details{margin-top:12px;border-top:1px solid var(--line);padding-top:11px}
+  summary{cursor:pointer;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--red)}
+  details ol{font-size:11px;line-height:1.55;color:#4b4539;padding-left:20px;margin:10px 0 0}
+  details a{color:#3b4e7a;word-break:break-all}
+  .footer{font-size:10.5px;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+  @media(max-width:980px){
+    .nav{display:none}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .cat-axis,.cat-row{grid-template-columns:190px 1fr 58px;gap:9px}
+    .paxis,.prow{grid-template-columns:150px 1fr 86px;gap:8px}
+    .fact-strip{grid-template-columns:repeat(3,1fr)}
+    .stat-grid{grid-template-columns:repeat(2,1fr)}
+    .ride-grid{grid-template-columns:1fr}
+    .macro-grid{grid-template-columns:repeat(2,1fr)}
+    table{min-width:660px}
+    th{padding:9px 8px;font-size:9px}
+    td{padding:9px 8px;font-size:11px}
+    .ind{font-size:11.5px}
+    .ind small{font-size:10px}
+    .src{font-size:10px}
+  }
+  @media(max-width:600px){
+    .page{padding:22px 14px 44px}
+    .topbar-inner{padding:8px 14px}
+    .updated{display:none}
+    .kpis{grid-template-columns:1fr}
+    .cat-axis,.cat-row{grid-template-columns:140px 1fr 50px;gap:6px}
+    .cat-label{font-size:11px}
+    .cat-val{font-size:15px}
+    .paxis,.prow{grid-template-columns:110px 1fr 76px;gap:5px}
+    .plabel{font-size:10.5px}
+    .fact-strip{grid-template-columns:repeat(2,1fr)}
+    .stat-grid{grid-template-columns:1fr 1fr}
+    .macro-grid{grid-template-columns:1fr 1fr}
+    .mini-row{grid-template-columns:130px 1fr 50px}
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="mark">■</span>Kitchen-Table Economy</div>
+    <nav class="nav">
+      <a href="#inflation">Inflation</a>
+      <a href="#energy">Energy</a>
+      <a href="#rides">Ride-sharing</a>
+      <a href="#prices">Kitchen prices</a>
+      <a href="#stress">Stress board</a>
+      <a href="#macro">Macro</a>
+      <a href="/transition">Transition</a>
+      <a href="#sources">Sources</a>
+    </nav>
+    <div class="live-wrap">
+      <span class="live-pill" id="live-pill"><span class="dot"></span><span id="live-text">LIVE</span></span>
+      <span class="updated" id="updated">Loading…</span>
+      <button class="btn" id="refresh-btn" type="button">Refresh</button>
+    </div>
+  </div>
+</div>
+
+<main class="page">
+  <header>
+    <div class="kicker">Household economy · live dashboard</div>
+    <h1>The Kitchen-Table Economy</h1>
+    <p class="deck">What inflation, energy, ride-sharing and the household stress signals say about the average American — wired to BLS and FRED, refreshed automatically.</p>
+    <p class="byline">Live series: BLS CPI public API and FRED CSV endpoints. Survey and annual signals: Vanguard, USDA, Fed SHED, Gallup, LendingTree, NY Fed, Gridwise and others. Latest readings Nov–Dec 2026 unless noted.</p>
+  </header>
+
+  <div id="banner" class="banner hidden"></div>
+
+  <section class="kpis" id="kpis" aria-label="Key live indicators"></section>
+
+  <section id="inflation">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Inflation · live<span class="src-pill">BLS API</span></div>
+        <h2>Energy is carrying the headline</h2>
+        <p class="sub">Consumer Price Index, 12-month change to November 2026. Bars are sorted by rate; the all-items benchmark is marked.</p>
+      </div>
+    </div>
+    <div class="fact-strip" id="inflation-facts"></div>
+    <div class="chart-card">
+      <div id="cat-chart"></div>
+      <p class="chart-note"><b>Source:</b> BLS CPI-U, not seasonally adjusted (series CUUR0000SA0, SA0L1E, SAF11, SA0E, SAH1, SAT1, SETG03, SETB01, SEHF01, SEHF02). Headline CPI is 3.7%; core is 2.9%. Energy (+13.9%) is the gap: gasoline +22.2%, intracity transport +16.5%, electricity +3.7%, utility gas +3.5%.</p>
+    </div>
+  </section>
+
+  <section id="energy">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Energy costs · live<span class="src-pill">FRED + EIA</span></div>
+        <h2>Gasoline, electricity and the pump price</h2>
+        <p class="sub">What households pay at the pump and on the utility bill — and how it compares with the rest of the basket since 2019.</p>
+      </div>
+    </div>
+    <div class="stat-grid" id="energy-stats"></div>
+    <div class="chart-card">
+      <div class="line-legend" id="line-legend"></div>
+      <div class="line-wrap" id="line-chart"></div>
+      <p class="chart-note"><b>Index: 2019 average = 100.</b> Monthly, not seasonally adjusted. Gasoline is the BLS average price for unleaded regular; electricity and intracity transportation are CPI components. Intracity transportation includes taxis, ride-share fares and mass transit. Source: BLS CPI, FRED.</p>
+    </div>
+  </section>
+
+  <section id="rides">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Ride-sharing · live + platform data<span class="src-pill">BLS + Gridwise</span></div>
+        <h2>Rides are inflation's fast lane</h2>
+        <p class="sub">The official CPI proxy for intracity transport is running far above headline. Platform data shows fares and fees still climbing.</p>
+      </div>
+    </div>
+    <div class="ride-grid">
+      <div class="ride-panel">
+        <div class="eyebrow">Official proxy</div>
+        <div class="ride-big">
+          <span class="rv" id="ride-big">—</span>
+          <span class="rl" id="ride-big-label">CPI intracity transportation, 12-month change</span>
+        </div>
+        <div id="ride-bars"></div>
+        <p class="chart-note" id="ride-note"></p>
+      </div>
+      <div class="ride-panel">
+        <div class="eyebrow">Platform data · Gridwise Q3 2026</div>
+        <h3 style="margin-top:6px">Fares, fees and driver pay</h3>
+        <div class="gw-grid" id="gw-grid"></div>
+        <p class="chart-note">Gridwise compares Q3 2026 with Q3 2025. Uber's median platform fee rate reached a record 22.44% of the fare. Trips per working hour, 1.67, is tied for the lowest in Gridwise data back to 2019.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="prices">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Kitchen-table inflation · live<span class="src-pill">FRED</span></div>
+        <h2>What a household actually buys</h2>
+        <p class="sub">Five-year price change to November 2026 for everyday items. Diamonds mark the last 12 months.</p>
+      </div>
+      <div class="sub" style="white-space:nowrap">Bar = 5-year change &nbsp;·&nbsp; ◆ = 12 months</div>
+    </div>
+    <div class="chart-card">
+      <div id="price-chart"></div>
+      <p class="chart-note">Source: BLS average prices collected across U.S. cities, via FRED (series APU…). Averages track specific products, not CPI categories; monthly changes are not seasonally adjusted.</p>
+    </div>
+  </section>
+
+  <section id="stress">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Unconventional signals · survey &amp; annual data<span class="src-pill">mixed</span></div>
+        <h2>Signal tally: 5 red flags, 6 amber, 1 calm</h2>
+        <p class="sub">An equal-weight tally of 12 household stress indicators. Live-filled where a monthly series exists; otherwise the latest annual or survey reading is shown with its date. Descriptive scorecard, not a formal index.</p>
+      </div>
+    </div>
+    <div class="tally" id="tally" aria-label="Signal tally"></div>
+    <div class="tally-legend" id="tally-legend"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:23%">Indicator</th>
+            <th style="width:20%">Latest</th>
+            <th style="width:16%">Baseline / prior</th>
+            <th style="width:9%">Signal</th>
+            <th style="width:32%">What it says</th>
+          </tr>
+        </thead>
+        <tbody id="stress-body"></tbody>
+      </table>
+    </div>
+    <p class="chart-note"><b>The perception gap:</b> 61% say the U.S. is in a recession (Harris Poll, Oct 2026); CycleWatch's model puts 12-month recession odds at 8.1%; GDP grew 4.3% in Q3 2026; unemployment is 4.0%. The average hides a K-shaped split.</p>
+  </section>
+
+  <section id="macro">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Macro board · live<span class="src-pill">FRED</span></div>
+        <h2>The official numbers, side by side</h2>
+        <p class="sub">Monthly and quarterly series pulled from FRED. These are the conventional indicators the stress board is arguing with.</p>
+      </div>
+    </div>
+    <div class="macro-grid" id="macro-grid"></div>
+    <p class="chart-note" style="margin-top:14px"><b>Next:</b> <a href="/transition" style="color:#3b4e7a">Open the transition model →</a> — move sharing and cooperative participation levers and see the effect on saving rate, credit-card debt and hardship withdrawals.</p>
+  </section>
+
+  <section class="method" id="sources">
+    <div class="eyebrow">Method &amp; sources</div>
+    <h2 style="font-size:26px;margin-top:6px">How the live dashboard works</h2>
+    <ul>
+      <li><b>Live series</b> are fetched from the BLS public API (CPI) and FRED CSV endpoints (average prices, energy, macro), cached on disk for one hour, and refreshed automatically. The page shows the fetch time and flags partial or stale data.</li>
+      <li><b>Survey and annual series</b> (401(k) hardship withdrawals, food insecurity, BNPL, dining out, auto repossessions, SHED) cannot be pulled monthly; they carry the latest published date and source in the table.</li>
+      <li><b>Index charts</b> rebase each series to its 2019 average = 100. <b>Ride-share CPI</b> is BLS “intracity transportation,” which includes taxis, ride-share fares and mass transit — a proxy, not an Uber/Lyft-only index. Gridwise is platform-level and quarterly.</li>
+      <li><b>Tally</b> is equal-weight and judgment-based: 5 red, 6 amber, 1 calm. It is not a statistical index.</li>
+    </ul>
+    <details open>
+      <summary>Sources</summary>
+      <ol id="sources-list"></ol>
+    </details>
+    <div class="footer">
+      <span>Data: BLS public API · FRED · Gridwise · Vanguard · USDA · Fed SHED · Gallup · LendingTree · NY Fed</span>
+      <span id="foot-status">—</span>
+    </div>
+  </section>
+</main>
+
+<script>
+const AUTO_MS = 60 * 60 * 1000;
+let DATA = null;
+let lineHidden = new Set();
+let refreshTimer = null;
+
+const CAT_SHORT = {
+  all: "All items",
+  core: "Core CPI",
+  food_home: "Food at home",
+  energy: "Energy",
+  shelter: "Shelter",
+  private_transport: "Private transportation",
+  intracity: "Intracity transport",
+  gasoline: "Gasoline",
+  electricity: "Electricity",
+  utility_gas: "Utility gas"
+};
+
+const TONE = { red: "#a01c14", amber: "#c17a22", green: "#2c6740", purple: "#6b4ea8" };
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+function fmtPct(v, d = 1) {
+  if (v == null || isNaN(v)) return "—";
+  return ((v > 0 ? "+" : "") + Number(v).toFixed(d) + "%").replace("-", "−");
+}
+function fmtPts(v, d = 1) {
+  if (v == null || isNaN(v)) return "—";
+  return ((v > 0 ? "+" : "") + Number(v).toFixed(d) + " pts").replace("-", "−");
+}
+function fmtYM(ym) {
+  if (!ym) return "";
+  const m = /^(\d{4})-(\d{2})/.exec(ym);
+  if (!m) return ym;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, 1);
+  return d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+}
+function fmtDay(iso) {
+  if (!iso) return "";
+  if (iso.length <= 7) return fmtYM(iso);
+  const d = new Date(iso + (iso.length === 10 ? "T00:00:00" : ""));
+  if (isNaN(d)) return iso;
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+function fmtTime(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d)) return iso;
+  return d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+function toneColor(t) { return TONE[t] || TONE.amber; }
+
+function sparkline(vals, color) {
+  if (!vals || vals.length < 2) return "";
+  const w = 120, h = 30;
+  const clean = vals.filter(v => v != null && !isNaN(v));
+  if (clean.length < 2) return "";
+  const min = Math.min(...clean), max = Math.max(...clean), span = (max - min) || 1;
+  const pts = clean.map((v, i) =>
+    (i / (clean.length - 1) * w).toFixed(1) + "," + (h - 2 - ((v - min) / span) * (h - 4)).toFixed(1)
+  ).join(" ");
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">` +
+    `<polyline fill="none" stroke="${color}" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/></svg>`;
+}
+
+function badgeHTML(r) {
+  const live = r.status === "LIVE";
+  const cls = live ? "status-tag live" : "status-tag";
+  return `<span class="${cls}">${esc(r.status)}</span>`;
+}
+
+// ---------------------------------------------------------------- render
+function renderKpis() {
+  const el = document.getElementById("kpis");
+  el.innerHTML = DATA.kpis.map(k => {
+    const col = toneColor(k.tone);
+    return `<div class="kpi ${esc(k.tone)}">
+      <div class="kpi-head"><span class="kpi-label">${esc(k.label)}</span><span class="kpi-tag">LIVE</span></div>
+      <div class="kpi-value">${esc(k.value).replace("-", "−")}</div>
+      <div class="kpi-sub">${esc(k.sub).replace("-", "−")}</div>
+      ${sparkline(k.spark, col)}
+    </div>`;
+  }).join("");
+}
+
+function renderInflationFacts() {
+  const c = Object.fromEntries(DATA.inflation.categories.map(x => [x.key, x]));
+  const pce = DATA.inflation.pce ? DATA.inflation.pce.change : null;
+  const corePce = DATA.inflation.core_pce ? DATA.inflation.core_pce.change : null;
+  const facts = [
+    ["Headline CPI", c.all ? fmtPct(c.all.value) : "—", c.all && c.all.value >= 3 ? "red" : "amber"],
+    ["Core CPI", c.core ? fmtPct(c.core.value) : "—", c.core && c.core.value >= 3 ? "amber" : "green"],
+    ["PCE inflation", pce != null ? fmtPct(pce) : "—", pce != null && pce >= 3 ? "red" : "amber"],
+    ["Core PCE", corePce != null ? fmtPct(corePce) : "—", corePce != null && corePce >= 3 ? "amber" : "green"],
+    ["Energy CPI", c.energy ? fmtPct(c.energy.value) : "—", "red"]
+  ];
+  document.getElementById("inflation-facts").innerHTML = facts.map(f =>
+    `<div class="fact"><span>${esc(f[0])}</span><b class="${f[2]}">${esc(f[1])}</b></div>`
+  ).join("");
+}
+
+function catColor(v) {
+  if (v >= 10) return "#9e1b12";
+  if (v >= 5) return "#b83f1d";
+  if (v >= 3) return "#c17a22";
+  return "#2f6b45";
+}
+
+function renderCategories() {
+  const data = DATA.inflation.categories;
+  const maxVal = Math.max(...data.map(d => d.value), 5);
+  const max = Math.ceil(maxVal / 5) * 5;
+  const ticks = [];
+  for (let t = 0; t <= max; t += 5) ticks.push(t);
+  const axis = ticks.map(t => {
+    const pct = t / max * 100;
+    let tr = "translateX(-50%)";
+    if (pct < 2) tr = "none";
+    if (pct > 94) tr = "translateX(-100%)";
+    return `<span style="left:${pct}%;transform:${tr}">${t === 0 ? "0" : "+" + t + "%"}</span>`;
+  }).join("");
+  let html = `<div class="cat-axis"><div></div><div class="cat-axis-track">${axis}</div><div></div></div>`;
+  data.forEach(d => {
+    const w = Math.min(100, d.value / max * 100);
+    const name = CAT_SHORT[d.key] || d.label;
+    const isBench = d.key === "all";
+    html += `<div class="cat-row ${isBench ? "bench" : ""}" title="${esc(d.label)}: ${fmtPct(d.value)} (${esc(d.date)})">
+      <div class="cat-label">${esc(name)}${isBench ? '<span class="bench-tag">benchmark</span>' : ""}<small>${esc(d.date)}${d.five_year != null ? " · 5y " + fmtPct(d.five_year) : ""}</small></div>
+      <div class="cat-track"><div class="cat-bar" style="width:${w}%;background:${catColor(d.value)}"></div></div>
+      <div class="cat-val">${fmtPct(d.value)}</div>
+    </div>`;
+  });
+  document.getElementById("cat-chart").innerHTML = html;
+}
+
+function renderEnergyStats() {
+  const e = DATA.energy;
+  const g = e.gasoline_weekly || {};
+  const cards = [
+    { label: "Gasoline, regular", value: g.value != null ? "$" + g.value.toFixed(2) : "—", sub: g.value != null ? `week of ${g.date_label} · ${fmtPct(g.yoy)} y/y` : "—" },
+    { label: "Electricity", value: e.electricity.value != null ? e.electricity.value.toFixed(1) + "¢" : "—", sub: e.electricity.value != null ? `per kWh · ${fmtYM(e.electricity.date)} · ${fmtPct(e.electricity.yoy)} y/y` : "—" },
+    { label: "Utility gas", value: e.utility_gas.value != null ? "$" + e.utility_gas.value.toFixed(2) : "—", sub: e.utility_gas.value != null ? `per therm · ${fmtYM(e.utility_gas.date)} · ${fmtPct(e.utility_gas.yoy)} y/y` : "—" },
+    { label: "WTI crude", value: e.wti.value != null ? "$" + e.wti.value.toFixed(2) : "—", sub: e.wti.value != null ? `${fmtDay(e.wti.date)} · ${fmtPct(e.wti.yoy)} y/y` : "—" }
+  ];
+  document.getElementById("energy-stats").innerHTML = cards.map(c =>
+    `<div class="stat"><div class="s-label">${esc(c.label)}</div><div class="s-value">${esc(c.value)}</div><div class="s-sub">${esc(c.sub)}</div></div>`
+  ).join("");
+}
+
+function renderLineLegend() {
+  const el = document.getElementById("line-legend");
+  el.innerHTML = DATA.inflation.series.map(s =>
+    `<button class="leg-btn ${lineHidden.has(s.key) ? "off" : ""}" data-key="${esc(s.key)}" type="button">` +
+    `<span class="leg-dot" style="background:${s.color}"></span>${esc(s.label)}</button>`
+  ).join("");
+  el.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const k = btn.getAttribute("data-key");
+      if (lineHidden.has(k)) lineHidden.delete(k); else lineHidden.add(k);
+      renderLineLegend();
+      renderLineChart();
+    });
+  });
+}
+
+function renderLineChart() {
+  const el = document.getElementById("line-chart");
+  const all = DATA.inflation.series || [];
+  const visible = all.filter(s => !lineHidden.has(s.key));
+  if (!visible.length) { el.innerHTML = '<p class="sub">Select at least one series.</p>'; return; }
+
+  const W = 760, H = 350;
+  const m = { l: 46, r: 14, t: 16, b: 30 };
+  const dateSet = new Set();
+  all.forEach(s => s.points.forEach(p => dateSet.add(p[0])));
+  const dates = Array.from(dateSet).sort();
+  const n = dates.length;
+  const xAt = i => m.l + (i / (n - 1)) * (W - m.l - m.r);
+  const seriesMaps = new Map(all.map(s => [s.key, new Map(s.points.map(p => [p[0], p[1]]))]));
+
+  let vals = [];
+  visible.forEach(s => s.points.forEach(p => vals.push(p[1])));
+  let lo = Math.floor(Math.min(...vals) / 20) * 20;
+  let hi = Math.ceil(Math.max(...vals) / 20) * 20;
+  if (hi - lo < 40) hi = lo + 40;
+  const yAt = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Indexed price series since 2019">`;
+  // y grid
+  const yTicks = Math.max(2, Math.round((hi - lo) / 20));
+  for (let i = 0; i <= yTicks; i++) {
+    const v = lo + (hi - lo) * i / yTicks;
+    const y = yAt(v);
+    svg += `<line x1="${m.l}" y1="${y}" x2="${W - m.r}" y2="${y}" stroke="#e7dfcf" stroke-width="1"/>`;
+    svg += `<text x="${m.l - 7}" y="${y + 3}" text-anchor="end" font-size="10" fill="#6c6455">${Math.round(v)}</text>`;
+  }
+  // 2019=100 reference
+  if (lo < 100 && hi > 100) {
+    svg += `<line x1="${m.l}" y1="${yAt(100)}" x2="${W - m.r}" y2="${yAt(100)}" stroke="#b9ad94" stroke-width="1" stroke-dasharray="3 3"/>`;
+    svg += `<text x="${W - m.r}" y="${yAt(100) - 5}" text-anchor="end" font-size="9" fill="#8a8170">2019 avg = 100</text>`;
+  }
+  // x ticks
+  dates.forEach((d, i) => {
+    if (d.slice(5, 7) === "01") {
+      svg += `<line x1="${xAt(i)}" y1="${H - m.b}" x2="${xAt(i)}" y2="${H - m.b + 4}" stroke="#b9ad94" stroke-width="1"/>`;
+      svg += `<text x="${xAt(i)}" y="${H - m.b + 16}" text-anchor="middle" font-size="10" fill="#6c6455">${d.slice(0, 4)}</text>`;
+    }
+  });
+  // paths
+  visible.forEach(s => {
+    const smap = seriesMaps.get(s.key);
+    let started = false, dPath = "";
+    dates.forEach((date, i) => {
+      if (!smap.has(date)) return;
+      dPath += (started ? " L " : "M ") + xAt(i).toFixed(1) + " " + yAt(smap.get(date)).toFixed(1);
+      started = true;
+    });
+    if (dPath) {
+      svg += `<path d="${dPath}" fill="none" stroke="${s.color}" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>`;
+    }
+  });
+  // hover layer
+  svg += `<line id="hv-line" x1="0" y1="${m.t}" x2="0" y2="${H - m.b}" stroke="#181611" stroke-width="1" stroke-dasharray="3 3" opacity="0" />`;
+  svg += `<g id="hv-dots"></g>`;
+  svg += `<rect id="hv-rect" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/>`;
+  svg += `</svg>`;
+  el.innerHTML = svg + `<div class="line-tip" id="line-tip"></div>`;
+
+  const svgEl = el.querySelector("svg");
+  const hvLine = el.querySelector("#hv-line");
+  const hvDots = el.querySelector("#hv-dots");
+  const tip = el.querySelector("#line-tip");
+  const hvRect = el.querySelector("#hv-rect");
+
+  function showAt(clientX) {
+    const rect = svgEl.getBoundingClientRect();
+    const x = (clientX - rect.left) / rect.width * W;
+    let idx = Math.round((x - m.l) / (W - m.l - m.r) * (n - 1));
+    idx = Math.max(0, Math.min(n - 1, idx));
+    const cx = xAt(idx);
+    hvLine.setAttribute("x1", cx); hvLine.setAttribute("x2", cx); hvLine.setAttribute("opacity", "0.35");
+    let dots = "";
+    let rows = "";
+    visible.forEach(s => {
+      const smap = seriesMaps.get(s.key);
+      const date = dates[idx];
+      if (!smap.has(date)) return;
+      const val = smap.get(date);
+      const cy = yAt(val);
+      dots += `<circle cx="${cx}" cy="${cy}" r="3.2" fill="#fffdf7" stroke="${s.color}" stroke-width="1.8"/>`;
+      rows += `<div class="tt-row"><span><i class="tt-dot" style="background:${s.color}"></i>${esc(s.label)}</span><span>${val.toFixed(1)}</span></div>`;
+    });
+    hvDots.innerHTML = dots;
+    tip.innerHTML = `<b>${fmtYM(dates[idx])}</b>${rows}`;
+    tip.style.display = "block";
+    const wrapRect = el.getBoundingClientRect();
+    const left = Math.min(wrapRect.width - 195, Math.max(0, (clientX - wrapRect.left) + 12));
+    tip.style.left = left + "px";
+    tip.style.top = "8px";
+  }
+  hvRect.addEventListener("mousemove", e => showAt(e.clientX));
+  svgEl.addEventListener("mousemove", e => showAt(e.clientX));
+  svgEl.addEventListener("mouseleave", () => {
+    hvLine.setAttribute("opacity", "0");
+    hvDots.innerHTML = "";
+    tip.style.display = "none";
+  });
+}
+
+function renderRides() {
+  const r = DATA.rides || {};
+  const ic = r.intracity || {};
+  const gw = (r.gridwise && r.gridwise.items) || [];
+  document.getElementById("ride-big").textContent = ic.value != null ? fmtPct(ic.value) : "—";
+  document.getElementById("ride-big-label").textContent =
+    `CPI intracity transportation, 12-month change to ${ic.date || "latest"} — taxis, ride-share and mass transit`;
+  document.getElementById("ride-note").innerHTML =
+    `<b>What this is:</b> BLS “intracity transportation” is the closest official price index for ride-share and taxi fares; it also includes mass transit. Five-year change: ${fmtPct(ic.five_year)}. Gridwise reports platform fares separately.`;
+
+  const bars = [
+    { label: "Lyft platform fee", v: 35.2, color: "#9e1b12" },
+    { label: "Uber platform fee", v: 20.0, color: "#b83f1d" },
+    { label: "CPI: intracity transport", v: ic.value != null ? ic.value : 0, color: "#6b4ea8" },
+    { label: "Uber average fare", v: 8.4, color: "#c17a22" },
+    { label: "Driver gross pay", v: 8.3, color: "#c17a22" },
+    { label: "Lyft average fare", v: 6.2, color: "#c17a22" }
+  ].sort((a, b) => b.v - a.v);
+  const max = 40;
+  document.getElementById("ride-bars").innerHTML = bars.map(b => {
+    const w = Math.min(100, b.v / max * 100);
+    return `<div class="mini-row" title="${esc(b.label)}: ${fmtPct(b.v)}">
+      <div class="mini-label">${esc(b.label)}</div>
+      <div class="mini-track"><div class="mini-bar" style="width:${w}%;background:${b.color}"></div></div>
+      <div class="mini-val">${fmtPct(b.v)}</div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("gw-grid").innerHTML = gw.map(it => {
+    const cls = it.dir === "up" ? "up" : (it.dir === "flat" ? "flat" : "");
+    const change = it.dir === "flat" ? it.change : it.change + " y/y";
+    return `<div class="gw">
+      <div class="gv">${esc(it.value)}</div>
+      <div class="gl">${esc(it.label)}</div>
+      <div class="gc ${cls}">${esc(change)}</div>
+    </div>`;
+  }).join("");
+}
+
+function priceFmt(v) { return v == null ? "—" : (v > 0 ? "+" : "") + Number(v).toFixed(1) + "%"; }
+
+function renderPrices() {
+  const data = DATA.prices.items || [];
+  if (!data.length) { document.getElementById("price-chart").innerHTML = '<p class="sub">No price data.</p>'; return; }
+  let min = -20, max = 100;
+  const maxV = Math.max(...data.map(d => d.five_year), 0);
+  const minV = Math.min(...data.map(d => d.five_year), 0);
+  max = Math.max(100, Math.ceil(maxV / 20) * 20);
+  min = Math.min(-20, Math.floor(minV / 20) * 20);
+  const x = v => (v - min) / (max - min) * 100;
+  const ticks = [];
+  for (let t = min; t <= max; t += 20) ticks.push(t);
+  const axis = ticks.map(t => {
+    const pct = x(t);
+    let tr = "translateX(-50%)";
+    if (t === min) tr = "none";
+    if (t === max) tr = "translateX(-100%)";
+    return `<span style="left:${pct}%;transform:${tr}">${t > 0 ? "+" : ""}${t}%</span>`;
+  }).join("");
+  let html = `<div class="paxis"><div></div><div class="paxis-track">${axis}</div><div></div></div>`;
+  data.forEach(d => {
+    const left = d.five_year >= 0 ? x(0) : x(d.five_year);
+    const width = Math.abs(d.five_year) / (max - min) * 100;
+    const dia = Math.min(97, Math.max(3, x(d.yoy)));
+    const color = d.five_year < 0 ? "#2f6b45" : (d.five_year >= 50 ? "#9e1b12" : (d.five_year >= 25 ? "#b83f1d" : "#c17a22"));
+    const now = "$" + (d.value < 1 ? d.value.toFixed(3) : d.value.toFixed(2));
+    html += `<div class="prow" title="${esc(d.label)}: ${priceFmt(d.five_year)} over 5 years; ${priceFmt(d.yoy)} over 12 months; now ${now}">
+      <div class="plabel">${esc(d.label)}<span class="pnow">now ${now} · ${esc(d.date)}</span></div>
+      <div class="ptrack">
+        <div class="pzero" style="left:${x(0)}%"></div>
+        <div class="pbar" style="left:${left}%;width:${width}%;background:${color}"></div>
+        <div class="pdiamond" style="left:${dia}%"></div>
+      </div>
+      <div class="pval"><span class="p5">${priceFmt(d.five_year)}</span><span class="p12">12m ${priceFmt(d.yoy)}</span></div>
+    </div>`;
+  });
+  document.getElementById("price-chart").innerHTML = html;
+}
+
+function renderStress() {
+  const rows = DATA.stress.rows || [];
+  const counts = { red: 0, amber: 0, calm: 0 };
+  rows.forEach(r => { counts[r.signal] = (counts[r.signal] || 0) + 1; });
+  const order = [];
+  rows.forEach(r => order.push(r.signal));
+  document.getElementById("tally").innerHTML = order.map(s => {
+    const col = s === "red" ? "#a01c14" : (s === "amber" ? "#c17a22" : "#2c6740");
+    return `<div style="background:${col}"></div>`;
+  }).join("");
+  document.getElementById("tally-legend").innerHTML =
+    `<span>● Red ${counts.red}</span><span>● Amber ${counts.amber}</span><span>● Calm ${counts.calm}</span><span>Equal weight · judgment-based</span>`;
+
+  document.getElementById("stress-body").innerHTML = rows.map(r => {
+    return `<tr>
+      <td><div class="ind">${esc(r.name)}${badgeHTML(r)}<small>${esc(r.sub)}</small></div></td>
+      <td class="latest">${esc(r.latest)}</td>
+      <td>${esc(r.baseline)}</td>
+      <td><span class="pill ${esc(r.signal)}">${esc(r.signal)}</span></td>
+      <td>${esc(r.note)} <span class="src">${esc(r.source)}</span></td>
+    </tr>`;
+  }).join("");
+}
+
+function renderMacro() {
+  const m = DATA.macro || {};
+  const e = DATA.energy || {};
+  const items = [];
+  if (m.unemployment) items.push({ l: "Unemployment", v: m.unemployment.value.toFixed(1) + "%", s: `${m.unemployment.date} · ${fmtPts(m.unemployment.change)} y/y`, t: "amber" });
+  if (m.payrolls) items.push({ l: "Payroll change", v: (m.payrolls.value < 0 ? "−" : "+") + Math.abs(m.payrolls.value).toFixed(0) + "K", s: `${m.payrolls.date} · monthly`, t: m.payrolls.value < 0 ? "red" : "green" });
+  if (m.pce) items.push({ l: "PCE inflation", v: fmtPct(m.pce.change), s: `${fmtYM(m.pce.date)} · core ${fmtPct(m.core_pce ? m.core_pce.change : null)}`, t: "red" });
+  if (m.revolving) items.push({ l: "Revolving credit", v: "$" + m.revolving.value.toFixed(2) + "T", s: `${fmtYM(m.revolving.date)} · ${fmtPct(m.revolving.yoy)} y/y`, t: "amber" });
+  if (m.card_delinq) items.push({ l: "Card delinquency, banks", v: m.card_delinq.value.toFixed(2) + "%", s: `${m.card_delinq.date} · ${fmtPts(m.card_delinq.change)} y/y`, t: "green" });
+  if (m.sentiment) items.push({ l: "Consumer sentiment", v: m.sentiment.value.toFixed(1), s: `${fmtYM(m.sentiment.date)} · ${fmtPts(m.sentiment.change)} y/y`, t: "red" });
+  if (m.gdp) items.push({ l: "Real GDP growth", v: fmtPct(m.gdp.value), s: `${m.gdp.date} · annual rate`, t: "green" });
+  if (m.real_wage && m.real_wage.value != null) items.push({ l: "Real wages", v: fmtPct(m.real_wage.value), s: `${m.real_wage.date} · pay ${fmtPct(m.real_wage.pay_yoy)} vs CPI ${fmtPct(m.real_wage.cpi_yoy)}`, t: "red" });
+  items.push({ l: "Say recession", v: m.recession_say + "%", s: `Harris Poll, Oct 2026 · model odds ${m.recession_odds}%`, t: "red" });
+
+  document.getElementById("macro-grid").innerHTML = items.map(it =>
+    `<div class="macro"><div class="ml">${esc(it.l)}</div><div class="mv ${it.t}">${esc(it.v)}</div><div class="ms">${esc(it.s)}</div></div>`
+  ).join("");
+}
+
+function renderSources() {
+  const list = (DATA.static && DATA.static.sources) || [];
+  document.getElementById("sources-list").innerHTML = list.map(s =>
+    `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a></li>`
+  ).join("");
+}
+
+function renderStatus() {
+  const pill = document.getElementById("live-pill");
+  const text = document.getElementById("live-text");
+  const updated = document.getElementById("updated");
+  const banner = document.getElementById("banner");
+  const errs = DATA.errors || [];
+  let state = "live", label = "LIVE";
+  if (DATA.stale) { state = "stale"; label = "STALE"; }
+  else if (errs.length) { state = "partial"; label = "PARTIAL"; }
+  pill.className = "live-pill" + (state === "live" ? "" : " " + state);
+  text.textContent = label;
+  updated.textContent = "Updated " + fmtTime(DATA.fetched_at);
+  if (errs.length) {
+    banner.className = "banner";
+    banner.innerHTML = `<b>${state === "stale" ? "Showing last good data." : "Some series did not refresh."}</b> ` +
+      `Cached values are displayed for: ${esc(errs.slice(0, 3).join("; "))}${errs.length > 3 ? "…" : ""}`;
+  } else {
+    banner.className = "banner hidden";
+  }
+  document.getElementById("foot-status").textContent =
+    `${DATA.source_count || 0} live series · fetched ${fmtTime(DATA.fetched_at)} · FRED cache 1h · BLS 6h`;
+}
+
+function renderAll() {
+  renderStatus();
+  renderKpis();
+  renderInflationFacts();
+  renderCategories();
+  renderEnergyStats();
+  renderLineLegend();
+  renderLineChart();
+  renderRides();
+  renderPrices();
+  renderStress();
+  renderMacro();
+  renderSources();
+}
+
+async function loadData(force, fromButton) {
+  const pill = document.getElementById("live-pill");
+  const btn = document.getElementById("refresh-btn");
+  if (fromButton) { btn.disabled = true; btn.textContent = "Refreshing…"; }
+  try {
+    const resp = await fetch(force ? "/api/data?refresh=1" : "/api/data", { cache: "no-store" });
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    DATA = await resp.json();
+    renderAll();
+  } catch (err) {
+    const banner = document.getElementById("banner");
+    banner.className = "banner";
+    banner.innerHTML = `<b>Could not load the live feed.</b> ${esc(err.message)} — showing whatever data is already on screen.`;
+    if (pill) { pill.className = "live-pill stale"; }
+  } finally {
+    if (fromButton) { btn.disabled = false; btn.textContent = "Refresh"; }
+  }
+}
+
+document.getElementById("refresh-btn").addEventListener("click", () => loadData(true, true));
+
+loadData(false, false).then(() => {
+  if (refreshTimer) clearInterval(refreshTimer);
+  refreshTimer = setInterval(() => loadData(false, false), AUTO_MS);
+});
+</script>
+</body>
+</html>

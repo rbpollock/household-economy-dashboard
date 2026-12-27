@@ -1,0 +1,2 @@
+# Python function uses only the standard library.
+# No third-party packages required.

@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>From Ownership to Access — Transition Model</title>
+<style>
+  :root{
+    --bg:#f3efe4; --paper:#fffdf7; --ink:#181611; --muted:#6c6455; --line:#dcd2be;
+    --red:#a01c14; --red-soft:#f2d6d1; --amber:#9a5b00; --amber-soft:#f5e2c2;
+    --green:#2c6740; --green-soft:#d8e8d8; --purple:#6b4ea8; --blue:#3b6ea8;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .page{max-width:1120px;margin:0 auto;padding:30px 34px 70px}
+  .topbar{position:sticky;top:0;z-index:40;background:rgba(243,239,228,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .topbar-inner{max-width:1120px;margin:0 auto;padding:9px 34px;display:flex;align-items:center;gap:18px}
+  .brand{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:15px;font-weight:600;white-space:nowrap}
+  .brand .mark{color:var(--red);margin-right:6px}
+  .crumb{flex:1;min-width:0;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .crumb a{text-decoration:none;border-bottom:1px dotted #b9ad94}
+  .crumb a:hover{color:var(--red)}
+  .tag{font-size:9px;font-weight:800;letter-spacing:.08em;border:1px solid #d9c9a7;background:#f8ecd3;color:#744400;padding:3px 7px;border-radius:99px;white-space:nowrap}
+  .kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--red);font-weight:700}
+  h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:clamp(40px,5.6vw,70px);line-height:.96;letter-spacing:-.025em;margin:12px 0 16px;font-weight:600}
+  .deck{font-size:clamp(16px,1.9vw,20px);line-height:1.45;color:#3d382e;max-width:820px;margin:0 0 12px}
+  .byline{font-size:11.5px;color:var(--muted);margin:0 0 12px}
+  .livebase{font-size:11px;color:var(--muted);margin:0 0 22px}
+  .livebase b{color:#3a352b}
+  h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:clamp(27px,3.4vw,38px);line-height:1.05;letter-spacing:-.015em;margin:6px 0 9px;font-weight:600}
+  h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:22px;margin:0 0 9px;font-weight:600}
+  .eyebrow{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--red);font-weight:700}
+  .sub{font-size:12.5px;color:var(--muted);max-width:780px;margin:0}
+  section{margin:28px 0}
+  .card{background:var(--paper);border:1px solid var(--line);padding:22px 22px 16px;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+  .chart-note{font-size:11px;color:var(--muted);margin:12px 0 0;border-top:1px solid var(--line);padding-top:10px;line-height:1.5}
+  .chart-note b{color:#3a352b}
+
+  /* controls */
+  .controls-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+  .presets{display:flex;gap:7px;flex-wrap:wrap}
+  .preset{font:inherit;font-size:10.5px;font-weight:700;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 9px;border-radius:3px;cursor:pointer}
+  .preset:hover{border-color:#b9ad94}
+  .preset.active{border-color:var(--red);background:#fbeee9;color:var(--red)}
+  .driver-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:6px}
+  .slider-block label{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;font-weight:700;margin-bottom:4px}
+  .slider-block label b{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:17px;font-weight:600;color:var(--red)}
+  .slider-block .hint{font-size:10px;color:var(--muted);margin-top:3px;line-height:1.35}
+  input[type=range]{width:100%;accent-color:var(--red);cursor:pointer}
+  .lever-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 26px;margin-top:12px}
+  .lever-top{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;font-weight:700;margin-bottom:2px}
+  .lever-top b{font-variant-numeric:tabular-nums;color:var(--red)}
+  .lever-sub{font-size:9.5px;color:var(--muted);margin-top:2px;line-height:1.3}
+
+  /* outcomes */
+  .big-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:16px 0 12px}
+  .bkpi{background:var(--paper);padding:15px 17px;min-height:132px}
+  .bkpi .bl{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;line-height:1.3}
+  .bkpi .bv{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:38px;line-height:1;letter-spacing:-.02em;margin-top:8px}
+  .bkpi .bv.green{color:var(--green)}
+  .bkpi .bv.amber{color:#9a5b00}
+  .bkpi .bv.red{color:var(--red)}
+  .bkpi .bs{font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.35}
+  .small-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:0 0 14px}
+  .skpi{background:var(--paper);padding:13px 15px;min-height:96px}
+  .skpi .sl{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;line-height:1.3}
+  .skpi .sv{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:27px;line-height:1.05;margin-top:5px}
+  .skpi .ss{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.3}
+  .platform-strip{display:none;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:0 0 14px}
+  .platform-strip.show{display:grid}
+  .pcell{background:var(--paper);padding:13px 15px}
+  .pcell .pl{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;line-height:1.3}
+  .pcell .pv{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:27px;line-height:1.05;margin-top:5px}
+  .pcell .ps{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.3}
+  .support-strip{display:none;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:0 0 14px}
+  .support-strip.show{display:grid}
+  .wellbeing-wrap{display:grid;grid-template-columns:270px 1fr;gap:18px;margin:16px 0 0}
+  .wellbeing-score{background:var(--paper);border:1px solid var(--line);padding:20px}
+  .wellbeing-score .wv{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:76px;line-height:.95;letter-spacing:-.03em;color:var(--green)}
+  .wellbeing-score .wl{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-top:8px}
+  .wellbeing-score .ws{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.45}
+  .wellbeing-bars{background:var(--paper);border:1px solid var(--line);padding:18px 20px}
+  .wb-row{display:grid;grid-template-columns:160px 1fr 46px;gap:10px;align-items:center;margin:7px 0}
+  .wb-label{font-size:11px;line-height:1.2}
+  .wb-track{height:16px;background:#f1ead9}
+  .wb-bar{height:100%;background:#2c6740;min-width:1px}
+  .wb-val{font-size:11px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+
+  /* waterfall */
+  .wf-row{display:grid;grid-template-columns:200px 1fr 70px;gap:10px;align-items:center;margin:6px 0}
+  .wf-label{font-size:11.5px;line-height:1.2}
+  .wf-label.net{font-weight:700}
+  .wf-track{height:18px;background:#f1ead9}
+  .wf-bar{height:100%;min-width:1px}
+  .wf-val{font-size:11.5px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+  .wf-row.total{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+  .wf-row.cost .wf-label{color:var(--red)}
+
+  /* transition chart */
+  .tr-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:6px}
+  .tr-legend i{display:inline-block;width:16px;height:0;border-top:2px solid currentColor;vertical-align:3px;margin-right:5px}
+  .tr-wrap{position:relative}
+  .tr-wrap svg{display:block;width:100%;height:auto}
+
+  /* summary */
+  .summary{background:#fbf6e8;border-left:3px solid var(--red);padding:14px 16px;font-size:13px;line-height:1.55;margin-top:14px}
+  .summary b{font-weight:700}
+
+  /* method */
+  .method{font-size:12px;color:#4b4539;line-height:1.55;border-top:1px solid var(--line);padding-top:18px;margin-top:34px}
+  .method ul{padding-left:18px;margin:8px 0}
+  .method li{margin:4px 0}
+  details{margin-top:12px;border-top:1px solid var(--line);padding-top:11px}
+  summary{cursor:pointer;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--red)}
+  details ol{font-size:11px;line-height:1.55;color:#4b4539;padding-left:20px;margin:10px 0 0}
+  details a{color:#3b4e7a;word-break:break-all}
+  .footer{font-size:10.5px;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+  @media(max-width:980px){
+    .page{padding:24px 18px 50px}
+    .topbar-inner{padding:9px 18px}
+    .driver-grid{grid-template-columns:1fr 1fr}
+    .big-kpis{grid-template-columns:repeat(2,1fr)}
+    .small-kpis{grid-template-columns:repeat(2,1fr)}
+    .support-strip{grid-template-columns:repeat(2,1fr)}
+    .wellbeing-wrap{grid-template-columns:1fr}
+    .lever-grid{grid-template-columns:1fr}
+  }
+  @media(max-width:600px){
+    .page{padding:20px 14px 44px}
+    .tag{display:none}
+    .driver-grid{grid-template-columns:1fr}
+    .big-kpis{grid-template-columns:1fr}
+    .small-kpis{grid-template-columns:1fr 1fr}
+    .wf-row{grid-template-columns:130px 1fr 58px}
+    .wb-row{grid-template-columns:118px 1fr 42px}
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="mark">■</span>Kitchen-Table Economy</div>
+    <div class="crumb"><a href="/">← Live dashboard</a> &nbsp;·&nbsp; Transition model</div>
+    <span class="tag">MODEL · ILLUSTRATIVE</span>
+  </div>
+</div>
+
+<main class="page">
+  <header>
+    <div class="kicker">Transition model · sharing &amp; cooperative economy</div>
+    <h1>From ownership to access</h1>
+    <p class="deck">A household-budget model of what happens as sharing, cooperative and trust-based institutions scale. Move the levers; the numbers are illustrative, not a forecast.</p>
+    <p class="byline">Budget baseline: BLS Consumer Expenditure Survey 2025, average consumer unit ($81,905/yr). Live baselines: saving rate, CPI and gasoline from the dashboard. Model: single-page HTML, no external libraries.</p>
+    <p class="livebase" id="live-base">Live baselines loading…</p>
+  </header>
+
+  <section class="card" id="controls">
+    <div class="controls-head">
+      <div>
+        <div class="eyebrow">1 · Scenario</div>
+        <h2 style="margin-bottom:4px">Set the transition</h2>
+        <p class="sub">Targets are mature participation shares (by 2050). The year slider scales them along the adoption path; trust changes the timing.</p>
+      </div>
+      <div class="presets" id="presets"></div>
+    </div>
+
+    <div class="driver-grid">
+      <div class="slider-block">
+        <label>Transition year <b id="year-val">2045</b></label>
+        <input type="range" id="year" min="2026" max="2050" step="1" value="2045" />
+        <div class="hint">2026 = today's baseline; 2050 = full target.</div>
+      </div>
+      <div class="slider-block">
+        <label>Trust index (0–100) <b id="trust-val">55</b></label>
+        <input type="range" id="trust" min="0" max="100" step="1" value="55" />
+        <div class="hint">Higher trust pulls the adoption midpoint earlier and steepens the curve.</div>
+      </div>
+      <div class="slider-block">
+        <label>Governance &amp; time cost <b id="gov-val">15%</b></label>
+        <input type="range" id="gov" min="0" max="30" step="1" value="15" />
+        <div class="hint">Share of gross savings consumed by dues, meetings and member time.</div>
+      </div>
+      <div class="slider-block">
+        <label>Adoption midpoint <b id="midyear-val">2038</b></label>
+        <input type="range" id="midyear" min="2026" max="2045" step="1" value="2038" />
+        <div class="hint">Year adoption reaches 50% before the trust adjustment. Lower = earlier take-off.</div>
+      </div>
+      <div class="slider-block">
+        <label>Diffusion speed <b id="speed-val">6 yrs</b></label>
+        <input type="range" id="speed" min="2" max="8" step="0.5" value="6" />
+        <div class="hint">Lower = steeper, faster take-off.</div>
+      </div>
+    </div>
+
+    <div class="eyebrow" style="margin-top:16px">2 · Subscriptions &amp; rides (direct shifts)</div>
+    <div class="driver-grid">
+      <div class="slider-block">
+        <label>Subscriptions addressed <b id="subshare-val">0%</b></label>
+        <input type="range" id="subshare" min="0" max="100" step="1" value="0" />
+        <div class="hint">Share of subscription spend cancelled or moved out of corporate platforms. Not scaled by the adoption curve.</div>
+      </div>
+      <div class="slider-block">
+        <label>Monthly subscription spend <b id="submonth-val">$111</b></label>
+        <input type="range" id="submonth" min="0" max="250" step="1" value="111" />
+        <div class="hint">CNET 2026: $111/mo among subscribers; C+R itemized: $219/mo.</div>
+      </div>
+      <div class="slider-block">
+        <label>Share moved to platform co-ops <b id="coopshare-val">0%</b></label>
+        <input type="range" id="coopshare" min="0" max="100" step="1" value="0" />
+        <div class="hint">Of the subscription spend addressed, the share redirected to member-owned services like irl.coop rather than simply cancelled.</div>
+      </div>
+      <div class="slider-block">
+        <label>Co-op price vs corporate <b id="coopprice-val">70%</b></label>
+        <input type="range" id="coopprice" min="50" max="120" step="1" value="70" />
+        <div class="hint">Price of the platform-co-op service as a share of the corporate subscription. Lower = more cash freed; 100% = same price, all value retained in the co-op.</div>
+      </div>
+      <div class="slider-block">
+        <label>Mutual aid reach <b id="mutualaid-val">0%</b></label>
+        <input type="range" id="mutualaid" min="0" max="100" step="1" value="0" />
+        <div class="hint">Direct share of households reached by mutual aid. Food co-ops add up to 25 points of spillover capacity (capped at 100%).</div>
+      </div>
+    </div>
+    <p class="sub" style="font-size:10.5px;margin:6px 0 0">For “80% more rides,” set <b>Shared rides / car-light households</b> below to 80% — or use the preset. The transport lever is scaled by the transition year.</p>
+
+    <div class="eyebrow" style="margin-top:16px">3 · Time bank &amp; community support</div>
+    <div class="driver-grid">
+      <div class="slider-block">
+        <label>Time-bank participation <b id="timeshare-val">0%</b></label>
+        <input type="range" id="timeshare" min="0" max="100" step="1" value="0" />
+        <div class="hint">Share of households in a time bank, LETS or mutual-credit network.</div>
+      </div>
+      <div class="slider-block">
+        <label>Hours per participant / week <b id="timehours-val">8</b></label>
+        <input type="range" id="timehours" min="0" max="20" step="1" value="8" />
+        <div class="hint">Average hours exchanged per participant per week.</div>
+      </div>
+      <div class="slider-block">
+        <label>Local value per hour <b id="timevalue-val">$15</b></label>
+        <input type="range" id="timevalue" min="5" max="30" step="1" value="15" />
+        <div class="hint">Not cash — used only to estimate local purchasing power.</div>
+      </div>
+      <div class="slider-block">
+        <label>Redeemable for basics <b id="timeredeem-val">60%</b></label>
+        <input type="range" id="timeredeem" min="0" max="100" step="1" value="60" />
+        <div class="hint">Share of credits spendable at co-ops, food, care, tools and classes.</div>
+      </div>
+    </div>
+
+    <div class="eyebrow" style="margin-top:16px">4 · Mature participation targets</div>
+    <div class="lever-grid" id="levers"></div>
+  </section>
+
+  <section id="outcomes">
+    <div class="eyebrow">5 · Outcomes at the selected year</div>
+    <h2 id="outcome-title">2045: the household balance sheet</h2>
+    <p class="sub" id="outcome-sub">—</p>
+    <div class="big-kpis" id="big-kpis"></div>
+    <div class="small-kpis" id="small-kpis"></div>
+    <div class="platform-strip" id="platform-strip"></div>
+    <div class="support-strip" id="support-strip"></div>
+
+    <div class="card">
+      <h3>Where the annual gain comes from</h3>
+      <div id="waterfall"></div>
+      <p class="chart-note" id="waterfall-note"></p>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h3>The transition path, 2026–2050</h3>
+      <div class="tr-legend"><span style="color:#2c6740"><i></i>Participation (left, % of households)</span><span style="color:#6b4ea8"><i style="border-top-style:dashed"></i>Trust index (right, 0–100)</span></div>
+      <div class="tr-wrap" id="transition-chart"></div>
+      <p class="chart-note"><b>How the path is built:</b> a logistic adoption curve whose midpoint shifts earlier as trust rises. Participation is the simple average of the eight target levers times progress. Trust is a modeled index (starting at 20 and rising to the selected target), not a measured survey series.</p>
+    </div>
+
+    <div class="summary" id="summary"></div>
+  </section>
+
+  <section id="wellbeing">
+    <div class="eyebrow">6 · Wellbeing</div>
+    <h2>Community wellbeing gain</h2>
+    <p class="sub">Composite index, 0 = 2026 baseline and 100 = full gain across seven equally weighted dimensions. It is a relative gain index, not a survey score or a forecast.</p>
+    <div class="wellbeing-wrap">
+      <div class="wellbeing-score">
+        <div class="wv" id="wellbeing-score">0</div>
+        <div class="wl">Wellbeing gain index</div>
+        <div class="ws" id="wellbeing-sub">—</div>
+      </div>
+      <div class="wellbeing-bars" id="wellbeing-bars"></div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h3>Wellbeing path, 2026–2035</h3>
+      <div id="wellbeing-chart"></div>
+      <p class="chart-note">Each point recomputes the model at that year with the current levers. The dotted line marks the selected year.</p>
+    </div>
+  </section>
+
+  <section class="method">
+    <div class="eyebrow">Method &amp; caveats</div>
+    <h2 style="font-size:26px;margin-top:6px">What this model is — and isn’t</h2>
+    <p>It is a <b>household cost-stack model</b>, not a forecast. It starts from the BLS 2025 average consumer-unit budget and asks: if a share of households gets the same service through a cooperative or sharing institution, how much cash does that free, and what happens to the stress metrics? It assumes voluntary participation, constant quality, and that the modeled savings rates are achievable at scale. It does not model supply constraints, waitlists, exclusion, free-riding, tax changes, wage-price feedback, or the investment needed to build the institutions.</p>
+    <p>The “transition from capitalist consumerism to trust-based collectivism” is treated here as a <b>portfolio shift in participation shares</b>, not a political switch. That is enough to show the direction and rough magnitude of household-level effects; it is not enough to say whether a whole economy would converge, stall, or cycle.</p>
+    <details open>
+      <summary>Model mechanics and assumptions</summary>
+      <ul>
+        <li><b>Household budget</b> (BLS CES 2025, average consumer unit, $81,905): shelter $17,626; utilities $4,931; household operations $2,034; furnishings $2,355; food at home $6,491; vehicle purchase $5,023; other vehicle expenses $4,765; gasoline $2,503; income before tax $110,847; after-tax income assumed $88,678 (20% effective tax).</li>
+        <li><b>Savings rates assumed at maturity</b> (per participating household): housing co-op/CLT 25% of shelter; shared rides / car-light 35% of private vehicle costs; food co-op 12% of groceries; community energy 15% of utilities; tool library 20% of furnishings; care co-op 30% of household operations; credit union 8-point lower APR on a $6,678 balance for half of households; worker co-op 5% wage premium on 75% of income.</li>
+        <li><b>Subscriptions:</b> monthly subscription spend defaults to $111 (CNET 2026 average among U.S. adults who pay for subscriptions; $1,332/year). C+R Research’s itemized figure is $219/month ($2,628/year). Spending addressed is a direct budget shift, not scaled by the adoption curve and not charged governance cost.</li>
+        <li><b>Platform co-ops:</b> a share of the addressed subscription spend can be redirected to a member-owned service (e.g., irl.coop) at a price ratio (default 70% of corporate price). Household cash freed = addressed spend − co-op spend. Community-retained value = co-op spend × 80% retention; it is not household cash and is not counted in the saving rate. Combined value is shown separately.</li>
+        <li><b>Shared rides:</b> the transport lever is the share of households that go car-light via shared rides, car clubs or transit. “80% shared rides” sets it to 80%. A household that simply takes 80% more ride-hail trips while keeping its car is not modeled as a saving: at $200/month of ride-hail, +80% adds about $1,920/year in cost.</li>
+        <li><b>Mutual aid feedback:</b> effective mutual aid reach = direct reach + 0.25 × food co-op participation (capped at 100%). Food insecurity = 13.7% × exp(−0.15 × food participation − 0.25 × effective mutual aid reach). This is a spillover loop, not an income transfer: even 100% food co-op + 100% mutual aid reach takes food insecurity to ~9.2%, not zero.</li>
+        <li><b>Governance/time cost:</b> a share (default 15%) of cooperative gross savings is subtracted for dues, meetings and member time; subscription savings are not charged this cost.</li>
+        <li><b>Adoption path:</b> logistic; midpoint = adoption midpoint (slider) − 0.12×(trust − 50); scale = diffusion speed (slider) − 0.02×(trust − 50), floor 1.5. Normalized so 2026 = 0 and 2050 = 1. Effective participation = mature target × progress.</li>
+        <li><b>Metric mapping:</b> saving rate = 4.2% + net gain ÷ after-tax income; credit card debt = $9,350 × exp(−net gain ÷ 7,000); hardship withdrawals = 6.0% × exp(−0.8 × net gain ÷ 6,000); housing burden = (shelter + utilities − net housing/energy saving) ÷ after-tax income; gasoline spend reduced 40% × transport participation; food insecurity = 13.7% × exp(−0.15 × food participation − 0.25 × effective mutual aid reach); labor share = 52.8% + 10 × worker-co-op participation; measured spending = $81,905 − net spending savings.</li>
+        <li><b>Time bank:</b> hours/year = participation × hours/week × 52; time-credit value = hours × local value per hour × redeemable share. It is local purchasing power, not cash, and is not added to the saving rate.</li>
+        <li><b>Wellbeing gain index:</b> equal-weight average of seven 0–100 gains vs the 2026 baseline — food security, housing stability, financial resilience, savings buffer, mutual aid reach, trust index and time-bank participation. It is a relative gain index, not a survey or forecast.</li>
+        <li><b>Baselines:</b> saving rate 4.2% (Nov 2026, live); credit card debt $1.29T ÷ 138M consumer units = $9,350; hardship withdrawals 6.0% (Vanguard 2025); food insecurity 13.7% (USDA 2024); labor share 52.8% (BLS Q2 2026).</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Why trust matters in the model</summary>
+      <p style="font-size:11.5px;line-height:1.55;color:#4b4539;margin:8px 0 0">In a sharing or cooperative system, the binding constraint is rarely the arithmetic of saving; it is whether people trust the institution, the other members, and the reciprocity of the exchange. The model treats trust as a stock that lowers the effective cost of adoption and moves the midpoint of the S-curve. It does not let a central planner simply “set” trust: the slider is a scenario device, not a policy lever. Real trust is built through repeated successful exchange, transparent governance, and enforceable exit rights.</p>
+    </details>
+    <div class="footer">
+      <span>Budget: BLS CES 2025 · Live baselines: BLS/FRED · Savings rates: illustrative, drawn from cooperative and sharing-economy evidence ranges</span>
+      <span id="foot-status">Model v1 · 2026</span>
+    </div>
+  </section>
+</main>
+
+<script>
+const BASE = {
+  total: 81905,
+  income: 110847,
+  afterTax: 88678,
+  shelter: 17626,
+  utilities: 4931,
+  householdOps: 2034,
+  furnishings: 2355,
+  foodHome: 6491,
+  vehiclePurchase: 5023,
+  gasoline: 2503,
+  otherVehicle: 4765,
+  savingRate: 4.2,
+  creditCardDebt: 9350,   // $1.29T / 138M consumer units
+  hardship: 6.0,
+  foodInsecurity: 13.7,
+  laborShare: 52.8,
+  subMonthly: 111           // CNET 2026 average among U.S. adults who pay for subscriptions
+};
+
+const LEVERS = [
+  { key: "housing", label: "Housing co-ops / CLTs", max: 60, def: 20, sub: "25% lower shelter cost · share of households" },
+  { key: "transport", label: "Shared rides / car-light households", max: 100, def: 25, sub: "35% lower private vehicle costs · share of households" },
+  { key: "food", label: "Food co-ops / buying clubs", max: 60, def: 20, sub: "12% lower grocery spend · share of households" },
+  { key: "energy", label: "Community energy", max: 60, def: 25, sub: "15% lower utility bills · share of households" },
+  { key: "durables", label: "Tool / appliance libraries", max: 60, def: 20, sub: "20% lower furnishings spend · share of households" },
+  { key: "care", label: "Care co-ops", max: 60, def: 15, sub: "30% lower household-operations spend · share of households" },
+  { key: "finance", label: "Credit unions / cooperative finance", max: 80, def: 30, sub: "8-pt lower APR on card balances · share of indebted households" },
+  { key: "worker", label: "Worker cooperatives", max: 40, def: 10, sub: "5% wage premium · share of workers" }
+];
+
+const PRESETS = {
+  today: { label: "Today 2026", year: 2026, trust: 30, gov: 15, targets: { housing: 0, transport: 0, food: 0, energy: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
+  pilot: { label: "Pilot 2030", year: 2030, trust: 40, gov: 15, targets: { housing: 5, transport: 8, food: 6, energy: 8, durables: 6, care: 4, finance: 15, worker: 3 } },
+  diffusion: { label: "Diffusion 2045", year: 2045, trust: 55, gov: 15, targets: { housing: 20, transport: 25, food: 20, energy: 25, durables: 20, care: 15, finance: 30, worker: 10 } },
+  hightrust: { label: "High-trust 2040", year: 2040, trust: 80, gov: 12, targets: { housing: 20, transport: 25, food: 20, energy: 25, durables: 20, care: 15, finance: 30, worker: 10 } },
+  majority: { label: "Co-op majority 2050", year: 2050, trust: 70, gov: 15, targets: { housing: 40, transport: 50, food: 40, energy: 50, durables: 40, care: 30, finance: 60, worker: 20 } },
+  subs: { label: "Subs off", year: 2026, trust: 30, gov: 15, subShare: 100, subMonthly: 111, targets: { housing: 0, transport: 0, food: 0, energy: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
+  rides80: { label: "80% shared rides", year: 2050, trust: 55, gov: 15, subShare: 0, subMonthly: 111, targets: { housing: 0, transport: 80, food: 0, energy: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
+  both: { label: "Subs off + 80% rides", year: 2050, trust: 55, gov: 15, subShare: 100, subMonthly: 111, targets: { housing: 0, transport: 80, food: 0, energy: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
+  max: { label: "Max sharing 2050", year: 2050, trust: 75, gov: 15, subShare: 0, subMonthly: 111, targets: { housing: 60, transport: 80, food: 50, energy: 60, durables: 50, care: 40, finance: 80, worker: 30 } },
+  platform: { label: "Platform co-op swap", year: 2026, trust: 30, gov: 15, subShare: 100, subMonthly: 111, coopShare: 100, coopPrice: 70, targets: { housing: 0, transport: 0, food: 0, energy: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
+  foodaid: { label: "Food co-op + mutual aid", year: 2050, trust: 55, gov: 15, subShare: 0, subMonthly: 111, coopShare: 0, coopPrice: 70, mutualAid: 60, targets: { housing: 0, transport: 0, food: 60, energy: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
+  community: { label: "Community take-off 2030", year: 2030, midYear: 2028, speed: 2.5, trust: 75, gov: 8, subShare: 100, subMonthly: 111, coopShare: 100, coopPrice: 70, mutualAid: 70, timeShare: 70, timeHours: 10, timeValue: 18, timeRedeem: 70, targets: { housing: 40, transport: 60, food: 80, energy: 40, durables: 40, care: 50, finance: 50, worker: 20 } }
+};
+
+const state = {
+  year: 2045, trust: 55, gov: 15, active: "diffusion", subShare: 0, subMonthly: 111, coopShare: 0, coopPrice: 70, mutualAid: 0,
+  midYear: 2038, speed: 6, timeShare: 0, timeHours: 8, timeValue: 15, timeRedeem: 60,
+  targets: { housing: 20, transport: 25, food: 20, energy: 25, durables: 20, care: 15, finance: 30, worker: 10 }
+};
+
+function progress(year, trust) {
+  const mid = state.midYear - (trust - 50) * 0.12;
+  const scale = Math.max(1.5, state.speed - (trust - 50) * 0.02);
+  const raw = t => 1 / (1 + Math.exp(-(t - mid) / scale));
+  const p = (raw(year) - raw(2026)) / (raw(2050) - raw(2026));
+  return Math.max(0, Math.min(1, p));
+}
+
+function compute(yearOverride) {
+  const yr = yearOverride != null ? yearOverride : state.year;
+  const p = progress(yr, state.trust);
+  const eff = {};
+  LEVERS.forEach(l => { eff[l.key] = state.targets[l.key] / 100 * p; });
+  const maBase = state.mutualAid / 100;
+  const maSpill = Math.min(1 - maBase, 0.25 * eff.food);
+  const maEffective = Math.min(1, maBase + maSpill);
+
+  const g = {};
+  g.housing = eff.housing * BASE.shelter * 0.25;
+  g.transport = eff.transport * (BASE.vehiclePurchase + BASE.otherVehicle + BASE.gasoline) * 0.35;
+  g.food = eff.food * BASE.foodHome * 0.12;
+  g.energy = eff.energy * BASE.utilities * 0.15;
+  g.durables = eff.durables * BASE.furnishings * 0.20;
+  g.care = eff.care * BASE.householdOps * 0.30;
+  g.finance = eff.finance * 0.5 * 6678 * 0.08;
+  g.worker = eff.worker * 0.75 * BASE.income * 0.05;
+
+  const coopGross = Object.values(g).reduce((a, b) => a + b, 0);
+  const govCost = coopGross * state.gov / 100;
+  const subAddressed = state.subMonthly * 12 * state.subShare / 100;
+  const coopSpend = subAddressed * state.coopShare / 100 * state.coopPrice / 100;
+  const subGross = subAddressed - coopSpend;
+  const communityRetained = coopSpend * 0.8;
+  const gross = coopGross + subGross;
+  const net = coopGross - govCost + subGross;
+  const factor = 1 - state.gov / 100;
+  const spendGross = g.housing + g.transport + g.food + g.energy + g.durables + g.care + g.finance;
+  const spendNet = spendGross * factor + subGross;
+  const incomeNet = g.worker * factor;
+
+  const housingBurdenBase = (BASE.shelter + BASE.utilities) / BASE.afterTax * 100;
+  const housingBurden = (BASE.shelter + BASE.utilities - (g.housing + g.energy) * factor) / BASE.afterTax * 100;
+
+  const savingRate = BASE.savingRate + net / BASE.afterTax * 100;
+  const debt = BASE.creditCardDebt * Math.exp(-net / 7000);
+  const hardship = BASE.hardship * Math.exp(-0.8 * net / 6000);
+  const foodInsecurity = BASE.foodInsecurity * Math.exp(-0.15 * eff.food - 0.25 * maEffective);
+  const laborShare = BASE.laborShare + 10 * eff.worker;
+  const measuredSpend = BASE.total - spendNet;
+
+  const timeHoursYear = state.timeShare / 100 * state.timeHours * 52;
+  const timeCreditValue = timeHoursYear * state.timeValue * state.timeRedeem / 100;
+
+  const comps = [
+    { key: "food", label: "Food security", value: clamp((BASE.foodInsecurity - foodInsecurity) / BASE.foodInsecurity * 100) },
+    { key: "housing", label: "Housing stability", value: clamp((housingBurdenBase - housingBurden) / housingBurdenBase * 100) },
+    { key: "finance", label: "Financial resilience", value: clamp((BASE.hardship - hardship) / BASE.hardship * 100) },
+    { key: "saving", label: "Savings buffer", value: clamp((savingRate - BASE.savingRate) / 10 * 100) },
+    { key: "community", label: "Mutual aid reach", value: clamp(maEffective * 100) },
+    { key: "trust", label: "Trust index gain", value: clamp((state.trust - 30) / 70 * 100) },
+    { key: "time", label: "Time-bank participation", value: clamp(state.timeShare) }
+  ];
+  const wellbeing = {
+    score: comps.reduce((a, c) => a + c.value, 0) / comps.length,
+    components: comps
+  };
+
+  return {
+    year: yr, progress: p, eff, g, coopGross, subAddressed, coopSpend, subGross, communityRetained, gross, govCost, net, spendNet, incomeNet,
+    savingRate, debt, hardship, housingBurdenBase, housingBurden,
+    gasSpend: BASE.gasoline * (1 - 0.40 * eff.transport),
+    grocerySpend: BASE.foodHome * (1 - 0.12 * eff.food),
+    maBase, maSpill, maEffective, foodInsecurity, laborShare, measuredSpend,
+    timeHoursYear, timeCreditValue, wellbeing
+  };
+}
+
+function money(v) {
+  const n = Math.round(v);
+  return (n < 0 ? "−$" : "$") + Math.abs(n).toLocaleString("en-US");
+}
+function pct(v, d = 1) {
+  return ((v > 0 ? "+" : "") + Number(v).toFixed(d) + "%").replace("-", "−");
+}
+function signed(v, d = 1) {
+  return ((v > 0 ? "+" : "") + Number(v).toFixed(d)).replace("-", "−");
+}
+function clamp(v, lo = 0, hi = 100) {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+// ---------------------------------------------------------------- controls
+function renderPresets() {
+  const el = document.getElementById("presets");
+  el.innerHTML = Object.keys(PRESETS).map(k =>
+    `<button class="preset ${state.active === k ? "active" : ""}" data-preset="${k}" type="button">${PRESETS[k].label}</button>`
+  ).join("");
+  el.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-preset")));
+  });
+}
+function renderLevers() {
+  const el = document.getElementById("levers");
+  el.innerHTML = LEVERS.map(l => `
+    <div class="lever">
+      <div class="lever-top"><span>${l.label}</span><b id="lv-${l.key}">${state.targets[l.key]}%</b></div>
+      <input type="range" min="0" max="${l.max}" step="1" value="${state.targets[l.key]}" data-key="${l.key}" aria-label="${l.label}" />
+      <div class="lever-sub">${l.sub}</div>
+    </div>`).join("");
+  el.querySelectorAll("input").forEach(inp => {
+    inp.addEventListener("input", () => {
+      const k = inp.getAttribute("data-key");
+      state.targets[k] = Number(inp.value);
+      document.getElementById("lv-" + k).textContent = state.targets[k] + "%";
+      state.active = null;
+      renderPresets();
+      update();
+    });
+  });
+}
+function syncControls() {
+  document.getElementById("year").value = state.year;
+  document.getElementById("trust").value = state.trust;
+  document.getElementById("gov").value = state.gov;
+  document.getElementById("year-val").textContent = state.year;
+  document.getElementById("trust-val").textContent = state.trust;
+  document.getElementById("gov-val").textContent = state.gov + "%";
+  document.getElementById("subshare").value = state.subShare;
+  document.getElementById("submonth").value = state.subMonthly;
+  document.getElementById("subshare-val").textContent = state.subShare + "%";
+  document.getElementById("submonth-val").textContent = "$" + state.subMonthly;
+  document.getElementById("coopshare").value = state.coopShare;
+  document.getElementById("coopprice").value = state.coopPrice;
+  document.getElementById("coopshare-val").textContent = state.coopShare + "%";
+  document.getElementById("coopprice-val").textContent = state.coopPrice + "%";
+  document.getElementById("mutualaid").value = state.mutualAid;
+  document.getElementById("mutualaid-val").textContent = state.mutualAid + "%";
+  document.getElementById("midyear").value = state.midYear;
+  document.getElementById("speed").value = state.speed;
+  document.getElementById("midyear-val").textContent = state.midYear;
+  document.getElementById("speed-val").textContent = state.speed + " yrs";
+  document.getElementById("timeshare").value = state.timeShare;
+  document.getElementById("timehours").value = state.timeHours;
+  document.getElementById("timevalue").value = state.timeValue;
+  document.getElementById("timeredeem").value = state.timeRedeem;
+  document.getElementById("timeshare-val").textContent = state.timeShare + "%";
+  document.getElementById("timehours-val").textContent = state.timeHours;
+  document.getElementById("timevalue-val").textContent = "$" + state.timeValue;
+  document.getElementById("timeredeem-val").textContent = state.timeRedeem + "%";
+  LEVERS.forEach(l => {
+    const inp = document.querySelector(`#levers input[data-key="${l.key}"]`);
+    if (inp) inp.value = state.targets[l.key];
+    const b = document.getElementById("lv-" + l.key);
+    if (b) b.textContent = state.targets[l.key] + "%";
+  });
+}
+function applyPreset(name) {
+  const pr = PRESETS[name];
+  if (!pr) return;
+  state.year = pr.year; state.trust = pr.trust; state.gov = pr.gov;
+  state.targets = Object.assign({}, pr.targets);
+  state.subShare = pr.subShare != null ? pr.subShare : 0;
+  state.subMonthly = pr.subMonthly != null ? pr.subMonthly : BASE.subMonthly;
+  state.coopShare = pr.coopShare != null ? pr.coopShare : 0;
+  state.coopPrice = pr.coopPrice != null ? pr.coopPrice : 70;
+  state.mutualAid = pr.mutualAid != null ? pr.mutualAid : 0;
+  state.midYear = pr.midYear != null ? pr.midYear : 2038;
+  state.speed = pr.speed != null ? pr.speed : 6;
+  state.timeShare = pr.timeShare != null ? pr.timeShare : 0;
+  state.timeHours = pr.timeHours != null ? pr.timeHours : 8;
+  state.timeValue = pr.timeValue != null ? pr.timeValue : 15;
+  state.timeRedeem = pr.timeRedeem != null ? pr.timeRedeem : 60;
+  state.active = name;
+  syncControls();
+  renderPresets();
+  update();
+}
+
+// ---------------------------------------------------------------- outputs
+function renderSummary(m) {
+  const cats = [
+    ["Housing co-ops", m.g.housing], ["shared rides / car-light transport", m.g.transport],
+    ["food co-ops", m.g.food], ["community energy", m.g.energy],
+    ["durables sharing", m.g.durables], ["care co-ops", m.g.care],
+    ["credit unions", m.g.finance], ["worker co-op income", m.g.worker]
+  ].sort((a, b) => b[1] - a[1]);
+  const spendPct = (m.measuredSpend / BASE.total - 1) * 100;
+  const debtPct = (m.debt / BASE.creditCardDebt - 1) * 100;
+  const summary = document.getElementById("summary");
+  if (m.net < 1) {
+    summary.innerHTML = `<b>Baseline.</b> With no participation and the year at 2026, the model returns today’s household budget: saving rate ${BASE.savingRate}%, credit card debt ${money(BASE.creditCardDebt)}, hardship withdrawals ${BASE.hardship}%. Move a lever or a year slider to start the transition.`;
+    return;
+  }
+  const positives = cats.filter(c => c[1] > 0.5);
+  let coopLine;
+  if (!positives.length) {
+    coopLine = "No cooperative participation is dialed in.";
+  } else if (positives.length === 1) {
+    coopLine = `All of the cooperative gross gain comes from ${positives[0][0]}.`;
+  } else {
+    const topShare = m.coopGross > 0 ? Math.round((positives[0][1] + positives[1][1]) / m.coopGross * 100) : 0;
+    const top = positives[0][0] + " and " + positives[1][0];
+    coopLine = `${top.charAt(0).toUpperCase() + top.slice(1)} supply roughly ${topShare}% of the cooperative gross gain.`;
+  }
+  let subLine = "";
+  if (m.subAddressed > 0) {
+    if (m.coopSpend > 0) {
+      subLine = ` Subscription shift: ${money(m.subAddressed)} addressed; ${money(m.coopSpend)} goes to platform co-ops at ${state.coopPrice}% of corporate price, leaving ${money(m.subGross)} household cash and ${money(m.communityRetained)} community-retained (80% retention). Combined value ${money(m.subGross + m.communityRetained)}.`;
+    } else {
+      subLine = ` Subscriptions add ${money(m.subGross)} of direct savings (no governance cost).`;
+    }
+  }
+  const aidLine = m.maEffective > 0.001
+    ? ` Food co-ops lift effective mutual aid reach to ${(m.maEffective * 100).toFixed(0)}% (${(m.maSpill * 100).toFixed(1)} pts spillover); food insecurity falls to ${m.foodInsecurity.toFixed(1)}%.`
+    : "";
+  const timeLine = m.timeHoursYear > 0.5
+    ? ` The time bank adds ${Math.round(m.timeHoursYear).toLocaleString("en-US")} hours per household per year — about ${money(m.timeCreditValue)} of local purchasing power, not cash.`
+    : "";
+  const wbLine = ` Wellbeing gain index: ${Math.round(m.wellbeing.score)}/100.`;
+  summary.innerHTML = `<b>At ${state.year}, with trust at ${state.trust} and a ${state.gov}% governance/time cost on cooperative savings,</b> the model frees about <b>${money(m.net)} per household per year</b> (${pct(m.net / BASE.total * 100)} of the $81,905 budget). ${coopLine}${subLine}${aidLine}${timeLine}${wbLine} The saving rate rises from ${BASE.savingRate}% to <b>${m.savingRate.toFixed(1)}%</b>; credit card debt falls ${Math.abs(debtPct).toFixed(0)}%; hardship withdrawals fall from ${BASE.hardship}% to ${m.hardship.toFixed(1)}%. Measured household spending falls ${Math.abs(spendPct).toFixed(1)}% — the demand-side tradeoff.`;
+}
+
+function renderBig(m) {
+  const debtPct = (m.debt / BASE.creditCardDebt - 1) * 100;
+  const cards = [
+    { l: "Net annual gain", v: money(m.net), s: "per household per year, net of governance/time", tone: "green" },
+    { l: "Personal saving rate", v: m.savingRate.toFixed(1) + "%", s: `from ${BASE.savingRate.toFixed(1)}% · ${signed(m.savingRate - BASE.savingRate)} pts`, tone: "green" },
+    { l: "Credit card debt", v: money(m.debt), s: `from ${money(BASE.creditCardDebt)} · ${signed(debtPct, 0)}%`, tone: "amber" },
+    { l: "401(k) hardship withdrawals", v: m.hardship.toFixed(1) + "%", s: `from ${BASE.hardship.toFixed(1)}% · ${signed(m.hardship - BASE.hardship)} pts`, tone: "amber" }
+  ];
+  document.getElementById("big-kpis").innerHTML = cards.map(c =>
+    `<div class="bkpi"><div class="bl">${c.l}</div><div class="bv ${c.tone}">${c.v}</div><div class="bs">${c.s}</div></div>`
+  ).join("");
+}
+
+function renderSmall(m) {
+  const cards = [
+    { l: "Housing cost burden", v: m.housingBurden.toFixed(1) + "%", s: `from ${m.housingBurdenBase.toFixed(1)}% · shelter + utilities / after-tax income` },
+    { l: "Gasoline spend", v: money(m.gasSpend), s: `from ${money(BASE.gasoline)} · ${pct((m.gasSpend / BASE.gasoline - 1) * 100)}` },
+    { l: "Grocery spend", v: money(m.grocerySpend), s: `from ${money(BASE.foodHome)} · ${pct((m.grocerySpend / BASE.foodHome - 1) * 100)}` },
+    { l: "Food insecurity", v: m.foodInsecurity.toFixed(1) + "%", s: `from ${BASE.foodInsecurity}% · includes mutual aid reach ${(m.maEffective * 100).toFixed(0)}% (${(m.maSpill * 100).toFixed(1)} pts from food co-ops)` },
+    { l: "Labor share of output", v: m.laborShare.toFixed(1) + "%", s: `from ${BASE.laborShare}% · illustrative co-op ownership effect` },
+    { l: "Measured household spending", v: money(m.measuredSpend), s: `from ${money(BASE.total)} · ${pct((m.measuredSpend / BASE.total - 1) * 100)}` }
+  ];
+  document.getElementById("small-kpis").innerHTML = cards.map(c =>
+    `<div class="skpi"><div class="sl">${c.l}</div><div class="sv">${c.v}</div><div class="ss">${c.s}</div></div>`
+  ).join("");
+}
+
+function renderPlatform(m) {
+  const el = document.getElementById("platform-strip");
+  if (m.subAddressed < 1) { el.className = "platform-strip"; el.innerHTML = ""; return; }
+  el.className = "platform-strip show";
+  const cells = [
+    { l: "Household cash freed", v: money(m.subGross), s: `of ${money(m.subAddressed)} subscription spend` },
+    { l: "Community-retained value", v: money(m.communityRetained), s: "co-op spend × 80% retention" },
+    { l: "Combined value", v: money(m.subGross + m.communityRetained), s: "cash + community-retained; not GDP" }
+  ];
+  el.innerHTML = cells.map(c =>
+    `<div class="pcell"><div class="pl">${c.l}</div><div class="pv">${c.v}</div><div class="ps">${c.s}</div></div>`
+  ).join("");
+}
+
+function renderSupport(m) {
+  const el = document.getElementById("support-strip");
+  if (m.timeHoursYear < 0.5 && m.maEffective < 0.01) { el.className = "support-strip"; el.innerHTML = ""; return; }
+  el.className = "support-strip show";
+  const cells = [
+    { l: "Time-bank hours / yr", v: Math.round(m.timeHoursYear).toLocaleString("en-US") + " hrs", s: "average per household" },
+    { l: "Time-credit value", v: money(m.timeCreditValue), s: "local purchasing power, not cash" },
+    { l: "Mutual aid reach", v: (m.maEffective * 100).toFixed(0) + "%", s: `${(m.maSpill * 100).toFixed(1)} pts from food co-ops` },
+    { l: "Food insecurity", v: m.foodInsecurity.toFixed(1) + "%", s: "from 13.7% in 2026" }
+  ];
+  el.innerHTML = cells.map(c =>
+    `<div class="pcell"><div class="pl">${c.l}</div><div class="pv">${c.v}</div><div class="ps">${c.s}</div></div>`
+  ).join("");
+}
+
+function renderWellbeing(m) {
+  document.getElementById("wellbeing-score").textContent = Math.round(m.wellbeing.score);
+  document.getElementById("wellbeing-sub").textContent =
+    `${state.year}: ${m.wellbeing.score.toFixed(0)} of 100 possible gain vs the 2026 baseline. ` +
+    `Components are equal-weighted; a score of 100 would mean every dimension is at full improvement.`;
+  document.getElementById("wellbeing-bars").innerHTML = m.wellbeing.components.map(c =>
+    `<div class="wb-row" title="${c.label}: ${c.value.toFixed(0)} / 100">
+      <div class="wb-label">${c.label}</div>
+      <div class="wb-track"><div class="wb-bar" style="width:${c.value}%"></div></div>
+      <div class="wb-val">${c.value.toFixed(0)}</div>
+    </div>`
+  ).join("");
+}
+
+function renderWellbeingChart(m) {
+  const years = [];
+  for (let y = 2026; y <= 2035; y++) years.push(y);
+  const scores = years.map(y => compute(y).wellbeing.score);
+  const W = 760, H = 250, mgn = { l: 40, r: 14, t: 16, b: 28 };
+  const x = y => mgn.l + (y - 2026) / (2035 - 2026) * (W - mgn.l - mgn.r);
+  const yv = v => mgn.t + (1 - Math.min(100, Math.max(0, v)) / 100) * (H - mgn.t - mgn.b);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Wellbeing gain path 2026 to 2035">`;
+  [0, 25, 50, 75, 100].forEach(v => {
+    svg += `<line x1="${mgn.l}" y1="${yv(v)}" x2="${W - mgn.r}" y2="${yv(v)}" stroke="#e7dfcf" stroke-width="1"/>`;
+    svg += `<text x="${mgn.l - 6}" y="${yv(v) + 3}" text-anchor="end" font-size="10" fill="#6c6455">${v}</text>`;
+  });
+  years.forEach(y => {
+    if (y % 2 === 0) {
+      svg += `<line x1="${x(y)}" y1="${H - mgn.b}" x2="${x(y)}" y2="${H - mgn.b + 4}" stroke="#b9ad94" stroke-width="1"/>`;
+      svg += `<text x="${x(y)}" y="${H - mgn.b + 16}" text-anchor="middle" font-size="10" fill="#6c6455">${y}</text>`;
+    }
+  });
+  const path = years.map((y, i) => `${i === 0 ? "M" : "L"}${x(y).toFixed(1)} ${yv(scores[i]).toFixed(1)}`).join(" ");
+  svg += `<path d="${path}" fill="none" stroke="#2c6740" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+  years.forEach((y, i) => {
+    if (i % 2 === 0) svg += `<circle cx="${x(y)}" cy="${yv(scores[i])}" r="2.6" fill="#2c6740"/>`;
+  });
+  if (state.year >= 2026 && state.year <= 2035) {
+    const yy = yv(compute(state.year).wellbeing.score);
+    svg += `<line x1="${x(state.year)}" y1="${mgn.t}" x2="${x(state.year)}" y2="${H - mgn.b}" stroke="#181611" stroke-width="1" stroke-dasharray="3 3" opacity="0.35"/>`;
+    svg += `<circle cx="${x(state.year)}" cy="${yy}" r="4.5" fill="#fffdf7" stroke="#2c6740" stroke-width="2"/>`;
+    svg += `<text x="${x(state.year)}" y="${Math.max(12, yy - 9)}" text-anchor="middle" font-size="10" font-weight="700" fill="#181611">${Math.round(compute(state.year).wellbeing.score)}</text>`;
+  }
+  svg += `</svg>`;
+  document.getElementById("wellbeing-chart").innerHTML = svg;
+}
+
+function renderWaterfall(m) {
+  const rows = [
+    { label: "Housing co-ops", value: m.g.housing, kind: "save" },
+    { label: "Shared rides / car-light", value: m.g.transport, kind: "save" },
+    { label: "Food co-ops", value: m.g.food, kind: "save" },
+    { label: "Community energy", value: m.g.energy, kind: "save" },
+    { label: "Tool / appliance libraries", value: m.g.durables, kind: "save" },
+    { label: "Care co-ops", value: m.g.care, kind: "save" },
+    { label: "Credit unions", value: m.g.finance, kind: "save" },
+    { label: "Worker co-op income", value: m.g.worker, kind: "income" },
+    { label: "Subscriptions cancelled", value: m.subGross, kind: "sub" },
+    { label: "Governance & time cost", value: -m.govCost, kind: "cost" },
+    { label: "Net annual gain", value: m.net, kind: "net" }
+  ];
+  const max = Math.max(...rows.map(r => Math.abs(r.value)), 1);
+  const color = { save: "#2c6740", income: "#3b6ea8", sub: "#9a5b00", cost: "#a01c14", net: "#181611" };
+  document.getElementById("waterfall").innerHTML = rows.map(r => {
+    const w = Math.min(100, Math.abs(r.value) / max * 100);
+    const cls = r.kind === "net" ? "total" : (r.kind === "cost" ? "cost" : "");
+    return `<div class="wf-row ${cls}" title="${r.label}: ${money(r.value)}">
+      <div class="wf-label ${r.kind === "net" ? "net" : ""}">${r.label}</div>
+      <div class="wf-track"><div class="wf-bar" style="width:${w}%;background:${color[r.kind]}"></div></div>
+      <div class="wf-val">${money(r.value)}</div>
+    </div>`;
+  }).join("");
+  const spend = BASE.total - m.spendNet;
+  document.getElementById("waterfall-note").innerHTML =
+    `<b>Baseline spending ${money(BASE.total)} → ${money(spend)}</b> after net spending savings. ` +
+    `Worker co-op income adds ${money(m.incomeNet)} of income; governance/time cost is ${money(m.govCost)}. ` +
+    `The gain is cash freed, not GDP.`;
+}
+
+function renderTransitionChart(m) {
+  const years = [];
+  for (let y = 2026; y <= 2050; y++) years.push(y);
+  const targetAvg = LEVERS.reduce((a, l) => a + state.targets[l.key], 0) / LEVERS.length;
+  const part = years.map(y => targetAvg * progress(y, state.trust));
+  const trustStart = 20;
+  const trust = years.map(y => trustStart + (state.trust - trustStart) * progress(y, state.trust));
+
+  const W = 760, H = 300, mgn = { l: 40, r: 42, t: 16, b: 30 };
+  const x = y => mgn.l + (y - 2026) / (2050 - 2026) * (W - mgn.l - mgn.r);
+  const yP = v => mgn.t + (1 - Math.min(v, 60) / 60) * (H - mgn.t - mgn.b);
+  const yT = v => mgn.t + (1 - Math.max(0, Math.min(v, 100)) / 100) * (H - mgn.t - mgn.b);
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Transition path 2026 to 2050">`;
+  for (let i = 0; i <= 3; i++) {
+    const v = i * 20;
+    const yy = yP(v);
+    svg += `<line x1="${mgn.l}" y1="${yy}" x2="${W - mgn.r}" y2="${yy}" stroke="#e7dfcf" stroke-width="1"/>`;
+    svg += `<text x="${mgn.l - 6}" y="${yy + 3}" text-anchor="end" font-size="10" fill="#6c6455">${v}%</text>`;
+    svg += `<text x="${W - mgn.r + 6}" y="${yT(v) + 3}" text-anchor="start" font-size="10" fill="#6c6455">${v}</text>`;
+  }
+  [2026, 2030, 2035, 2040, 2045, 2050].forEach(y => {
+    svg += `<line x1="${x(y)}" y1="${H - mgn.b}" x2="${x(y)}" y2="${H - mgn.b + 4}" stroke="#b9ad94" stroke-width="1"/>`;
+    svg += `<text x="${x(y)}" y="${H - mgn.b + 16}" text-anchor="middle" font-size="10" fill="#6c6455">${y}</text>`;
+  });
+  const pPath = years.map((y, i) => `${i === 0 ? "M" : "L"}${x(y).toFixed(1)} ${yP(part[i]).toFixed(1)}`).join(" ");
+  const tPath = years.map((y, i) => `${i === 0 ? "M" : "L"}${x(y).toFixed(1)} ${yT(trust[i]).toFixed(1)}`).join(" ");
+  svg += `<path d="${pPath}" fill="none" stroke="#2c6740" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+  svg += `<path d="${tPath}" fill="none" stroke="#6b4ea8" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const cx = x(state.year);
+  svg += `<line x1="${cx}" y1="${mgn.t}" x2="${cx}" y2="${H - mgn.b}" stroke="#181611" stroke-width="1" stroke-dasharray="3 3" opacity="0.35"/>`;
+  svg += `<circle cx="${cx}" cy="${yP(targetAvg * progress(state.year, state.trust))}" r="4" fill="#fffdf7" stroke="#2c6740" stroke-width="2"/>`;
+  svg += `<circle cx="${cx}" cy="${yT(trustStart + (state.trust - trustStart) * progress(state.year, state.trust))}" r="4" fill="#fffdf7" stroke="#6b4ea8" stroke-width="2"/>`;
+  svg += `<text x="${cx}" y="${mgn.t - 3}" text-anchor="middle" font-size="10" font-weight="700" fill="#181611">${state.year}</text>`;
+  svg += `</svg>`;
+  document.getElementById("transition-chart").innerHTML = svg;
+}
+
+function update() {
+  document.getElementById("year-val").textContent = state.year;
+  document.getElementById("trust-val").textContent = state.trust;
+  document.getElementById("gov-val").textContent = state.gov + "%";
+  document.getElementById("subshare-val").textContent = state.subShare + "%";
+  document.getElementById("submonth-val").textContent = "$" + state.subMonthly;
+  document.getElementById("coopshare-val").textContent = state.coopShare + "%";
+  document.getElementById("coopprice-val").textContent = state.coopPrice + "%";
+  document.getElementById("mutualaid-val").textContent = state.mutualAid + "%";
+  document.getElementById("midyear-val").textContent = state.midYear;
+  document.getElementById("speed-val").textContent = state.speed + " yrs";
+  document.getElementById("timeshare-val").textContent = state.timeShare + "%";
+  document.getElementById("timehours-val").textContent = state.timeHours;
+  document.getElementById("timevalue-val").textContent = "$" + state.timeValue;
+  document.getElementById("timeredeem-val").textContent = state.timeRedeem + "%";
+  const m = compute();
+  document.getElementById("outcome-title").textContent = `${state.year}: the household balance sheet`;
+  document.getElementById("outcome-sub").textContent =
+    `Modeled progress: ${(m.progress * 100).toFixed(0)}% of the mature participation target. ` +
+    `Trust index: ${state.trust}. Governance/time cost: ${state.gov}%.`;
+  renderBig(m);
+  renderSmall(m);
+  renderPlatform(m);
+  renderSupport(m);
+  renderWaterfall(m);
+  renderTransitionChart(m);
+  renderSummary(m);
+  renderWellbeing(m);
+  renderWellbeingChart(m);
+}
+
+// ---------------------------------------------------------------- live baselines
+function loadBaselines() {
+  fetch("/api/data", { cache: "no-store" }).then(r => r.json()).then(d => {
+    if (d.macro && d.macro.saving_rate && d.macro.saving_rate.value != null) BASE.savingRate = d.macro.saving_rate.value;
+    let cpi = null, gas = null;
+    if (d.inflation && d.inflation.categories) {
+      const all = d.inflation.categories.find(c => c.key === "all");
+      if (all) cpi = all.value;
+    }
+    if (d.energy && d.energy.gasoline_weekly) gas = d.energy.gasoline_weekly.value;
+    const bits = [];
+    bits.push(`saving rate ${BASE.savingRate}%`);
+    if (cpi != null) bits.push(`CPI ${cpi.toFixed(1)}%`);
+    if (gas != null) bits.push(`gasoline $${gas.toFixed(2)}/gal`);
+    document.getElementById("live-base").innerHTML = `<b>Live baselines from the dashboard:</b> ${bits.join(" · ")}. Budget baseline: BLS CES 2025.`;
+    update();
+  }).catch(() => {
+    document.getElementById("live-base").textContent = "Live baselines unavailable; using saved values (saving rate 4.2%, CPI 3.7%, gasoline $3.32).";
+    update();
+  });
+}
+
+// ---------------------------------------------------------------- init
+renderPresets();
+renderLevers();
+syncControls();
+["year", "trust", "gov"].forEach(id => {
+  document.getElementById(id).addEventListener("input", e => {
+    state[id] = Number(e.target.value);
+    state.active = null;
+    renderPresets();
+    update();
+  });
+});
+document.getElementById("subshare").addEventListener("input", e => {
+  state.subShare = Number(e.target.value);
+  state.active = null;
+  renderPresets();
+  update();
+});
+document.getElementById("submonth").addEventListener("input", e => {
+  state.subMonthly = Number(e.target.value);
+  state.active = null;
+  renderPresets();
+  update();
+});
+document.getElementById("coopshare").addEventListener("input", e => {
+  state.coopShare = Number(e.target.value);
+  state.active = null;
+  renderPresets();
+  update();
+});
+document.getElementById("coopprice").addEventListener("input", e => {
+  state.coopPrice = Number(e.target.value);
+  state.active = null;
+  renderPresets();
+  update();
+});
+document.getElementById("mutualaid").addEventListener("input", e => {
+  state.mutualAid = Number(e.target.value);
+  state.active = null;
+  renderPresets();
+  update();
+});
+[["midyear", "midYear"], ["speed", "speed"], ["timeshare", "timeShare"], ["timehours", "timeHours"], ["timevalue", "timeValue"], ["timeredeem", "timeRedeem"]].forEach(([id, key]) => {
+  document.getElementById(id).addEventListener("input", e => {
+    state[key] = Number(e.target.value);
+    state.active = null;
+    renderPresets();
+    update();
+  });
+});
+update();
+loadBaselines();
+</script>
+</body>
+</html>

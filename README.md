@@ -1,0 +1,95 @@
+# The Kitchen-Table Economy — live dashboard
+
+A local, data-connected version of the household-economy dashboard. It pulls live U.S. inflation, energy, ride-share and macro data from the BLS public API and FRED, caches the raw series on disk, and renders everything in a single-page dashboard.
+
+## Run
+
+```bash
+cd /home/service/household-dashboard
+python3 server.py
+# open http://127.0.0.1:8770
+```
+
+No API keys, no pip installs. Requires `python3` and `curl` (the server shells out to `curl` for FRED/BLS because the sandbox's Python TLS client times out on FRED).
+
+## Tailscale Serve
+
+The dashboard is also exposed to the tailnet on HTTPS port 8444:
+
+```bash
+tailscale serve --bg --https=8444 http://127.0.0.1:8770
+# https://irl-server-01.tail50e51f.ts.net:8444/
+```
+
+- `tailscale serve status` shows both this and the existing 8443 service.
+- `tailscale serve --https=8444 off` removes only the 8444 proxy.
+- This is tailnet-only (not `tailscale funnel`), so it is not exposed to the public internet.
+
+## GitHub + Vercel
+
+The project is Vercel-ready with no build step:
+
+- Static pages: `index.html`, `transition.html` (clean URL `/transition`).
+- Live API: `api/data.py`, a Vercel Python Function mapped to `/api/data`. It reuses `api/server_core.py` (a copy of `server.py` with `/tmp` cache paths for the serverless filesystem) and bundles `api/fallback_raw.json` as a last-good snapshot.
+- `vercel.json` sets the `/transition` rewrite and the function memory/duration.
+- `vercel.json` function `includeFiles` keeps the fallback snapshot in the bundle.
+
+Deploy with the Vercel CLI:
+
+```bash
+npm i -g vercel
+vercel
+vercel --prod
+```
+
+Or connect the GitHub repo to Vercel; every push to the production branch redeploys.
+
+Notes:
+- The Python function tries live BLS/FRED fetches. If the serverless runtime cannot reach them or times out, it merges the last-good snapshot and returns `errors`/`stale` so the page flags PARTIAL/STALE rather than breaking.
+- Vercel's filesystem is read-only; `api/server_core.py` writes caches to `/tmp`. Edge caching is set by `Cache-Control: s-maxage=3600, stale-while-revalidate=86400`.
+- Local development still uses `python3 server.py` on port 8770.
+
+## What is live
+
+| Section | Series | Source | Refresh |
+|---|---|---|---|
+| Inflation | CPI-U NSA: all items, core, food at home, energy, shelter, private transport, intracity transport, gasoline, electricity, utility gas | BLS API `CUUR0000…` | BLS cached 6h, 2019–present |
+| Energy | Weekly regular gasoline; electricity per kWh; utility gas per therm; WTI crude | FRED `GASREGW`, `APU000072610`, `APU000072620`, `DCOILWTICO` | hourly |
+| Ride-sharing | CPI intracity transportation (includes taxi, ride-share, mass transit) + Gridwise Q3 2026 platform data | BLS API `CUUR0000SETG03`; Gridwise | CPI cached 6h; Gridwise static latest quarter |
+| Kitchen-table prices | 16 BLS average-price series (eggs, milk, bread, beef, chicken, bacon, cheddar, coffee, bananas, tomatoes, flour, sugar, gasoline, electricity, utility gas) | FRED `APU…` | hourly |
+| Macro board | Unemployment, payrolls, PCE, core PCE, revolving credit, bank card delinquency, consumer sentiment, real GDP, real wages | FRED | hourly |
+| Stress board | 401(k) hardship withdrawals, BNPL groceries, food banks, missing meals, food insecurity, credit card debt, auto repossessions, dining out, young adults at home, egg index | Vanguard / LendingTree / CNBC / NY Fed / USDA / Gallup / SHED / CURepossession | latest published (annual/survey); 3 rows live-filled |
+
+## Transition model
+
+The `/transition` page is an interactive household-budget model of a sharing and cooperative economy. It is illustrative, not a forecast.
+
+- Baseline: BLS Consumer Expenditure Survey 2025 average consumer unit ($81,905/yr), with live saving-rate, CPI and gasoline baselines pulled from `/api/data`.
+- Levers: housing co-ops/CLTs, shared rides / car-light households, food co-ops, community energy, tool libraries, care co-ops, credit unions, worker co-ops; plus transition year (2026–2050), trust index (0–100), governance/time cost (0–30%), subscription cancellation share, and monthly subscription spend (default $111/mo per CNET 2026; C+R itemized $219/mo).
+- Presets: Today 2026, Pilot 2030, Diffusion 2045, High-trust 2040, Co-op majority 2050, Subs off, 80% shared rides, Subs off + 80% rides, Max sharing 2050, Platform co-op swap, Food co-op + mutual aid, Community take-off 2030.
+- Reference outputs: Subs off ($111/mo) = $1,332/yr net; 80% shared rides = $2,925/yr; both = $4,257/yr; Co-op majority 2050 = $5,064/yr; Max sharing 2050 = $7,530/yr; Community take-off 2030 = $5,341/yr, 10.2% saving rate, 2.9% hardship, 52/100 wellbeing gain.
+- “80% shared rides” sets the share of households going car-light via shared rides, car clubs or transit to 80%. It is not the same as taking 80% more ride-hail trips while keeping a car — that raises costs (about +$1,920/yr for a household spending $200/mo on ride-hail).
+- Platform co-ops: a share of subscription spend can be redirected to member-owned services (e.g., irl.coop) at a chosen price ratio; the page shows household cash freed, community-retained value (co-op spend × 80%) and combined value separately.
+- Mutual aid feedback: food co-op participation adds up to 25 points of effective mutual aid reach; food insecurity falls with both. Even at 100% food co-op + 100% mutual aid reach the model lands near 9.2% — food insecurity is income-driven, not just a grocery-price problem.
+- Time bank: participation, hours/week, local value/hour and redeemable share produce time-bank hours/year and local purchasing power (not cash).
+- Wellbeing gain index: equal-weight composite of seven 0–100 gains vs the 2026 baseline (food security, housing stability, financial resilience, savings buffer, mutual aid reach, trust, time-bank participation); page also charts the path to 2035.
+- Adoption controls: transition year, midpoint year, diffusion speed, trust, governance/time cost.
+- Outputs: net annual household gain, saving rate, credit-card debt, 401(k) hardship withdrawals, housing cost burden, gasoline and grocery spend, food insecurity, labor share and measured spending.
+- Mechanics: mature participation share × logistic adoption progress × category savings rate, minus governance/time cost. Full equations and caveats are in the page’s “Model mechanics” section.
+- URL: `http://127.0.0.1:8770/transition` or `https://irl-server-01.tail50e51f.ts.net:8444/transition`.
+
+## How it works
+
+- `server.py` — HTTP server + `/api/data` JSON endpoint. Fetches BLS in one batched POST (10 series, 2019–2026) and FRED CSVs in parallel with `curl`, merges with the last good cache, computes year-over-year changes, 2019-indexed series and the payload, and writes `cache.json`.
+- `index.html` — no framework, no CDN. Fetches `/api/data` on load, renders SVG/HTML charts, supports hover tooltips on the line chart, clickable legend toggles, a Refresh button, and hourly auto-refresh.
+- `transition.html` — the `/transition` model page. Pure client-side; it reads `/api/data` for live baselines and recomputes the budget model on every slider move.
+- `cache.json` — last successful raw pull. TTL is 1 hour for FRED; BLS series live in `bls_cache.json` with a 6-hour TTL. `?refresh=1` (the Refresh button) forces a new pull.
+- `fallback_raw.json` — raw series snapshot committed alongside the server, used if the first fetch fails and no cache exists.
+- BLS API v1 allows 25 queries/day. The dashboard makes at most one batched BLS call every six hours, so automatic refreshes stay far below the cap; manual refreshes only call BLS if the 6-hour cache is stale.
+
+## Caveats
+
+- “Intracity transportation” is the closest official CPI proxy for ride-share, but it also includes taxis and mass transit. Gridwise is platform-level and quarterly.
+- Stress-board rows have different vintages (USDA 2024, SHED 2025, Vanguard 2025 plan year, Gallup Jul 2026, etc.); the table shows the status/date next to each row.
+- The tallies and the stress-gap comparisons are descriptive, not a statistical index.
+- The FRED/BLS endpoints are public but can rate-limit or change; a failed refresh keeps the last good cache and flags the page PARTIAL/STALE.
