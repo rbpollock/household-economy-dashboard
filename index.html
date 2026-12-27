@@ -25,6 +25,7 @@
   .nav::-webkit-scrollbar{display:none}
   .nav a{color:var(--muted);text-decoration:none;white-space:nowrap;padding:4px 0}
   .nav a:hover{color:var(--red)}
+  .nav a.active{color:var(--ink);border-bottom:2px solid var(--red);font-weight:700}
   .live-wrap{display:flex;align-items:center;gap:10px;white-space:nowrap}
   .live-pill{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:800;letter-spacing:.08em;border:1px solid #b8cfb8;background:#e9f1e8;color:#245a33;padding:3px 7px;border-radius:99px}
   .live-pill .dot{width:6px;height:6px;border-radius:50%;background:#2c6740;display:inline-block;box-shadow:0 0 0 3px rgba(44,103,64,.14)}
@@ -189,7 +190,8 @@
   .footer{font-size:10.5px;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 
   @media(max-width:980px){
-    .nav{display:none}
+    .nav{gap:10px;font-size:9.5px}
+    .nav .sec-link{display:none}
     .kpis{grid-template-columns:repeat(2,1fr)}
     .cat-axis,.cat-row{grid-template-columns:190px 1fr 58px;gap:9px}
     .paxis,.prow{grid-template-columns:150px 1fr 86px;gap:8px}
@@ -206,7 +208,9 @@
   }
   @media(max-width:600px){
     .page{padding:22px 14px 44px}
-    .topbar-inner{padding:8px 14px}
+    .topbar-inner{padding:8px 14px;gap:10px}
+    .brand{display:none}
+    .nav{gap:9px;font-size:9px}
     .updated{display:none}
     .kpis{grid-template-columns:1fr}
     .cat-axis,.cat-row{grid-template-columns:140px 1fr 50px;gap:6px}
@@ -226,14 +230,15 @@
   <div class="topbar-inner">
     <div class="brand"><span class="mark">■</span>Kitchen-Table Economy</div>
     <nav class="nav">
-      <a href="#inflation">Inflation</a>
-      <a href="#energy">Energy</a>
-      <a href="#rides">Ride-sharing</a>
-      <a href="#prices">Kitchen prices</a>
-      <a href="#stress">Stress board</a>
-      <a href="#macro">Macro</a>
-      <a href="/transition">Transition</a>
-      <a href="#sources">Sources</a>
+      <a href="/" class="active">Live dashboard</a>
+      <a href="/transition">Transition model</a>
+      <a href="#inflation" class="sec-link">Inflation</a>
+      <a href="#energy" class="sec-link">Energy</a>
+      <a href="#rides" class="sec-link">Ride-sharing</a>
+      <a href="#prices" class="sec-link">Kitchen prices</a>
+      <a href="#stress" class="sec-link">Stress board</a>
+      <a href="#macro" class="sec-link">Macro</a>
+      <a href="#sources" class="sec-link">Sources</a>
     </nav>
     <div class="live-wrap">
       <span class="live-pill" id="live-pill"><span class="dot"></span><span id="live-text">LIVE</span></span>
