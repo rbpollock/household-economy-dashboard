@@ -314,6 +314,7 @@
         <li><b>Governance/time cost:</b> a share (default 15%) of cooperative gross savings is subtracted for dues, meetings and member time; subscription savings are not charged this cost.</li>
         <li><b>Adoption path:</b> logistic; midpoint = adoption midpoint (slider) − 0.12×(trust − 50); scale = diffusion speed (slider) − 0.02×(trust − 50), floor 1.5. Normalized so 2026 = 0 and 2050 = 1. Effective participation = mature target × progress.</li>
         <li><b>Metric mapping:</b> saving rate = 4.2% + net gain ÷ after-tax income; credit card debt = $9,350 × exp(−net gain ÷ 7,000); hardship withdrawals = 6.0% × exp(−0.8 × net gain ÷ 6,000); housing burden = (shelter + utilities − net housing/energy saving) ÷ after-tax income; gasoline spend reduced 40% × transport participation; food insecurity = 13.7% × exp(−0.15 × food participation − 0.25 × effective mutual aid reach); labor share = 52.8% + 10 × worker-co-op participation; measured spending = $81,905 − net spending savings.</li>
+        <li><b>Housing stability:</b> 0–100 relative gain vs 2026 = 0.5 × cost-burden gain + 0.3 × tenure-security gain + 0.2 × cost-volatility gain. Participants are assumed to have 85% lower involuntary-exit (eviction/foreclosure) risk and 60% lower monthly-cost volatility; co-op/CLT shelter costs 25% lower. The index averages across all households; participating households see much larger gains. Limited-equity resale rules preserve affordability but cap wealth gains.</li>
         <li><b>Time bank:</b> hours/year = participation × hours/week × 52; time-credit value = hours × local value per hour × redeemable share. It is local purchasing power, not cash, and is not added to the saving rate.</li>
         <li><b>Wellbeing gain index:</b> equal-weight average of seven 0–100 gains vs the 2026 baseline — food security, housing stability, financial resilience, savings buffer, mutual aid reach, trust index and time-bank participation. It is a relative gain index, not a survey or forecast.</li>
         <li><b>Baselines:</b> saving rate 4.2% (Nov 2026, live); credit card debt $1.29T ÷ 138M consumer units = $9,350; hardship withdrawals 6.0% (Vanguard 2025); food insecurity 13.7% (USDA 2024); labor share 52.8% (BLS Q2 2026).</li>
@@ -425,6 +426,10 @@ function compute(yearOverride) {
 
   const housingBurdenBase = (BASE.shelter + BASE.utilities) / BASE.afterTax * 100;
   const housingBurden = (BASE.shelter + BASE.utilities - (g.housing + g.energy) * factor) / BASE.afterTax * 100;
+  const housingCostGain = clamp((housingBurdenBase - housingBurden) / housingBurdenBase * 100);
+  const tenureGain = clamp(0.85 * eff.housing * 100);
+  const volatilityGain = clamp(0.60 * eff.housing * 100);
+  const housingStability = clamp(0.5 * housingCostGain + 0.3 * tenureGain + 0.2 * volatilityGain);
 
   const savingRate = BASE.savingRate + net / BASE.afterTax * 100;
   const debt = BASE.creditCardDebt * Math.exp(-net / 7000);
@@ -438,7 +443,7 @@ function compute(yearOverride) {
 
   const comps = [
     { key: "food", label: "Food security", value: clamp((BASE.foodInsecurity - foodInsecurity) / BASE.foodInsecurity * 100) },
-    { key: "housing", label: "Housing stability", value: clamp((housingBurdenBase - housingBurden) / housingBurdenBase * 100) },
+    { key: "housing", label: "Housing stability", value: clamp(housingStability) },
     { key: "finance", label: "Financial resilience", value: clamp((BASE.hardship - hardship) / BASE.hardship * 100) },
     { key: "saving", label: "Savings buffer", value: clamp((savingRate - BASE.savingRate) / 10 * 100) },
     { key: "community", label: "Mutual aid reach", value: clamp(maEffective * 100) },
@@ -453,6 +458,7 @@ function compute(yearOverride) {
   return {
     year: yr, progress: p, eff, g, coopGross, subAddressed, coopSpend, subGross, communityRetained, gross, govCost, net, spendNet, incomeNet,
     savingRate, debt, hardship, housingBurdenBase, housingBurden,
+    housingCostGain, tenureGain, volatilityGain, housingStability,
     gasSpend: BASE.gasoline * (1 - 0.40 * eff.transport),
     grocerySpend: BASE.foodHome * (1 - 0.12 * eff.food),
     maBase, maSpill, maEffective, foodInsecurity, laborShare, measuredSpend,
@@ -621,6 +627,7 @@ function renderBig(m) {
 function renderSmall(m) {
   const cards = [
     { l: "Housing cost burden", v: m.housingBurden.toFixed(1) + "%", s: `from ${m.housingBurdenBase.toFixed(1)}% · shelter + utilities / after-tax income` },
+    { l: "Housing stability", v: Math.round(m.housingStability) + "/100", s: `0 = 2026 baseline · participants: shelter −25%, exit risk −85% (assumed), cost volatility −60%` },
     { l: "Gasoline spend", v: money(m.gasSpend), s: `from ${money(BASE.gasoline)} · ${pct((m.gasSpend / BASE.gasoline - 1) * 100)}` },
     { l: "Grocery spend", v: money(m.grocerySpend), s: `from ${money(BASE.foodHome)} · ${pct((m.grocerySpend / BASE.foodHome - 1) * 100)}` },
     { l: "Food insecurity", v: m.foodInsecurity.toFixed(1) + "%", s: `from ${BASE.foodInsecurity}% · includes mutual aid reach ${(m.maEffective * 100).toFixed(0)}% (${(m.maSpill * 100).toFixed(1)} pts from food co-ops)` },
