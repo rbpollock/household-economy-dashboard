@@ -4,7 +4,7 @@
 (function (root) {
   "use strict";
 
-  const VERSION = "2.5";
+  const VERSION = "2.6";
 
   const BASE = {
     total: 81905,
@@ -100,6 +100,11 @@
   // Illustrative only; not cash and not part of the cash-equivalent total.
   const WELLBY = { lifeSatisfactionGain: 0.15, valuePerWellby: 18000 };
 
+  // Policy guarantee: at 100% ("full food-security floor") this adds enough
+  // log-reduction to bring the 2028 max food score to 90. Not adoption-gated;
+  // it represents an income/benefit floor, not a co-op participation target.
+  const FOOD_GUARANTEE_LOG_EFFECT = 1.9866;
+
   const PRESETS = {
     today: { label: "Today 2026", year: 2026, trust: 30, gov: 15, targets: { housing: 0, transport: 0, food: 0, energy: 0, rooftop: 0, ev: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
     pilot: { label: "Pilot 2030", year: 2030, trust: 40, gov: 15, targets: { housing: 5, transport: 8, food: 6, energy: 8, rooftop: 3, ev: 5, durables: 6, care: 4, finance: 15, worker: 3 } },
@@ -113,7 +118,8 @@
     platform: { label: "Platform co-op swap", year: 2026, trust: 30, gov: 15, subShare: 100, subMonthly: 111, coopShare: 100, coopPrice: 70, targets: { housing: 0, transport: 0, food: 0, energy: 0, rooftop: 0, ev: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
     foodaid: { label: "Food co-op + mutual aid", year: 2050, trust: 55, gov: 15, subShare: 0, subMonthly: 111, coopShare: 0, coopPrice: 70, mutualAid: 60, targets: { housing: 0, transport: 0, food: 60, energy: 0, rooftop: 0, ev: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
     community: { label: "Community take-off 2030", year: 2030, midYear: 2028, speed: 2.5, trust: 75, gov: 8, subShare: 100, subMonthly: 111, coopShare: 100, coopPrice: 70, mutualAid: 70, timeShare: 70, timeHours: 10, timeValue: 18, timeRedeem: 70, targets: { housing: 40, transport: 60, food: 80, energy: 40, rooftop: 20, ev: 40, durables: 40, care: 50, finance: 50, worker: 20 } },
-    max2y: { label: "2-year max 2028", year: 2028, midYear: 2026, speed: 2, trust: 100, gov: 0, subShare: 100, subMonthly: 250, coopShare: 0, coopPrice: 50, mutualAid: 100, timeShare: 100, timeHours: 20, timeValue: 30, timeRedeem: 100, targets: { housing: 60, transport: 100, food: 60, energy: 100, rooftop: 50, ev: 100, durables: 60, care: 60, finance: 80, worker: 40 } }
+    max2y: { label: "2-year max 2028", year: 2028, midYear: 2026, speed: 2, trust: 100, gov: 0, subShare: 100, subMonthly: 250, coopShare: 0, coopPrice: 50, mutualAid: 100, timeShare: 100, timeHours: 20, timeValue: 30, timeRedeem: 100, targets: { housing: 60, transport: 100, food: 60, energy: 100, rooftop: 50, ev: 100, durables: 60, care: 60, finance: 80, worker: 40 } },
+    target90fh: { label: "2028 food+housing 90", year: 2028, midYear: 2026, speed: 2, trust: 100, gov: 0, subShare: 100, subMonthly: 250, coopShare: 0, coopPrice: 50, mutualAid: 100, timeShare: 100, timeHours: 20, timeValue: 30, timeRedeem: 100, foodGuarantee: 100, housingGuarantee: 67.0, targets: { housing: 60, transport: 100, food: 60, energy: 100, rooftop: 50, ev: 100, durables: 60, care: 60, finance: 80, worker: 40 } }
   };
 
   function clamp(v, lo, hi) {
@@ -139,6 +145,8 @@
       timeHours: 8,
       timeValue: 15,
       timeRedeem: 60,
+      foodGuarantee: 0,
+      housingGuarantee: 0,
       weighting: "equal",
       weights: Object.assign({}, WEIGHT_PRESETS.equal.weights),
       targets: { housing: 20, transport: 25, food: 20, energy: 25, rooftop: 10, ev: 15, durables: 20, care: 15, finance: 30, worker: 10 }
@@ -159,6 +167,8 @@
     const p = progress(st, yr, st.trust);
     const eff = {};
     LEVERS.forEach(l => { eff[l.key] = (st.targets[l.key] || 0) / 100 * p; });
+    const foodGuarantee = clamp(st.foodGuarantee || 0, 0, 100);
+    const housingGuarantee = clamp(st.housingGuarantee || 0, 0, 100);
 
     const maBase = st.mutualAid / 100;
     const maSpill = Math.min(1 - maBase, 0.25 * eff.food);
@@ -195,12 +205,13 @@
     const housingCostGain = clamp((housingBurdenBase - housingBurden) / housingBurdenBase * 100);
     const tenureGain = clamp(0.85 * eff.housing * 100);
     const volatilityGain = clamp(0.60 * eff.housing * 100);
-    const housingStability = clamp(0.5 * housingCostGain + 0.3 * tenureGain + 0.2 * volatilityGain);
+    const housingStabilityBase = clamp(0.5 * housingCostGain + 0.3 * tenureGain + 0.2 * volatilityGain);
+    const housingStability = clamp(housingStabilityBase + housingGuarantee);
 
     const savingRate = BASE.savingRate + net / BASE.afterTax * 100;
     const debt = BASE.creditCardDebt * Math.exp(-net / 7000);
     const hardship = BASE.hardship * Math.exp(-0.8 * net / 6000);
-    const foodInsecurity = BASE.foodInsecurity * Math.exp(-0.15 * eff.food - 0.25 * maEffective);
+    const foodInsecurity = BASE.foodInsecurity * Math.exp(-0.15 * eff.food - 0.25 * maEffective - FOOD_GUARANTEE_LOG_EFFECT * foodGuarantee / 100);
     const laborShare = BASE.laborShare + 10 * eff.worker;
     const measuredSpend = BASE.total - spendNet;
 
@@ -276,7 +287,8 @@
       subAddressed, coopSpend, subGross, communityRetained,
       govCost, net, spendNet, incomeNet,
       savingRate, debt, hardship, housingBurdenBase, housingBurden,
-      housingCostGain, tenureGain, volatilityGain, housingStability,
+      housingCostGain, tenureGain, volatilityGain, housingStabilityBase, housingStability,
+      foodGuarantee, housingGuarantee,
       gasSpend: BASE.gasoline * (1 - 0.40 * eff.transport),
       grocerySpend: BASE.foodHome * (1 - 0.12 * eff.food),
       maBase, maSpill, maEffective, foodInsecurity, laborShare, measuredSpend,
