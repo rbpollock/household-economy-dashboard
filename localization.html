@@ -78,6 +78,14 @@
   </section>
 
   <section>
+    <div class="eyebrow">Stretch scenario</div>
+    <h2>What 90% local would require</h2>
+    <p class="sub">Current maximum feasible effort reaches about 66% local. A 90% local household budget requires raising the ceilings in transport, durables and especially “other” spending — health, insurance, finance, education, taxes — and likely reducing total spending, not just substituting suppliers.</p>
+    <div class="card planner" id="stretch-table" style="margin-top:12px"></div>
+    <div class="big-callout" id="stretch-note"></div>
+  </section>
+
+  <section>
     <div class="eyebrow">Hard limits</div>
     <h2>What cannot be fully localized</h2>
     <p class="sub">These are not reasons to give up; they are the places where “local” must mean local ownership, regional sourcing, public importers or substitution — not local production.</p>
@@ -203,10 +211,39 @@ function render(){
   document.getElementById("planner-note").innerHTML =
     `<b>What this shows:</b> current local share is ${pct(base.localShare)} (${money(base.localSpend)}). At maximum feasible effort the share is about <b>${pct(maxShare)}</b>, leaving <b>${money(totalSpend*(1-maxShare))}</b> in non-local leakage. Complete zero leakage requires going beyond these ceilings: local production of goods that are not technically local, public/co-op ownership of imports, or reduced consumption. The slider is a planning lens, not a prediction.`;
 }
+const STRETCH = {
+  housing: { share: 0.98, req: "CLT + public land + co-op construction + salvage; near-zero speculative land" },
+  utilities: { share: 0.95, req: "Municipal/co-op energy, storage, microgrids; regional grid interconnection" },
+  food: { share: 0.80, req: "Regional food hubs, processing, cold chain, seasonal diets; public/co-op imports for tropical goods" },
+  transport: { share: 0.85, req: "Biking, municipal transit, shared/repair existing vehicles; sharply lower new-car ownership" },
+  householdOps: { share: 0.95, req: "Care co-ops, time banks, mutual aid, worker co-ops" },
+  furnishings: { share: 0.85, req: "Makers, repair/reuse, local materials; appliances/electronics still partly global" },
+  communications: { share: 0.85, req: "Municipal broadband, co-op cloud/email, hardware reuse; upstream transit residual" },
+  other: { share: 0.90, req: "Health co-ops, collective insurance/finance, public bank, local procurement; state/federal taxes and imports remain" }
+};
+function renderStretch(){
+  const total = base.localBreakdown.reduce((a,b)=>a+b.spend,0);
+  const rows = base.localBreakdown.map(b => {
+    const st = STRETCH[b.key] || { share: b.share, req: "" };
+    const local = b.spend * st.share;
+    return { ...b, stretchShare: st.share, stretchLocal: local, stretchLeak: b.spend-local, req: st.req };
+  });
+  const local = rows.reduce((a,b)=>a+b.stretchLocal,0);
+  const share = local / total;
+  document.getElementById("stretch-table").innerHTML = `<table class="data-table">
+    <thead><tr><th>Sector</th><th class="num">Current spend</th><th class="num">Stretch local share</th><th class="num">Local $</th><th class="num">Leakage</th><th>What it assumes</th></tr></thead>
+    <tbody>${rows.map(r=>`<tr>
+      <td><b>${r.label}</b></td><td class="num">${money(r.spend)}</td><td class="num">${pct(r.stretchShare,0)}</td><td class="num">${money(r.stretchLocal)}</td><td class="num">${money(r.stretchLeak)}</td><td>${r.req}</td>
+    </tr>`).join("")}</tbody>
+    <tfoot><tr><td>Total</td><td class="num">${money(total)}</td><td class="num"><b>${pct(share)}</b></td><td class="num"><b>${money(local)}</b></td><td class="num">${money(total-local)}</td><td>stretch scenario, not current feasibility</td></tr></tfoot>
+  </table>`;
+  document.getElementById("stretch-note").innerHTML = `<b>Result:</b> these stretch ceilings produce <b>${pct(share)} local</b> — about ${money(local)} of ${money(total)} modeled spending — leaving <b>${money(total-local)}</b> in residual leakage. To reach 90% overall, the household budget has to shift heavily toward local health, insurance, finance and other services, while reducing vehicle/fuel and imported-goods spending. The residual is state/federal taxes, imported food/inputs, pharmaceuticals/devices, semiconductors/electronics, vehicles/fuel, payment rails, insurance/reinsurance and specialized health care. This is a stretch scenario, not a claim that most locales can achieve it.`;
+}
 function setAll(v){ Object.keys(efforts).forEach(k=>efforts[k]=v); render(); }
 document.getElementById("max").addEventListener("click", ()=>setAll(100));
 document.getElementById("reset").addEventListener("click", ()=>setAll(0));
 render();
+renderStretch();
 </script>
 </body>
 </html>
