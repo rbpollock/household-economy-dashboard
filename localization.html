@@ -59,6 +59,29 @@
   </section>
 
   <section>
+    <div class="eyebrow">The scale distinction</div>
+    <h2>The law can be central; the spending can be local</h2>
+    <p class="sub">“State/federal” describes the legal or regulatory scale — not necessarily where the money is spent or who owns the institution. A federal tax can fund a local school or transit agency; a state-regulated utility can be municipal; a state-regulated insurance market can have mutual insurers. Zero leakage should count local spending and ownership even when the law is central.</p>
+    <div class="card" style="margin-top:12px">
+      <table class="data-table">
+        <thead><tr><th>Function</th><th>Legal / regulatory scale</th><th>How spending or ownership can be local</th></tr></thead>
+        <tbody>
+          <tr><td>Taxes &amp; public budgets</td><td>Federal/state tax law</td><td>Local government, school districts, transit, pass-through grants, local procurement, community benefit agreements and municipal bonds</td></tr>
+          <tr><td>Health care</td><td>Federal/state licensure and insurance rules</td><td>Community health centers, co-op clinics, public health departments, local hiring; pharmaceuticals and devices remain global</td></tr>
+          <tr><td>Insurance</td><td>State insurance regulation</td><td>Mutual/co-op insurers, community risk pools, public captives and local underwriting; reinsurance remains global</td></tr>
+          <tr><td>Utilities / energy</td><td>State public utility commissions</td><td>Municipal utilities, rural electric co-ops, community solar/wind, microgrids and local storage</td></tr>
+          <tr><td>Food assistance &amp; schools</td><td>USDA/state program rules</td><td>SNAP/WIC redemption at local co-ops and farmers markets; school meals procured regionally; local food hubs</td></tr>
+          <tr><td>Transit</td><td>Federal/state funding and rules</td><td>Municipal transit authorities, transit co-ops, local paratransit and bike-share; vehicles/fuel remain global</td></tr>
+          <tr><td>Communications</td><td>FCC/state regulation</td><td>Municipal broadband, community ISPs, co-op cloud/email and local data centers; chips/routers remain global</td></tr>
+          <tr><td>Finance</td><td>Federal/state banking and securities law</td><td>Credit unions, public banks, community loan funds, local bonds and co-op finance; payment rails remain national</td></tr>
+          <tr><td>Procurement</td><td>Federal/state procurement rules</td><td>Local preference, local hiring, community benefit agreements, local supplier development and anchor-institution procurement</td></tr>
+        </tbody>
+      </table>
+      <p class="chart-note"><b>Implication:</b> legal localization and spending localization are different axes. A locality can localize a large share of spending while law remains state/federal — and conversely, a local law can still produce spending that leaks to national chains. The planner’s “other” ceiling now allows 70% local spending for this reason; taxes themselves remain a central transfer.</p>
+    </div>
+  </section>
+
+  <section>
     <div class="eyebrow">Planner</div>
     <h2>How far can each sector go?</h2>
     <p class="sub">Start from the 2028 food+housing 90 scenario. Move each “local replacement effort” slider toward the maximum feasible local share. The maximum is a practical/technical ceiling, not a moral limit.</p>
@@ -80,7 +103,7 @@
   <section>
     <div class="eyebrow">Stretch scenario</div>
     <h2>What 90% local would require</h2>
-    <p class="sub">Current maximum feasible effort reaches about 66% local. A 90% local household budget requires raising the ceilings in transport, durables and especially “other” spending — health, insurance, finance, education, taxes — and likely reducing total spending, not just substituting suppliers.</p>
+    <p class="sub">Current maximum feasible effort reaches about 75% local once state/federal spending is locally administered or procured. A 90% local household budget still requires raising the ceilings in transport, durables and especially “other” spending — health, insurance, finance, education, taxes — and likely reducing total spending, not just substituting suppliers.</p>
     <div class="card planner" id="stretch-table" style="margin-top:12px"></div>
     <div class="big-callout" id="stretch-note"></div>
   </section>
@@ -96,7 +119,7 @@
       <div class="hard"><h4>Finance and payment rails</h4><p>Local credit unions can hold deposits and lend locally, but card rails, correspondent banking, capital markets, insurance/reinsurance and currency ultimately connect to national and global systems. A public bank or mutual guarantee can reduce leakage; it cannot abolish it alone.</p></div>
       <div class="hard"><h4>Health care and insurance</h4><p>Community health centers, co-op clinics and public health can localize care delivery. Pharmaceuticals, devices, specialized tertiary care, insurance and reinsurance remain national/global.</p></div>
       <div class="hard"><h4>Transport, shipping and energy reliability</h4><p>Vehicles, ships, aviation, rail, oil and gas are global. Local transit, car-share, repair, EV charging and community energy can cut ownership and fuel leakage, but grid reliability needs regional interconnection and storage.</p></div>
-      <div class="hard"><h4>Law, trade and procurement</h4><p>Property, tax, labor, building, health, utility and procurement law are state/federal. Localization requires enabling law, capital, procurement reform and sometimes trade rules — not just consumer demand.</p></div>
+      <div class="hard"><h4>Law, trade and procurement</h4><p>Property, tax, labor, building, health, utility and procurement law are state/federal. But legal scale is not spending scale: federal/state funds can be locally administered and procured, and state-regulated sectors can be municipal or co-op. Localization requires enabling law, capital, procurement reform and sometimes trade rules — not just consumer demand.</p></div>
       <div class="hard"><h4>Labor, land and processing</h4><p>Local food systems need farmers, land, water, slaughter, milling, dairy, cold chain, packaging, distribution and affordable retail. The missing middle — processing and logistics — is often the real bottleneck.</p></div>
     </div>
   </section>
@@ -160,7 +183,7 @@ const META = {
   householdOps: { max: 0.90, diff: 3, what: "Labor, liability, credentials, insurance", creative: "Care co-op, time bank, mutual aid, community center, worker co-op" },
   furnishings: { max: 0.45, diff: 4, what: "Manufacturing scale, materials, electronics", creative: "Tool library, repair café, salvage, local maker, modular furniture" },
   communications: { max: 0.70, diff: 4, what: "Capital, spectrum, cybersecurity, hardware, upstream transit", creative: "Municipal broadband, community ISP, co-op cloud/email, local data center" },
-  other: { max: 0.50, diff: 5, what: "Health, insurance, finance, taxes and many services are regional/national", creative: "Public bank, credit union, co-op insurance, community health center, local procurement" }
+  other: { max: 0.70, diff: 5, what: "Health, insurance, finance, education and public services are regulated centrally, but spending can be locally administered/procured", creative: "Health co-op, community health center, mutual/co-op insurer, public bank, credit union, local procurement, community benefit agreements" }
 };
 const efforts = {};
 base.localBreakdown.forEach(b => { efforts[b.key] = 0; });
