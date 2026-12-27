@@ -21,10 +21,10 @@
 
 <main class="page">
   <header>
-    <div class="kicker">Transition lab · model v2.4</div>
+    <div class="kicker">Transition lab · model v2.5</div>
     <h1>From ownership to access</h1>
     <p class="deck">A household-budget and wellbeing transition model for households, organizers, policymakers, funders, researchers and skeptics. One transparent engine; different views; shareable scenarios. Illustrative, not a forecast.</p>
-    <p class="byline">Budget baseline: BLS Consumer Expenditure Survey 2025, average consumer unit ($81,905/yr). Engine: <code>model.js</code> v2.4, pure functions, no dependencies. Live baselines: saving rate, CPI and gasoline from the dashboard.</p>
+    <p class="byline">Budget baseline: BLS Consumer Expenditure Survey 2025, average consumer unit ($81,905/yr). Engine: <code>model.js</code> v2.5, pure functions, no dependencies. Live baselines: saving rate, CPI and gasoline from the dashboard.</p>
     <p class="livebase" id="live-base">Live baselines loading…</p>
   </header>
 
@@ -212,7 +212,7 @@
             <li><b>Mutual aid feedback:</b> effective mutual aid reach = direct reach + 0.25 × food co-op participation (capped at 100%). Food insecurity = 13.7% × exp(−0.15 × food participation − 0.25 × effective mutual aid reach). Even 100% food co-op + 100% mutual aid reaches ~9.2%, which is why income support is a missing lever.</li>
             <li><b>Community connection value:</b> a separate cash-equivalent account, not cash income. Core basket (full connection): workshops/teach-ins $200; cultural events $90; land access $250; discounted goods $150; crafting products $100; support networks/respite $200; emergency services/mutual aid $120; pet sitting/basic household support $250 — <b>$1,360</b>. Extended basket: shared work/yard/landscaping/gardening/planning $800 (32 hrs × $25); peer credit / small-dollar borrowing $63 (50% of connected households borrow $500 at an 18% spread + $35 fees avoided); planning/advice/referral $225 (3 hrs × $75); gardening produce $200 — <b>$1,288</b>. Both scale by connection intensity (mutual aid 30%, time bank 20%, food co-op 15%, care co-op 15%, housing co-op 10%, trust 10%). Neither is added to the saving rate, debt or hardship metrics; time-bank credits are excluded from the core basket. Shared work may overlap time-bank hours, peer credit overlaps credit-union savings, and gardening overlaps land access — audit before fiscal use.</li>
             <li><b>Wellbeing-equivalent satellite (WELLBY, not cash):</b> connection intensity × 0.15 life-satisfaction points × $18,000 per WELLBY. This is an illustrative social-connection valuation for reduced loneliness and mental-health strain; it is not added to the cash-equivalent total, and the 0.15-point effect and $18,000 value require empirical calibration before policy use.</li>
-            <li><b>High-end market replacement lens:</b> what a household would pay on the market for comparable care/trust/health/shared-work services. Full-connection basket: childcare $10,400 (8 hrs/wk × $25); eldercare $13,312 (8 hrs/wk × $32); emergency help/trust $1,000; peer credit $500; mental health/loneliness $3,000; local health care $1,500; shared work/yard $2,000; advice/planning/legal $600; social/cultural events and entertainment $800 (20 events × $30 + 4 festivals × $50); skills workshops $400 (8 × $50); crafts/materials/garden $200; pet/basic support $400 — <b>$34,112</b>. Scaled by the same connection intensity, yielding a multiplier vs the conservative core+extended basket (about 12.9× at full connection). It is an upper-bound market-replacement lens, not part of the conservative cash-equivalent total. Formal full-time care (nanny + home health aide) would be substantially higher; these figures are 8 hrs/week each, not 40.</li>
+            <li><b>High-end market replacement lens:</b> what a household or small business would pay on the market for comparable care/trust/health/shared-work services. Full-connection basket: childcare $10,400 (8 hrs/wk × $25); eldercare $13,312 (8 hrs/wk × $32); emergency help/trust $1,000; peer credit $500; mental health/loneliness $3,000; local health care $1,500; shared work/yard $2,000; household advice/planning/legal $600; organic networking/matchmaking $1,200 (12 events × $50 + 2 conferences × $300; replaces paid networking groups, associations and masterminds); business/cooperative advising $1,800 (12 hrs × $150); strategic planning for small businesses working together $1,200 (8 hrs × $150); social/cultural events and entertainment $800 (20 events × $30 + 4 festivals × $50); skills workshops $400 (8 × $50); crafts/materials/garden $200; pet/basic support $400 — <b>$38,312</b>. Scaled by the same connection intensity, yielding a multiplier vs the conservative core+extended basket (about 14.5× at full connection). It is an upper-bound market-replacement lens, not part of the conservative cash-equivalent total. Formal full-time care (nanny + home health aide) would be substantially higher; these figures are 8 hrs/week each, not 40.</li>
             <li><b>Governance/time cost:</b> a share (default 15%) of cooperative gross savings is subtracted for dues, meetings and member time; subscription, rooftop and EV savings are not charged this cost.</li>
             <li><b>Adoption path:</b> logistic; midpoint = adoption midpoint − 0.12 × (trust − 50); scale = diffusion speed − 0.02 × (trust − 50), floor 1.5. Normalized so 2026 = 0 and 2050 = 1. Effective participation = mature target × progress.</li>
             <li><b>Metrics:</b> saving rate = 4.2% + net gain ÷ after-tax income; credit card debt = $9,350 × exp(−net gain ÷ 7,000); hardship withdrawals = 6.0% × exp(−0.8 × net gain ÷ 6,000); housing burden = (shelter + utilities − net housing/energy saving) ÷ after-tax income; food insecurity as above; labor share = 52.8% + 10 × worker-co-op participation; measured spending = $81,905 − net spending savings.</li>
@@ -235,8 +235,8 @@
           </ul>
         </details>
         <div class="footer">
-          <span>Engine: model.js v2.4 · pure functions · no dependencies · illustrative, not a forecast</span>
-          <span id="foot-version">Model v2.4 · 2026</span>
+          <span>Engine: model.js v2.5 · pure functions · no dependencies · illustrative, not a forecast</span>
+          <span id="foot-version">Model v2.5 · 2026</span>
         </div>
       </section>
     </div>

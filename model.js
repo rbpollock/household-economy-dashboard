@@ -4,7 +4,7 @@
 (function (root) {
   "use strict";
 
-  const VERSION = "2.4";
+  const VERSION = "2.5";
 
   const BASE = {
     total: 81905,
@@ -86,7 +86,10 @@
     { key: "mentalhealth", label: "Mental health and loneliness support", value: 3000, note: "counseling, prevention and avoided care" },
     { key: "localhealth", label: "Local health care access", value: 1500, note: "navigation, prevention and local capacity" },
     { key: "sharedwork", label: "Shared work / yard / landscaping", value: 2000, note: "40 hrs/yr × $50 contractor equivalent" },
-    { key: "advice", label: "Advice, planning and legal help", value: 600, note: "6 hrs/yr × $100 professional equivalent" },
+    { key: "advice", label: "Household advice, planning and legal help", value: 600, note: "6 hrs/yr × $100 professional equivalent" },
+    { key: "networking", label: "Organic networking / matchmaking", value: 1200, note: "12 events × $50 + 2 conferences × $300; replaces paid networking groups, associations and masterminds" },
+    { key: "coopadvising", label: "Business / cooperative advising", value: 1800, note: "12 hrs/yr × $150 consultant equivalent" },
+    { key: "strategic", label: "Strategic planning for small businesses working together", value: 1200, note: "8 hrs/yr × $150 facilitation equivalent" },
     { key: "events", label: "Social / cultural events and entertainment", value: 800, note: "20 events/yr × $30 + 4 festivals × $50" },
     { key: "workshops", label: "Skills workshops / teach-ins", value: 400, note: "8 sessions/yr × $50" },
     { key: "crafts", label: "Crafts, materials and garden", value: 200, note: "materials and produce" },
