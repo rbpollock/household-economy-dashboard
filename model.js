@@ -4,7 +4,7 @@
 (function (root) {
   "use strict";
 
-  const VERSION = "2.6";
+  const VERSION = "2.7";
 
   const BASE = {
     total: 81905,
@@ -109,14 +109,9 @@
     today: { label: "Today 2026", year: 2026, trust: 30, gov: 15, targets: { housing: 0, transport: 0, food: 0, energy: 0, rooftop: 0, ev: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
     pilot: { label: "Pilot 2030", year: 2030, trust: 40, gov: 15, targets: { housing: 5, transport: 8, food: 6, energy: 8, rooftop: 3, ev: 5, durables: 6, care: 4, finance: 15, worker: 3 } },
     diffusion: { label: "Diffusion 2045", year: 2045, trust: 55, gov: 15, targets: { housing: 20, transport: 25, food: 20, energy: 25, rooftop: 10, ev: 15, durables: 20, care: 15, finance: 30, worker: 10 } },
-    hightrust: { label: "High-trust 2040", year: 2040, trust: 80, gov: 12, targets: { housing: 20, transport: 25, food: 20, energy: 25, rooftop: 10, ev: 15, durables: 20, care: 15, finance: 30, worker: 10 } },
     majority: { label: "Co-op majority 2050", year: 2050, trust: 70, gov: 15, targets: { housing: 40, transport: 50, food: 40, energy: 50, rooftop: 25, ev: 40, durables: 40, care: 30, finance: 60, worker: 20 } },
-    subs: { label: "Subs off", year: 2026, trust: 30, gov: 15, subShare: 100, subMonthly: 111, targets: { housing: 0, transport: 0, food: 0, energy: 0, rooftop: 0, ev: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
-    rides80: { label: "80% shared rides", year: 2050, trust: 55, gov: 15, subShare: 0, subMonthly: 111, targets: { housing: 0, transport: 80, food: 0, energy: 0, rooftop: 0, ev: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
-    both: { label: "Subs off + 80% rides", year: 2050, trust: 55, gov: 15, subShare: 100, subMonthly: 111, targets: { housing: 0, transport: 80, food: 0, energy: 0, rooftop: 0, ev: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
     max: { label: "Max sharing 2050", year: 2050, trust: 75, gov: 15, subShare: 0, subMonthly: 111, targets: { housing: 60, transport: 80, food: 50, energy: 100, rooftop: 50, ev: 80, durables: 50, care: 40, finance: 80, worker: 30 } },
     platform: { label: "Platform co-op swap", year: 2026, trust: 30, gov: 15, subShare: 100, subMonthly: 111, coopShare: 100, coopPrice: 70, targets: { housing: 0, transport: 0, food: 0, energy: 0, rooftop: 0, ev: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
-    foodaid: { label: "Food co-op + mutual aid", year: 2050, trust: 55, gov: 15, subShare: 0, subMonthly: 111, coopShare: 0, coopPrice: 70, mutualAid: 60, targets: { housing: 0, transport: 0, food: 60, energy: 0, rooftop: 0, ev: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
     community: { label: "Community take-off 2030", year: 2030, midYear: 2028, speed: 2.5, trust: 75, gov: 8, subShare: 100, subMonthly: 111, coopShare: 100, coopPrice: 70, mutualAid: 70, timeShare: 70, timeHours: 10, timeValue: 18, timeRedeem: 70, targets: { housing: 40, transport: 60, food: 80, energy: 40, rooftop: 20, ev: 40, durables: 40, care: 50, finance: 50, worker: 20 } },
     max2y: { label: "2-year max 2028", year: 2028, midYear: 2026, speed: 2, trust: 100, gov: 0, subShare: 100, subMonthly: 250, coopShare: 0, coopPrice: 50, mutualAid: 100, timeShare: 100, timeHours: 20, timeValue: 30, timeRedeem: 100, targets: { housing: 60, transport: 100, food: 60, energy: 100, rooftop: 50, ev: 100, durables: 60, care: 60, finance: 80, worker: 40 } },
     target90fh: { label: "2028 food+housing 90", year: 2028, midYear: 2026, speed: 2, trust: 100, gov: 0, subShare: 100, subMonthly: 250, coopShare: 0, coopPrice: 50, mutualAid: 100, timeShare: 100, timeHours: 20, timeValue: 30, timeRedeem: 100, foodGuarantee: 100, housingGuarantee: 67.0, targets: { housing: 60, transport: 100, food: 60, energy: 100, rooftop: 50, ev: 100, durables: 60, care: 60, finance: 80, worker: 40 } }
