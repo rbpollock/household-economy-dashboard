@@ -4,7 +4,7 @@
 (function (root) {
   "use strict";
 
-  const VERSION = "2.11";
+  const VERSION = "2.12";
 
   const BASE = {
     total: 81905,
@@ -156,6 +156,7 @@
       timeRedeem: 60,
       foodGuarantee: 0,
       housingGuarantee: 0,
+      foodLocalization: 0,
       weighting: "equal",
       weights: Object.assign({}, WEIGHT_PRESETS.equal.weights),
       targets: { housing: 20, transport: 25, food: 20, energy: 25, rooftop: 10, ev: 15, comms: 20, durables: 20, care: 15, finance: 30, worker: 10 }
@@ -195,6 +196,7 @@
     LEVERS.forEach(l => { eff[l.key] = (st.targets[l.key] || 0) / 100 * p; });
     const foodGuarantee = clamp(st.foodGuarantee || 0, 0, 100);
     const housingGuarantee = clamp(st.housingGuarantee || 0, 0, 100);
+    const foodLocalization = clamp(st.foodLocalization || 0, 0, 100);
 
     const maBase = st.mutualAid / 100;
     const maSpill = Math.min(1 - maBase, 0.25 * eff.food);
@@ -250,9 +252,15 @@
       other: 0
     };
     const modeledBase = LOCAL_SECTORS.filter(s => s.baseSpend != null).reduce((a, s) => a + s.baseSpend, 0);
+    const fl = foodLocalization / 100;
+    const foodEffective = 1 - (1 - eff.food) * (1 - fl);
+    const foodCeiling = 0.50 + (0.80 - 0.50) * fl;
+    const foodLocalShare = clamp(0.15 + (foodCeiling - 0.15) * foodEffective, 0, 1);
     const localBreakdown = LOCAL_SECTORS.map(s => {
       const baseSpend = s.baseSpend != null ? s.baseSpend : BASE.total - modeledBase;
-      const share = s.lever ? clamp(s.baseShare + (s.coopShare - s.baseShare) * localEff[s.key], 0, 1) : s.baseShare;
+      let share;
+      if (s.key === "food") share = foodLocalShare;
+      else share = s.lever ? clamp(s.baseShare + (s.coopShare - s.baseShare) * localEff[s.key], 0, 1) : s.baseShare;
       const spend = Math.max(0, baseSpend - localSaving[s.key]);
       const local = spend * share;
       return {
@@ -363,6 +371,7 @@
       grocerySpend: BASE.foodHome * (1 - 0.12 * eff.food),
       commsSaving, commsSpend,
       localBreakdown, localSpendBaseline, localSpend, localShareBaseline, localShare, corporateSpend, localDelta,
+      foodLocalization, foodLocalShare,
       maBase, maSpill, maEffective, foodInsecurity, laborShare, measuredSpend,
       timeHoursYear, timeCreditValue,
       communityConnection, communityBreakdown, communityDividend,

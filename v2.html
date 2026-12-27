@@ -21,10 +21,10 @@
 
 <main class="page">
   <header>
-    <div class="kicker">Transition lab · model v2.11</div>
+    <div class="kicker">Transition lab · model v2.12</div>
     <h1>From ownership to access</h1>
     <p class="deck">A household-budget and wellbeing transition model for households, organizers, policymakers, funders, researchers and skeptics. One transparent engine; different views; shareable scenarios. Illustrative, not a forecast.</p>
-    <p class="byline">Budget baseline: BLS Consumer Expenditure Survey 2025, average consumer unit ($81,905/yr). Engine: <code>model.js</code> v2.11, pure functions, no dependencies. Live baselines: saving rate, CPI and gasoline from the dashboard.</p>
+    <p class="byline">Budget baseline: BLS Consumer Expenditure Survey 2025, average consumer unit ($81,905/yr). Engine: <code>model.js</code> v2.12, pure functions, no dependencies. Live baselines: saving rate, CPI and gasoline from the dashboard.</p>
     <p class="livebase" id="live-base">Live baselines loading…</p>
   </header>
 
@@ -141,6 +141,11 @@
           <input type="range" id="housingguarantee" data-state="housingGuarantee" min="0" max="100" step="1" value="0" />
           <div class="hint">Direct policy lever: rent cap, voucher, eviction protection and tenure security. Not adoption-gated; fiscal cost not modeled.</div>
         </div>
+        <div class="slider-block">
+          <label>Food localization <b id="val-foodLocalization">0%</b></label>
+          <input type="range" id="foodlocalization" data-state="foodLocalization" min="0" max="100" step="1" value="0" />
+          <div class="hint">Direct local food-system lever: 100% targets 80% local food share (local/regional supply, processing, land, cold chain). Not all locales can reach this; illustrative.</div>
+        </div>
       </div>
       <p class="sub" style="font-size:10px;margin-top:12px">Targets are scaled by the adoption curve; effective participation = target × progress. Solar, wind and EV targets are new in v2. Policy guarantees are direct and not adoption-gated.</p>
     </aside>
@@ -234,7 +239,7 @@
             <li><b>Household budget</b> (BLS CES 2025, average consumer unit, $81,905): shelter $17,626; utilities $4,931; household operations $2,034; furnishings $2,355; food at home $6,491; vehicle purchase $5,023; other vehicle expenses $4,765; gasoline $2,503; income before tax $110,847; after-tax income assumed $88,678 (20% effective tax).</li>
             <li><b>Savings rates assumed at maturity</b> (per participating household): housing co-op/CLT 25% of shelter; shared rides / car-light 35% of private vehicle costs; food co-op 12% of groceries; shared solar/wind 15% of utilities; rooftop solar + storage 25% of utilities (owner-occupied only, max 50%); EV 60% of gasoline + 20% of other vehicle costs (scaled by 1 − 0.5 × car-light participation); community broadband / phone / email / cloud 30% of a $2,100 annual communications baseline (internet $780, phone $1,080, email/cloud storage $240); tool library 20% of furnishings; care co-op 30% of household operations; credit union 8-point lower APR on a $6,678 balance for half of households; worker co-op 5% wage premium on 75% of income.</li>
             <li><b>Communications infrastructure:</b> the baseline is an illustrative $2,100/yr household stack: internet $65/mo, phone $90/mo, email/cloud storage $20/mo. Community/municipal broadband, phone, email and cloud services save 30% at full participation, scaled by the adoption curve and charged governance/time cost like other cooperative savings. Communications savings are included in net cash and measured spending; they are distinct from the subscription-cancellation lever.</li>
-            <li><b>Local economy lens:</b> local shares are illustrative. Baseline local shares: housing 30%, utilities 25%, food 15%, transport 15%, household operations 50%, furnishings 10%, communications 10%, other spending 35%. Cooperative/sharing participation shifts participating households toward 75% housing, 65% utilities, 50% food, 45% transport, 75% household operations, 60% furnishings, 70% communications. Local dollars and non-local leakage are computed on spending after cooperative savings; “non-local leakage” includes national chains, global brands and non-local suppliers, not only multinationals. This is not a supply-chain or input-output model.</li>
+            <li><b>Local economy lens:</b> local shares are illustrative. Baseline local shares: housing 30%, utilities 25%, food 15%, transport 15%, household operations 50%, furnishings 10%, communications 10%, other spending 35%. Cooperative/sharing participation shifts participating households toward 75% housing, 65% utilities, 50% food, 45% transport, 75% household operations, 60% furnishings, 70% communications. <b>Food localization</b> is a direct system lever: 100% targets 80% local food share (combining local/regional supply, processing, land, cold chain and household access); with the lever at 0%, food remains ~30% local at the 2028 max. Local dollars and non-local leakage are computed on spending after cooperative savings; “non-local leakage” includes national chains, global brands and non-local suppliers, not only multinationals. This is not a supply-chain or input-output model; 75–80% local food is a scenario assumption, not a universal feasibility finding.</li>
             <li><b>Subscriptions and platform co-ops:</b> monthly subscription spend defaults to $111 (CNET 2026); spending addressed is a direct budget shift. A share can move to a platform co-op at a price ratio; household cash freed = addressed spend − co-op spend; community-retained value = co-op spend × 80% retention, shown separately and not counted as household cash.</li>
             <li><b>Mutual aid feedback:</b> effective mutual aid reach = direct reach + 0.25 × food co-op participation (capped at 100%). Food insecurity = 13.7% × exp(−0.15 × food participation − 0.25 × effective mutual aid reach). Even 100% food co-op + 100% mutual aid reaches ~9.2%, which is why income support is a missing lever.</li>
             <li><b>Community connection value:</b> a separate cash-equivalent account, not cash income. Core basket (full connection): workshops/teach-ins $200; cultural events $90; land access $250; discounted goods $150; crafting products $100; support networks/respite $200; emergency services/mutual aid $120; pet sitting/basic household support $250 — <b>$1,360</b>. Extended basket: neighbor labor / shared work (wood, repairs, yard, snow, planning) $2,500 (100 hrs × $25); peer credit / small-dollar borrowing $63 (50% of connected households borrow $500 at an 18% spread + $35 fees avoided); planning/advice/referral $225 (3 hrs × $75); gardening produce $200 — <b>$2,988</b>. Both scale by connection intensity (mutual aid 30%, time bank 20%, food co-op 15%, care co-op 15%, housing co-op 10%, trust 10%). Neither is added to the saving rate, debt or hardship metrics; time-bank credits are excluded from the core basket. Neighbor labor may overlap time-bank hours, peer credit overlaps credit-union savings, and gardening overlaps land access — audit before fiscal use.</li>
@@ -263,8 +268,8 @@
           </ul>
         </details>
         <div class="footer">
-          <span>Engine: model.js v2.11 · pure functions · no dependencies · illustrative, not a forecast</span>
-          <span id="foot-version">Model v2.11 · 2026</span>
+          <span>Engine: model.js v2.12 · pure functions · no dependencies · illustrative, not a forecast</span>
+          <span id="foot-version">Model v2.12 · 2026</span>
         </div>
       </section>
     </div>
@@ -365,7 +370,7 @@ function syncControls() {
     year: "year", trust: "trust", trustFeedback: "trustFeedback", gov: "gov", midYear: "midYear", speed: "speed",
     subShare: "subShare", subMonthly: "subMonthly", coopShare: "coopShare", coopPrice: "coopPrice",
     mutualAid: "mutualAid", timeShare: "timeShare", timeHours: "timeHours", timeValue: "timeValue", timeRedeem: "timeRedeem",
-    foodGuarantee: "foodGuarantee", housingGuarantee: "housingGuarantee"
+    foodGuarantee: "foodGuarantee", housingGuarantee: "housingGuarantee", foodLocalization: "foodLocalization"
   };
   Object.keys(map).forEach(k => {
     const inp = document.querySelector(`[data-state="${k}"]`);
@@ -373,7 +378,7 @@ function syncControls() {
     const out = document.getElementById("val-" + k);
     if (!out) return;
     const v = state[map[k]];
-    if (k === "gov" || k === "subShare" || k === "coopShare" || k === "mutualAid" || k === "timeShare" || k === "timeRedeem" || k === "foodGuarantee" || k === "housingGuarantee" || k === "trustFeedback") out.textContent = v + "%";
+    if (k === "gov" || k === "subShare" || k === "coopShare" || k === "mutualAid" || k === "timeShare" || k === "timeRedeem" || k === "foodGuarantee" || k === "housingGuarantee" || k === "trustFeedback" || k === "foodLocalization") out.textContent = v + "%";
     else if (k === "subMonthly" || k === "timeValue") out.textContent = "$" + v;
     else if (k === "speed") out.textContent = v + " yrs";
     else out.textContent = v;
@@ -709,7 +714,7 @@ function renderLocal(m) {
       </tr>`).join("")}</tbody>
       <tfoot><tr><td>Total</td><td class="num">${money(BASE.total)}</td><td class="num">${money(total)}</td><td class="num">${(m.localShare * 100).toFixed(1)}%</td><td class="num">${money(m.localSpend)}</td><td class="num">${money(m.corporateSpend)}</td></tr></tfoot>
     </table>
-    <p class="chart-note"><b>Assumptions:</b> local shares are illustrative. Baseline local shares: housing 30%, utilities 25%, food 15%, transport 15%, household operations 50%, furnishings 10%, communications 10%, other 35%. Co-op/sharing scenarios shift participating households toward local shares of 75% housing, 65% utilities, 50% food, 45% transport, 75% household operations, 60% furnishings, 70% communications. Food is the hardest sector to localize and remains 30% local at the 2028 max because effective food participation is 44%. “Corporate leakage” is all non-local spending, not only large corporations; it includes national chains, global brands and non-local suppliers.</p>`;
+    <p class="chart-note"><b>Assumptions:</b> local shares are illustrative. Baseline local shares: housing 30%, utilities 25%, food 15%, transport 15%, household operations 50%, furnishings 10%, communications 10%, other 35%. Co-op/sharing scenarios shift participating households toward local shares of 75% housing, 65% utilities, 50% food, 45% transport, 75% household operations, 60% furnishings, 70% communications. <b>Food localization lever:</b> ${(state.foodLocalization || 0)}% → food local share <b>${(m.foodLocalShare * 100).toFixed(0)}%</b>; at 100% the model targets 80% local food. With localization at 0%, food remains ~30% local at the 2028 max because effective food participation is 44%. “Corporate leakage” is all non-local spending, not only large corporations; it includes national chains, global brands and non-local suppliers. Local food at 75–80% is a scenario assumption, not a universal feasibility finding: dense metros, arid regions, cold climates, islands and low-income areas face land, water, season, processing and affordability constraints.</p>`;
 }
 
 function renderPath(m) {
