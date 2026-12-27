@@ -130,6 +130,8 @@ summary{cursor:pointer;font-size:10.5px;letter-spacing:.12em;text-transform:uppe
 .pill.ok{background:#e3f0e3;border-color:#b9d4b9;color:#23542f}
 .pill.mid{background:#f8ecd3;border-color:#dcc48f;color:#744400}
 .pill.bad{background:#f7e1dc;border-color:#dfb5ac;color:#8a1b12}
+.community-kpis{grid-template-columns:repeat(3,1fr)}
+@media(max-width:720px){.community-kpis{grid-template-columns:1fr}}
 .share-box{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .share-field{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;border:1px solid var(--line);background:#fbf8ef;padding:8px 10px;color:#3f392f;margin-top:5px;word-break:break-all;resize:vertical;min-height:64px}
 .share-label{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}

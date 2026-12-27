@@ -4,7 +4,7 @@
 (function (root) {
   "use strict";
 
-  const VERSION = "2.0";
+  const VERSION = "2.1";
 
   const BASE = {
     total: 81905,
@@ -50,6 +50,20 @@
     needs: { label: "Needs-based", weights: { food: 20, housing: 20, finance: 15, saving: 10, community: 10, trust: 10, time: 5, clean: 5, ev: 5 } },
     target90: { label: "Target-fit 90", weights: { food: 5, housing: 5, finance: 13, saving: 19, community: 19, trust: 19, time: 20, clean: 0, ev: 0 } }
   };
+
+  // Cash-equivalent annual value of community connection for a fully connected
+  // household. Conservative replacement-cost basket; time-bank credits are
+  // already valued separately and are excluded here to avoid double counting.
+  const COMMUNITY_BASKET = [
+    { key: "workshops", label: "Skills workshops / teach-ins", value: 200, note: "4 sessions/yr × $50 avoided course fee" },
+    { key: "culture", label: "Cultural events", value: 90, note: "6 events/yr × $15 comparable admission" },
+    { key: "land", label: "Land access / community garden", value: 250, note: "plot or land-share rent avoided" },
+    { key: "goods", label: "Discounted high-quality goods", value: 150, note: "member discount vs market price" },
+    { key: "crafts", label: "Crafting products", value: 100, note: "replacement cost of handmade goods" },
+    { key: "support", label: "Support networks / respite", value: 200, note: "10 hrs × $20 informal support equivalent" },
+    { key: "emergency", label: "Emergency services / mutual aid", value: 120, note: "expected crisis support, not insurance" },
+    { key: "pet", label: "Pet sitting / basic household support", value: 250, note: "10 days × $25 sitter equivalent" }
+  ];
 
   const PRESETS = {
     today: { label: "Today 2026", year: 2026, trust: 30, gov: 15, targets: { housing: 0, transport: 0, food: 0, energy: 0, rooftop: 0, ev: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
@@ -159,6 +173,28 @@
     const timeCreditValue = timeHoursYear * st.timeValue * st.timeRedeem / 100;
     const timeActivity = clamp(st.timeShare * Math.min(1, st.timeHours / 10) * (st.timeRedeem / 100));
 
+    const trustGain = clamp((st.trust - 30) / 70);
+    // Community connection intensity is derived from existing participation
+    // levers, not a new slider: mutual aid 30%, time bank 20%, food co-op 15%,
+    // care co-op 15%, housing co-op 10%, trust 10%.
+    const communityConnection = clamp(
+      0.30 * maEffective +
+      0.20 * (timeActivity / 100) +
+      0.15 * eff.food +
+      0.15 * eff.care +
+      0.10 * eff.housing +
+      0.10 * trustGain
+    );
+    const communityBreakdown = COMMUNITY_BASKET.map(item => ({
+      key: item.key,
+      label: item.label,
+      note: item.note,
+      fullValue: item.value,
+      value: item.value * communityConnection
+    }));
+    const communityDividend = communityBreakdown.reduce((a, b) => a + b.value, 0);
+    const totalCashEquivalent = net + communityDividend;
+
     const cleanPower = clamp((eff.energy + eff.rooftop) / 1.5 * 100);
     const evAdoption = clamp(eff.ev * 100);
     const comps = [
@@ -190,11 +226,13 @@
       gasSpend: BASE.gasoline * (1 - 0.40 * eff.transport),
       grocerySpend: BASE.foodHome * (1 - 0.12 * eff.food),
       maBase, maSpill, maEffective, foodInsecurity, laborShare, measuredSpend,
-      timeHoursYear, timeCreditValue, wellbeing
+      timeHoursYear, timeCreditValue,
+      communityConnection, communityBreakdown, communityDividend, totalCashEquivalent,
+      wellbeing
     };
   }
 
-  const api = { VERSION, BASE, LEVERS, WEIGHT_META, WEIGHT_PRESETS, PRESETS, clamp, defaultState, progress, compute };
+  const api = { VERSION, BASE, LEVERS, WEIGHT_META, WEIGHT_PRESETS, PRESETS, COMMUNITY_BASKET, clamp, defaultState, progress, compute };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.TransitionModel = api;
 })(typeof window !== "undefined" ? window : globalThis);
