@@ -4,7 +4,7 @@
 (function (root) {
   "use strict";
 
-  const VERSION = "2.3";
+  const VERSION = "2.4";
 
   const BASE = {
     total: 81905,
@@ -87,7 +87,9 @@
     { key: "localhealth", label: "Local health care access", value: 1500, note: "navigation, prevention and local capacity" },
     { key: "sharedwork", label: "Shared work / yard / landscaping", value: 2000, note: "40 hrs/yr × $50 contractor equivalent" },
     { key: "advice", label: "Advice, planning and legal help", value: 600, note: "6 hrs/yr × $100 professional equivalent" },
-    { key: "culture", label: "Workshops, culture, crafts and garden", value: 1000, note: "classes, events, materials and produce" },
+    { key: "events", label: "Social / cultural events and entertainment", value: 800, note: "20 events/yr × $30 + 4 festivals × $50" },
+    { key: "workshops", label: "Skills workshops / teach-ins", value: 400, note: "8 sessions/yr × $50" },
+    { key: "crafts", label: "Crafts, materials and garden", value: 200, note: "materials and produce" },
     { key: "pet", label: "Pet sitting / basic household support", value: 400, note: "sitter and basic-support equivalent" }
   ];
 
