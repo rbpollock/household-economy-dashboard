@@ -1,5 +1,8 @@
 # The Kitchen-Table Economy — live dashboard
 
+**Live:** https://household-dashboard-lake.vercel.app  
+**Repo:** https://github.com/rbpollock/household-economy-dashboard
+
 A local, data-connected version of the household-economy dashboard. It pulls live U.S. inflation, energy, ride-share and macro data from the BLS public API and FRED, caches the raw series on disk, and renders everything in a single-page dashboard.
 
 ## Run
