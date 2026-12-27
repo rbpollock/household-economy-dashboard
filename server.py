@@ -682,6 +682,10 @@ class Handler(BaseHTTPRequestHandler):
                 with open(os.path.join(BASE, "theme.css"), "rb") as f:
                     self._send(200, f.read(), "text/css; charset=utf-8")
                 return
+            if path == "/og-image.png":
+                with open(os.path.join(BASE, "og-image.png"), "rb") as f:
+                    self._send(200, f.read(), "image/png")
+                return
             if path == "/api/data":
                 qs = parse_qs(parsed.query)
                 force = "refresh" in qs
