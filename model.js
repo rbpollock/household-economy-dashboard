@@ -1,0 +1,200 @@
+/* Kitchen-Table Economy — Transition Model engine v2
+   Pure, dependency-free household cost-stack model. All values are illustrative.
+   Exposes window.TransitionModel in the browser and module.exports in Node. */
+(function (root) {
+  "use strict";
+
+  const VERSION = "2.0";
+
+  const BASE = {
+    total: 81905,
+    income: 110847,
+    afterTax: 88678,
+    shelter: 17626,
+    utilities: 4931,
+    householdOps: 2034,
+    furnishings: 2355,
+    foodHome: 6491,
+    vehiclePurchase: 5023,
+    gasoline: 2503,
+    otherVehicle: 4765,
+    savingRate: 4.2,
+    creditCardDebt: 9350,
+    hardship: 6.0,
+    foodInsecurity: 13.7,
+    laborShare: 52.8,
+    subMonthly: 111
+  };
+
+  const LEVERS = [
+    { key: "housing", label: "Housing co-ops / CLTs", max: 60, def: 20, sub: "25% lower shelter cost · share of households" },
+    { key: "transport", label: "Shared rides / car-light households", max: 100, def: 25, sub: "35% lower private vehicle costs · share of households" },
+    { key: "food", label: "Food co-ops / buying clubs", max: 60, def: 20, sub: "12% lower grocery spend · share of households" },
+    { key: "energy", label: "Shared solar / wind", max: 100, def: 25, sub: "15% lower utility bills · share of households (community solar or wind shares)" },
+    { key: "rooftop", label: "Rooftop solar + storage", max: 50, def: 10, sub: "25% lower utilities · owner-occupied share; adds resilience" },
+    { key: "ev", label: "Electric vehicles", max: 100, def: 15, sub: "60% lower fuel + 20% lower maintenance · share of households" },
+    { key: "durables", label: "Tool / appliance libraries", max: 60, def: 20, sub: "20% lower furnishings spend · share of households" },
+    { key: "care", label: "Care co-ops", max: 60, def: 15, sub: "30% lower household-operations spend · share of households" },
+    { key: "finance", label: "Credit unions / cooperative finance", max: 80, def: 30, sub: "8-pt lower APR on card balances · share of indebted households" },
+    { key: "worker", label: "Worker cooperatives", max: 40, def: 10, sub: "5% wage premium · share of workers" }
+  ];
+
+  const WEIGHT_META = {
+    food: "Food security", housing: "Housing stability", finance: "Financial resilience",
+    saving: "Savings buffer", community: "Mutual aid reach", trust: "Trust index gain",
+    time: "Time-bank activity", clean: "Clean energy (solar/wind)", ev: "EV adoption"
+  };
+
+  const WEIGHT_PRESETS = {
+    equal: { label: "Equal", weights: { food: 10, housing: 10, finance: 10, saving: 10, community: 10, trust: 10, time: 10, clean: 10, ev: 10 } },
+    needs: { label: "Needs-based", weights: { food: 20, housing: 20, finance: 15, saving: 10, community: 10, trust: 10, time: 5, clean: 5, ev: 5 } },
+    target90: { label: "Target-fit 90", weights: { food: 5, housing: 5, finance: 13, saving: 19, community: 19, trust: 19, time: 20, clean: 0, ev: 0 } }
+  };
+
+  const PRESETS = {
+    today: { label: "Today 2026", year: 2026, trust: 30, gov: 15, targets: { housing: 0, transport: 0, food: 0, energy: 0, rooftop: 0, ev: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
+    pilot: { label: "Pilot 2030", year: 2030, trust: 40, gov: 15, targets: { housing: 5, transport: 8, food: 6, energy: 8, rooftop: 3, ev: 5, durables: 6, care: 4, finance: 15, worker: 3 } },
+    diffusion: { label: "Diffusion 2045", year: 2045, trust: 55, gov: 15, targets: { housing: 20, transport: 25, food: 20, energy: 25, rooftop: 10, ev: 15, durables: 20, care: 15, finance: 30, worker: 10 } },
+    hightrust: { label: "High-trust 2040", year: 2040, trust: 80, gov: 12, targets: { housing: 20, transport: 25, food: 20, energy: 25, rooftop: 10, ev: 15, durables: 20, care: 15, finance: 30, worker: 10 } },
+    majority: { label: "Co-op majority 2050", year: 2050, trust: 70, gov: 15, targets: { housing: 40, transport: 50, food: 40, energy: 50, rooftop: 25, ev: 40, durables: 40, care: 30, finance: 60, worker: 20 } },
+    subs: { label: "Subs off", year: 2026, trust: 30, gov: 15, subShare: 100, subMonthly: 111, targets: { housing: 0, transport: 0, food: 0, energy: 0, rooftop: 0, ev: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
+    rides80: { label: "80% shared rides", year: 2050, trust: 55, gov: 15, subShare: 0, subMonthly: 111, targets: { housing: 0, transport: 80, food: 0, energy: 0, rooftop: 0, ev: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
+    both: { label: "Subs off + 80% rides", year: 2050, trust: 55, gov: 15, subShare: 100, subMonthly: 111, targets: { housing: 0, transport: 80, food: 0, energy: 0, rooftop: 0, ev: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
+    max: { label: "Max sharing 2050", year: 2050, trust: 75, gov: 15, subShare: 0, subMonthly: 111, targets: { housing: 60, transport: 80, food: 50, energy: 100, rooftop: 50, ev: 80, durables: 50, care: 40, finance: 80, worker: 30 } },
+    platform: { label: "Platform co-op swap", year: 2026, trust: 30, gov: 15, subShare: 100, subMonthly: 111, coopShare: 100, coopPrice: 70, targets: { housing: 0, transport: 0, food: 0, energy: 0, rooftop: 0, ev: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
+    foodaid: { label: "Food co-op + mutual aid", year: 2050, trust: 55, gov: 15, subShare: 0, subMonthly: 111, coopShare: 0, coopPrice: 70, mutualAid: 60, targets: { housing: 0, transport: 0, food: 60, energy: 0, rooftop: 0, ev: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
+    community: { label: "Community take-off 2030", year: 2030, midYear: 2028, speed: 2.5, trust: 75, gov: 8, subShare: 100, subMonthly: 111, coopShare: 100, coopPrice: 70, mutualAid: 70, timeShare: 70, timeHours: 10, timeValue: 18, timeRedeem: 70, targets: { housing: 40, transport: 60, food: 80, energy: 40, rooftop: 20, ev: 40, durables: 40, care: 50, finance: 50, worker: 20 } },
+    max2y: { label: "2-year max 2028", year: 2028, midYear: 2026, speed: 2, trust: 100, gov: 0, subShare: 100, subMonthly: 250, coopShare: 0, coopPrice: 50, mutualAid: 100, timeShare: 100, timeHours: 20, timeValue: 30, timeRedeem: 100, targets: { housing: 60, transport: 100, food: 60, energy: 100, rooftop: 50, ev: 100, durables: 60, care: 60, finance: 80, worker: 40 } }
+  };
+
+  function clamp(v, lo, hi) {
+    if (lo === undefined) lo = 0;
+    if (hi === undefined) hi = 100;
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function defaultState() {
+    return {
+      year: 2045,
+      trust: 55,
+      gov: 15,
+      active: "diffusion",
+      subShare: 0,
+      subMonthly: 111,
+      coopShare: 0,
+      coopPrice: 70,
+      mutualAid: 0,
+      midYear: 2038,
+      speed: 6,
+      timeShare: 0,
+      timeHours: 8,
+      timeValue: 15,
+      timeRedeem: 60,
+      weighting: "equal",
+      weights: Object.assign({}, WEIGHT_PRESETS.equal.weights),
+      targets: { housing: 20, transport: 25, food: 20, energy: 25, rooftop: 10, ev: 15, durables: 20, care: 15, finance: 30, worker: 10 }
+    };
+  }
+
+  function progress(st, year, trust) {
+    const t = trust != null ? trust : st.trust;
+    const mid = st.midYear - (t - 50) * 0.12;
+    const scale = Math.max(1.5, st.speed - (t - 50) * 0.02);
+    const raw = y => 1 / (1 + Math.exp(-(y - mid) / scale));
+    const p = (raw(year) - raw(2026)) / (raw(2050) - raw(2026));
+    return Math.max(0, Math.min(1, p));
+  }
+
+  function compute(st, yearOverride) {
+    const yr = yearOverride != null ? yearOverride : st.year;
+    const p = progress(st, yr, st.trust);
+    const eff = {};
+    LEVERS.forEach(l => { eff[l.key] = (st.targets[l.key] || 0) / 100 * p; });
+
+    const maBase = st.mutualAid / 100;
+    const maSpill = Math.min(1 - maBase, 0.25 * eff.food);
+    const maEffective = Math.min(1, maBase + maSpill);
+
+    const g = {};
+    g.housing = eff.housing * BASE.shelter * 0.25;
+    g.transport = eff.transport * (BASE.vehiclePurchase + BASE.otherVehicle + BASE.gasoline) * 0.35;
+    g.food = eff.food * BASE.foodHome * 0.12;
+    g.energy = eff.energy * BASE.utilities * 0.15;
+    g.durables = eff.durables * BASE.furnishings * 0.20;
+    g.care = eff.care * BASE.householdOps * 0.30;
+    g.finance = eff.finance * 0.5 * 6678 * 0.08;
+    g.worker = eff.worker * 0.75 * BASE.income * 0.05;
+
+    const rooftopSave = eff.rooftop * BASE.utilities * 0.25;
+    const evSave = eff.ev * (1 - 0.5 * eff.transport) * (BASE.gasoline * 0.60 + BASE.otherVehicle * 0.20);
+    const cleanGross = rooftopSave + evSave;
+
+    const coopGross = Object.values(g).reduce((a, b) => a + b, 0);
+    const govCost = coopGross * st.gov / 100;
+    const subAddressed = st.subMonthly * 12 * st.subShare / 100;
+    const coopSpend = subAddressed * st.coopShare / 100 * st.coopPrice / 100;
+    const subGross = subAddressed - coopSpend;
+    const communityRetained = coopSpend * 0.8;
+    const net = coopGross - govCost + subGross + cleanGross;
+    const factor = 1 - st.gov / 100;
+    const coopSpendGross = g.housing + g.transport + g.food + g.energy + g.durables + g.care + g.finance;
+    const spendNet = coopSpendGross * factor + subGross + cleanGross;
+    const incomeNet = g.worker * factor;
+
+    const housingBurdenBase = (BASE.shelter + BASE.utilities) / BASE.afterTax * 100;
+    const housingBurden = (BASE.shelter + BASE.utilities - (g.housing + g.energy) * factor - rooftopSave) / BASE.afterTax * 100;
+    const housingCostGain = clamp((housingBurdenBase - housingBurden) / housingBurdenBase * 100);
+    const tenureGain = clamp(0.85 * eff.housing * 100);
+    const volatilityGain = clamp(0.60 * eff.housing * 100);
+    const housingStability = clamp(0.5 * housingCostGain + 0.3 * tenureGain + 0.2 * volatilityGain);
+
+    const savingRate = BASE.savingRate + net / BASE.afterTax * 100;
+    const debt = BASE.creditCardDebt * Math.exp(-net / 7000);
+    const hardship = BASE.hardship * Math.exp(-0.8 * net / 6000);
+    const foodInsecurity = BASE.foodInsecurity * Math.exp(-0.15 * eff.food - 0.25 * maEffective);
+    const laborShare = BASE.laborShare + 10 * eff.worker;
+    const measuredSpend = BASE.total - spendNet;
+
+    const timeHoursYear = st.timeShare / 100 * st.timeHours * 52;
+    const timeCreditValue = timeHoursYear * st.timeValue * st.timeRedeem / 100;
+    const timeActivity = clamp(st.timeShare * Math.min(1, st.timeHours / 10) * (st.timeRedeem / 100));
+
+    const cleanPower = clamp((eff.energy + eff.rooftop) / 1.5 * 100);
+    const evAdoption = clamp(eff.ev * 100);
+    const comps = [
+      { key: "food", label: "Food security", value: clamp((BASE.foodInsecurity - foodInsecurity) / BASE.foodInsecurity * 100) },
+      { key: "housing", label: "Housing stability", value: clamp(housingStability) },
+      { key: "finance", label: "Financial resilience", value: clamp((BASE.hardship - hardship) / BASE.hardship * 100) },
+      { key: "saving", label: "Savings buffer", value: clamp((savingRate - BASE.savingRate) / 10 * 100) },
+      { key: "community", label: "Mutual aid reach", value: clamp(maEffective * 100) },
+      { key: "trust", label: "Trust index gain", value: clamp((st.trust - 30) / 70 * 100) },
+      { key: "time", label: "Time-bank activity", value: clamp(timeActivity) },
+      { key: "clean", label: "Clean energy (solar/wind)", value: clamp(cleanPower) },
+      { key: "ev", label: "EV adoption", value: clamp(evAdoption) }
+    ];
+    const weights = st.weights || WEIGHT_PRESETS.equal.weights;
+    const wOf = c => weights[c.key] != null ? weights[c.key] : 1;
+    const wsum = comps.reduce((a, c) => a + wOf(c), 0);
+    const wellbeing = {
+      score: wsum > 0 ? comps.reduce((a, c) => a + c.value * wOf(c), 0) / wsum : 0,
+      components: comps
+    };
+
+    return {
+      year: yr, progress: p, eff, g,
+      coopGross, cleanGross, rooftopSave, evSave,
+      subAddressed, coopSpend, subGross, communityRetained,
+      govCost, net, spendNet, incomeNet,
+      savingRate, debt, hardship, housingBurdenBase, housingBurden,
+      housingCostGain, tenureGain, volatilityGain, housingStability,
+      gasSpend: BASE.gasoline * (1 - 0.40 * eff.transport),
+      grocerySpend: BASE.foodHome * (1 - 0.12 * eff.food),
+      maBase, maSpill, maEffective, foodInsecurity, laborShare, measuredSpend,
+      timeHoursYear, timeCreditValue, wellbeing
+    };
+  }
+
+  const api = { VERSION, BASE, LEVERS, WEIGHT_META, WEIGHT_PRESETS, PRESETS, clamp, defaultState, progress, compute };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.TransitionModel = api;
+})(typeof window !== "undefined" ? window : globalThis);

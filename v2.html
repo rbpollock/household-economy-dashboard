@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Transition Lab — From Ownership to Access (v2)</title>
+<link rel="stylesheet" href="/theme.css" />
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="mark">■</span>Kitchen-Table Economy</div>
+    <nav class="pnav">
+      <a href="/">Live dashboard</a>
+      <a href="/transition">Transition model</a>
+      <a href="/v2" class="active">Model v2</a>
+    </nav>
+    <span class="tag">MODEL v2 · ILLUSTRATIVE</span>
+  </div>
+</div>
+
+<main class="page">
+  <header>
+    <div class="kicker">Transition lab · model v2.0</div>
+    <h1>From ownership to access</h1>
+    <p class="deck">A household-budget and wellbeing transition model for households, organizers, policymakers, funders, researchers and skeptics. One transparent engine; different views; shareable scenarios. Illustrative, not a forecast.</p>
+    <p class="byline">Budget baseline: BLS Consumer Expenditure Survey 2025, average consumer unit ($81,905/yr). Engine: <code>model.js</code> v2.0, pure functions, no dependencies. Live baselines: saving rate, CPI and gasoline from the dashboard.</p>
+    <p class="livebase" id="live-base">Live baselines loading…</p>
+  </header>
+
+  <div class="scenario-card" id="scenario-card">
+    <div class="eyebrow">Current scenario</div>
+    <h3 id="scenario-title">—</h3>
+    <div class="scenario-meta" id="scenario-meta"></div>
+    <div class="scenario-actions">
+      <button class="action primary" id="copy-link" type="button">Copy scenario link</button>
+      <button class="action" id="download-json" type="button">Download JSON</button>
+      <button class="action" id="copy-summary" type="button">Copy summary</button>
+      <button class="action" id="print-page" type="button">Print / PDF</button>
+      <span class="status" id="share-status"></span>
+    </div>
+  </div>
+
+  <div class="model-layout">
+    <aside class="controls-side card">
+      <div class="eyebrow">1 · Scenario controls</div>
+      <h2>Set the transition</h2>
+      <div class="presets" id="presets"></div>
+
+      <div class="driver-grid" style="margin-top:14px">
+        <div class="slider-block">
+          <label>Transition year <b id="val-year">2045</b></label>
+          <input type="range" id="year" data-state="year" min="2026" max="2050" step="1" value="2045" />
+        </div>
+        <div class="slider-block">
+          <label>Trust index <b id="val-trust">55</b></label>
+          <input type="range" id="trust" data-state="trust" min="0" max="100" step="1" value="55" />
+          <div class="hint">Scenario device, not a policy lever. Lowers adoption cost and shifts the S-curve earlier.</div>
+        </div>
+        <div class="slider-block">
+          <label>Governance / time cost <b id="val-gov">15%</b></label>
+          <input type="range" id="gov" data-state="gov" min="0" max="30" step="1" value="15" />
+          <div class="hint">Share of cooperative gross savings consumed by dues, meetings and member time.</div>
+        </div>
+      </div>
+
+      <div class="eyebrow" style="margin-top:16px">2 · Adoption path</div>
+      <div class="driver-grid">
+        <div class="slider-block">
+          <label>Adoption midpoint <b id="val-midYear">2038</b></label>
+          <input type="range" id="midyear" data-state="midYear" min="2026" max="2050" step="1" value="2038" />
+        </div>
+        <div class="slider-block">
+          <label>Diffusion speed <b id="val-speed">6 yrs</b></label>
+          <input type="range" id="speed" data-state="speed" min="2" max="10" step="1" value="6" />
+        </div>
+      </div>
+
+      <div class="eyebrow" style="margin-top:16px">3 · Subscriptions &amp; mutual aid</div>
+      <div class="driver-grid">
+        <div class="slider-block">
+          <label>Subscription spend addressed <b id="val-subShare">0%</b></label>
+          <input type="range" id="subshare" data-state="subShare" min="0" max="100" step="1" value="0" />
+        </div>
+        <div class="slider-block">
+          <label>Monthly subscription spend <b id="val-subMonthly">$111</b></label>
+          <input type="range" id="submonth" data-state="subMonthly" min="50" max="250" step="1" value="111" />
+        </div>
+        <div class="slider-block">
+          <label>Share moved to platform co-ops <b id="val-coopShare">0%</b></label>
+          <input type="range" id="coopshare" data-state="coopShare" min="0" max="100" step="1" value="0" />
+        </div>
+        <div class="slider-block">
+          <label>Co-op price vs corporate <b id="val-coopPrice">70%</b></label>
+          <input type="range" id="coopprice" data-state="coopPrice" min="50" max="120" step="1" value="70" />
+        </div>
+        <div class="slider-block">
+          <label>Mutual aid reach <b id="val-mutualAid">0%</b></label>
+          <input type="range" id="mutualaid" data-state="mutualAid" min="0" max="100" step="1" value="0" />
+          <div class="hint">Direct share of households reached. Food co-ops add up to 25 points of spillover.</div>
+        </div>
+      </div>
+
+      <div class="eyebrow" style="margin-top:16px">4 · Time bank</div>
+      <div class="driver-grid">
+        <div class="slider-block">
+          <label>Time-bank participation <b id="val-timeShare">0%</b></label>
+          <input type="range" id="timeshare" data-state="timeShare" min="0" max="100" step="1" value="0" />
+        </div>
+        <div class="slider-block">
+          <label>Hours / participant / week <b id="val-timeHours">8</b></label>
+          <input type="range" id="timehours" data-state="timeHours" min="0" max="20" step="1" value="8" />
+        </div>
+        <div class="slider-block">
+          <label>Local value per hour <b id="val-timeValue">$15</b></label>
+          <input type="range" id="timevalue" data-state="timeValue" min="5" max="30" step="1" value="15" />
+        </div>
+        <div class="slider-block">
+          <label>Redeemable for basics <b id="val-timeRedeem">60%</b></label>
+          <input type="range" id="timeredeem" data-state="timeRedeem" min="0" max="100" step="1" value="60" />
+        </div>
+      </div>
+
+      <div class="eyebrow" style="margin-top:16px">5 · Mature participation targets</div>
+      <div class="lever-grid" id="levers"></div>
+      <p class="sub" style="font-size:10px;margin-top:12px">Targets are scaled by the adoption curve; effective participation = target × progress. Solar, wind and EV targets are new in v2.</p>
+    </aside>
+
+    <div class="model-main">
+      <section id="views">
+        <div class="eyebrow">2 · Stakeholder views</div>
+        <h2>What this scenario means</h2>
+        <div class="tabs" id="tabs"></div>
+        <div id="view-panels"></div>
+      </section>
+
+      <section id="wellbeing" style="margin-top:28px">
+        <div class="eyebrow">3 · Wellbeing</div>
+        <h2>Household transition gain</h2>
+        <p class="sub">Relative gain index, 0 = 2026 baseline, 100 = full gain across nine dimensions. It is not a validated subjective-wellbeing measure; see the crosswalk below.</p>
+        <div class="wellbeing-wrap">
+          <div class="wellbeing-score">
+            <div class="wv" id="wellbeing-score">0</div>
+            <div class="wl">Transition gain index</div>
+            <div class="ws" id="wellbeing-sub">—</div>
+          </div>
+          <div class="wellbeing-bars" id="wellbeing-bars"></div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h3>Reweighting</h3>
+          <p class="sub" style="margin-bottom:8px">Weights are normative, not fitted. Equal is the default; the target-fit preset is a demonstration of how hard 90 is to reach.</p>
+          <div class="preset-row" id="weight-presets"></div>
+          <div class="weight-rows" id="weight-rows"></div>
+          <p class="chart-note" id="weight-note"></p>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h3>Absolute thresholds</h3>
+          <p class="sub">Relative gain can hide absolute deprivation. These illustrative thresholds are the “thriving” bar, not the official poverty line.</p>
+          <div id="thresholds"></div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h3>Wellbeing path, 2026–2035</h3>
+          <div class="tr-wrap" id="path-chart"></div>
+          <p class="chart-note">Each point recomputes the engine at that year with the current levers and weights. The dotted line marks the selected year.</p>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h3>Framework crosswalk</h3>
+          <p class="sub">Where this tool sits relative to established wellbeing frameworks. Gaps are explicit; the goal is comparison, not a new universal index.</p>
+          <div id="crosswalk"></div>
+        </div>
+      </section>
+
+      <section id="share" style="margin-top:28px">
+        <div class="eyebrow">4 · Share &amp; export</div>
+        <h2>Make it portable</h2>
+        <div class="share-box">
+          <div>
+            <div class="share-label">Scenario permalink</div>
+            <textarea class="share-field" id="permalink" readonly></textarea>
+            <p class="chart-note" style="border-top:0;padding-top:6px">The scenario is encoded in the link. No login, no server state.</p>
+          </div>
+          <div>
+            <div class="share-label">Embed snippet</div>
+            <textarea class="share-field" id="embed-code" readonly></textarea>
+            <p class="chart-note" style="border-top:0;padding-top:6px">Inline frame for a partner site or workshop page.</p>
+          </div>
+        </div>
+        <div class="view-callout">Exports: scenario JSON, printable one-pager, embed link. Open engine: <code>model.js</code>; versioned in the URL; no personal data collected.</div>
+      </section>
+
+      <section id="method" class="method" style="margin-top:34px">
+        <div class="eyebrow">Method &amp; caveats</div>
+        <h2 style="font-size:26px;margin-top:6px">What this model is — and isn’t</h2>
+        <p>It is a <b>household cost-stack model plus a relative transition-gain index</b>, not a forecast. It starts from the BLS 2025 average consumer-unit budget and asks how much cash a share of households frees if a service is delivered through a cooperative, sharing or clean-energy institution.</p>
+        <p>v2 adds stakeholder views, URL-encoded scenarios, export and share tools, a clean-energy/EV module and an explicit framework crosswalk. It still does <b>not</b> model supply constraints, capital, land, macro feedback, taxes, benefit cliffs, free-riding, governance failure, or the distribution of gains across income, race, gender, disability and tenure. Those remain the critical gaps.</p>
+        <details open>
+          <summary>Engine mechanics and assumptions</summary>
+          <ul>
+            <li><b>Household budget</b> (BLS CES 2025, average consumer unit, $81,905): shelter $17,626; utilities $4,931; household operations $2,034; furnishings $2,355; food at home $6,491; vehicle purchase $5,023; other vehicle expenses $4,765; gasoline $2,503; income before tax $110,847; after-tax income assumed $88,678 (20% effective tax).</li>
+            <li><b>Savings rates assumed at maturity</b> (per participating household): housing co-op/CLT 25% of shelter; shared rides / car-light 35% of private vehicle costs; food co-op 12% of groceries; shared solar/wind 15% of utilities; rooftop solar + storage 25% of utilities (owner-occupied only, max 50%); EV 60% of gasoline + 20% of other vehicle costs (scaled by 1 − 0.5 × car-light participation); tool library 20% of furnishings; care co-op 30% of household operations; credit union 8-point lower APR on a $6,678 balance for half of households; worker co-op 5% wage premium on 75% of income.</li>
+            <li><b>Subscriptions and platform co-ops:</b> monthly subscription spend defaults to $111 (CNET 2026); spending addressed is a direct budget shift. A share can move to a platform co-op at a price ratio; household cash freed = addressed spend − co-op spend; community-retained value = co-op spend × 80% retention, shown separately and not counted as household cash.</li>
+            <li><b>Mutual aid feedback:</b> effective mutual aid reach = direct reach + 0.25 × food co-op participation (capped at 100%). Food insecurity = 13.7% × exp(−0.15 × food participation − 0.25 × effective mutual aid reach). Even 100% food co-op + 100% mutual aid reaches ~9.2%, which is why income support is a missing lever.</li>
+            <li><b>Governance/time cost:</b> a share (default 15%) of cooperative gross savings is subtracted for dues, meetings and member time; subscription, rooftop and EV savings are not charged this cost.</li>
+            <li><b>Adoption path:</b> logistic; midpoint = adoption midpoint − 0.12 × (trust − 50); scale = diffusion speed − 0.02 × (trust − 50), floor 1.5. Normalized so 2026 = 0 and 2050 = 1. Effective participation = mature target × progress.</li>
+            <li><b>Metrics:</b> saving rate = 4.2% + net gain ÷ after-tax income; credit card debt = $9,350 × exp(−net gain ÷ 7,000); hardship withdrawals = 6.0% × exp(−0.8 × net gain ÷ 6,000); housing burden = (shelter + utilities − net housing/energy saving) ÷ after-tax income; food insecurity as above; labor share = 52.8% + 10 × worker-co-op participation; measured spending = $81,905 − net spending savings.</li>
+            <li><b>Housing stability:</b> 0–100 relative gain = 0.5 × cost-burden gain + 0.3 × tenure-security gain + 0.2 × cost-volatility gain; participants assumed 85% lower involuntary-exit risk and 60% lower cost volatility.</li>
+            <li><b>Time bank:</b> hours/year = participation × hours/week × 52; time-credit value = hours × local value/hour × redeemable share; activity = participation × min(1, hours/10) × redeemable share. Local purchasing power, not cash.</li>
+            <li><b>Wellbeing index:</b> weighted average of nine 0–100 gains: food security, housing stability, financial resilience, savings buffer, mutual aid reach, trust index, time-bank activity, clean energy and EV adoption. Equal weights by default; weights are a value judgment and can be changed in the Reweighting card.</li>
+            <li><b>Direct levers:</b> subscription, mutual aid, time-bank and trust settings are direct scenario assumptions, not scaled by the adoption curve. Gating them by 2028 progress (73%) lowers the 2-year ceiling to ~65.</li>
+            <li><b>Baselines:</b> saving rate 4.2% (Nov 2026, live); credit card debt $1.29T ÷ 138M consumer units = $9,350; hardship withdrawals 6.0% (Vanguard 2025); food insecurity 13.7% (USDA 2024); labor share 52.8% (BLS Q2 2026).</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Framework alignment and what is still missing</summary>
+          <ul>
+            <li><b>OECD How’s Life / Better Life Index:</b> recommended top-level taxonomy — 11 dimensions. This tool covers a subset; health, education, jobs/earnings, personal security, civic engagement and subjective wellbeing are not yet measured.</li>
+            <li><b>ONS4 / Cantril Ladder:</b> validated subjective wellbeing. This model does not produce survey-based life satisfaction; a future module should collect or integrate it.</li>
+            <li><b>WELLBY / HM Treasury Green Book:</b> monetized wellbeing for policy appraisal. Not yet implemented; needs effect sizes and survey calibration.</li>
+            <li><b>Bhutan GNH and Doughnut Economics:</b> absolute sufficiency thresholds and ecological ceilings. The thresholds above are illustrative; carbon, materials, land and water are not yet modeled.</li>
+            <li><b>OPHI/UNDP MPI and CFPB Financial Well-Being Scale:</b> distribution and financial resilience. Current model is an average; no quintiles, race, gender, disability or tenure breakdown.</li>
+            <li><b>OECD trust guidelines, ICA co-op principles, Impact Management Project, SDGs:</b> measurement and common language for trust, co-op governance, impact and policy communication.</li>
+          </ul>
+        </details>
+        <div class="footer">
+          <span>Engine: model.js v2.0 · pure functions · no dependencies · illustrative, not a forecast</span>
+          <span id="foot-version">Model v2.0 · 2026</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script src="/model.js"></script>
+<script>
+const TM = window.TransitionModel;
+const { BASE, LEVERS, WEIGHT_META, WEIGHT_PRESETS, PRESETS } = TM;
+let state = loadState();
+let activeView = "household";
+
+function money(v) {
+  const n = Math.round(v);
+  return (n < 0 ? "−$" : "$") + Math.abs(n).toLocaleString("en-US");
+}
+function pct(v, d = 1) {
+  return ((v > 0 ? "+" : "") + Number(v).toFixed(d) + "%").replace("-", "−");
+}
+function signed(v, d = 1) {
+  return ((v > 0 ? "+" : "") + Number(v).toFixed(d)).replace("-", "−");
+}
+function clamp(v) { return Math.max(0, Math.min(100, v)); }
+
+/* ---------------------------------------------------------- state & URL */
+function loadState() {
+  const d = TM.defaultState();
+  const raw = (location.hash || "").replace(/^#s=/, "");
+  if (!raw) return d;
+  try {
+    const pad = raw.length % 4 ? "=".repeat(4 - raw.length % 4) : "";
+    const json = decodeURIComponent(escape(atob(raw.replace(/-/g, "+").replace(/_/g, "/") + pad)));
+    const s = JSON.parse(json);
+    const out = Object.assign(d, s);
+    out.targets = Object.assign({}, d.targets, s.targets || {});
+    out.weights = Object.assign({}, WEIGHT_PRESETS.equal.weights, s.weights || {});
+    return out;
+  } catch (e) {
+    return d;
+  }
+}
+function encodeState(st) {
+  const copy = JSON.parse(JSON.stringify(st));
+  delete copy.active;
+  return btoa(unescape(encodeURIComponent(JSON.stringify(copy)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+function updateHash() {
+  const hash = "#s=" + encodeState(state);
+  if (location.hash !== hash) history.replaceState(null, "", hash);
+  const url = location.origin + location.pathname + hash;
+  const p = document.getElementById("permalink");
+  if (p) p.value = url;
+  const e = document.getElementById("embed-code");
+  if (e) e.value = '<iframe src="' + url + '" width="100%" height="900" style="border:1px solid #dcd2be" title="Transition Lab scenario"></iframe>';
+}
+
+/* ---------------------------------------------------------- controls */
+function renderPresets() {
+  const el = document.getElementById("presets");
+  el.innerHTML = Object.keys(PRESETS).map(k =>
+    `<button class="preset ${state.active === k ? "active" : ""}" data-preset="${k}" type="button">${PRESETS[k].label}</button>`
+  ).join("");
+  el.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => applyPreset(btn.dataset.preset)));
+}
+function applyPreset(name) {
+  const pr = PRESETS[name];
+  if (!pr) return;
+  const d = TM.defaultState();
+  state = Object.assign(d, JSON.parse(JSON.stringify(pr)));
+  state.targets = Object.assign({}, d.targets, pr.targets || {});
+  LEVERS.forEach(l => { if (state.targets[l.key] == null) state.targets[l.key] = 0; });
+  state.weights = Object.assign({}, WEIGHT_PRESETS.equal.weights);
+  state.weighting = "equal";
+  state.active = name;
+  renderPresets();
+  syncControls();
+  update();
+}
+function renderLevers() {
+  const el = document.getElementById("levers");
+  el.innerHTML = LEVERS.map(l => `
+    <div class="lever">
+      <div class="lever-top"><span>${l.label}</span><b id="lv-${l.key}">${state.targets[l.key] || 0}%</b></div>
+      <input type="range" min="0" max="${l.max}" step="1" value="${state.targets[l.key] || 0}" data-key="${l.key}" aria-label="${l.label}" />
+      <div class="lever-sub">${l.sub}</div>
+    </div>`).join("");
+  el.querySelectorAll("input").forEach(inp => inp.addEventListener("input", () => {
+    state.targets[inp.dataset.key] = Number(inp.value);
+    document.getElementById("lv-" + inp.dataset.key).textContent = state.targets[inp.dataset.key] + "%";
+    state.active = null;
+    renderPresets();
+    update();
+  }));
+}
+function syncControls() {
+  const map = {
+    year: "year", trust: "trust", gov: "gov", midYear: "midYear", speed: "speed",
+    subShare: "subShare", subMonthly: "subMonthly", coopShare: "coopShare", coopPrice: "coopPrice",
+    mutualAid: "mutualAid", timeShare: "timeShare", timeHours: "timeHours", timeValue: "timeValue", timeRedeem: "timeRedeem"
+  };
+  Object.keys(map).forEach(k => {
+    const inp = document.querySelector(`[data-state="${k}"]`);
+    if (inp) inp.value = state[map[k]];
+    const out = document.getElementById("val-" + k);
+    if (!out) return;
+    const v = state[map[k]];
+    if (k === "gov" || k === "subShare" || k === "coopShare" || k === "mutualAid" || k === "timeShare" || k === "timeRedeem") out.textContent = v + "%";
+    else if (k === "subMonthly" || k === "timeValue") out.textContent = "$" + v;
+    else if (k === "speed") out.textContent = v + " yrs";
+    else out.textContent = v;
+  });
+  LEVERS.forEach(l => {
+    const inp = document.querySelector(`#levers input[data-key="${l.key}"]`);
+    if (inp) inp.value = state.targets[l.key] || 0;
+    const b = document.getElementById("lv-" + l.key);
+    if (b) b.textContent = (state.targets[l.key] || 0) + "%";
+  });
+  syncWeights();
+}
+function renderWeights() {
+  const bar = document.getElementById("weight-presets");
+  bar.innerHTML = Object.keys(WEIGHT_PRESETS).map(k =>
+    `<button class="preset" data-wpreset="${k}" type="button">${WEIGHT_PRESETS[k].label}</button>`
+  ).join("");
+  bar.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
+    const k = btn.dataset.wpreset;
+    state.weights = Object.assign({}, WEIGHT_PRESETS[k].weights);
+    state.weighting = k;
+    syncWeights();
+    update();
+  }));
+  const rows = document.getElementById("weight-rows");
+  rows.innerHTML = Object.keys(WEIGHT_META).map(k => `
+    <div class="wr">
+      <label>${WEIGHT_META[k]}</label>
+      <input type="range" min="0" max="40" step="1" value="${state.weights[k] != null ? state.weights[k] : 10}" data-wkey="${k}" aria-label="${WEIGHT_META[k]} weight" />
+      <span id="wv-${k}">—</span>
+    </div>`).join("");
+  rows.querySelectorAll("input").forEach(inp => inp.addEventListener("input", () => {
+    state.weights[inp.dataset.wkey] = Number(inp.value);
+    state.weighting = null;
+    syncWeights();
+    update();
+  }));
+}
+function syncWeights() {
+  const keys = Object.keys(WEIGHT_META);
+  const wsum = keys.reduce((a, k) => a + (state.weights[k] != null ? state.weights[k] : 0), 0) || 1;
+  keys.forEach(k => {
+    const inp = document.querySelector(`#weight-rows input[data-wkey="${k}"]`);
+    if (inp) inp.value = state.weights[k] != null ? state.weights[k] : 0;
+    const b = document.getElementById("wv-" + k);
+    if (b) b.textContent = Math.round((state.weights[k] != null ? state.weights[k] : 0) / wsum * 100) + "%";
+  });
+  document.querySelectorAll("#weight-presets .preset").forEach(b => b.classList.toggle("active", b.dataset.wpreset === state.weighting));
+  const note = document.getElementById("weight-note");
+  if (state.weighting === "target90") {
+    note.innerHTML = "<b>Target-fit 90:</b> food and housing are 5% each, financial resilience 13%, the four saturated dimensions about 19–20% each, and clean energy/EV get zero. It reaches ~90 at the 2028 max. This is a demonstration of target-fitting, not a recommendation.";
+  } else if (state.weighting === "needs") {
+    note.innerHTML = "<b>Needs-based:</b> material security (food, housing, financial resilience) gets 55% of the weight. The 2028 ceiling falls to about 64.";
+  } else {
+    note.innerHTML = "<b>Equal weights:</b> the default. Every dimension counts the same. Changing weights changes the score — a value judgment, not an estimate.";
+  }
+}
+
+/* ---------------------------------------------------------- rendering */
+function renderScenarioCard(m) {
+  document.getElementById("scenario-title").textContent =
+    `${state.year}: ${Math.round(m.wellbeing.score)}/100 transition gain · ${money(m.net)} per household per year`;
+  document.getElementById("scenario-meta").innerHTML =
+    `Participation progress <b>${(m.progress * 100).toFixed(0)}%</b> · trust <b>${state.trust}</b> · governance/time cost <b>${state.gov}%</b> · ` +
+    `weighting <b>${state.weighting || "custom"}</b> · engine <b>v${TM.VERSION}</b>. ` +
+    `Baseline: $81,905 average consumer unit (BLS 2025). A scenario, not a forecast.`;
+}
+
+function kpiCards(cards) {
+  return `<div class="big-kpis">` + cards.map(c =>
+    `<div class="bkpi"><div class="bl">${c.l}</div><div class="bv ${c.tone || ""}">${c.v}</div><div class="bs">${c.s}</div></div>`
+  ).join("") + `</div>`;
+}
+function smallCards(cards) {
+  return `<div class="small-kpis">` + cards.map(c =>
+    `<div class="skpi"><div class="sl">${c.l}</div><div class="sv">${c.v}</div><div class="ss">${c.s}</div></div>`
+  ).join("") + `</div>`;
+}
+
+function renderViews(m) {
+  const comps = m.wellbeing.components;
+  const top = comps.slice().sort((a, b) => b.value - a.value).slice(0, 3).map(c => `${c.label} ${Math.round(c.value)}`).join(", ");
+  const base = [
+    { l: "Net annual gain", v: money(m.net), s: `per household · ${pct(m.net / BASE.total * 100)} of budget`, tone: "green" },
+    { l: "Saving rate", v: m.savingRate.toFixed(1) + "%", s: `from ${BASE.savingRate.toFixed(1)}%`, tone: "green" },
+    { l: "Credit card debt", v: money(m.debt), s: `from ${money(BASE.creditCardDebt)}`, tone: "amber" },
+    { l: "Hardship withdrawals", v: m.hardship.toFixed(1) + "%", s: `from ${BASE.hardship.toFixed(1)}%`, tone: "amber" }
+  ];
+  const panels = {
+    household: `
+      <div class="tab-panel active" data-panel="household">
+        <h3>For a household</h3>
+        ${kpiCards(base)}
+        ${smallCards([
+          { l: "Monthly cash freed", v: money(m.net / 12), s: "average household, net" },
+          { l: "Housing cost burden", v: m.housingBurden.toFixed(1) + "%", s: "after-tax income" },
+          { l: "Food insecurity", v: m.foodInsecurity.toFixed(1) + "%", s: "population model" },
+          { l: "Time-bank hours / yr", v: Math.round(m.timeHoursYear).toLocaleString("en-US"), s: "average per household" }
+        ])}
+        <div class="view-callout"><b>What this means:</b> about ${money(m.net / 12)} a month, or ${money(m.net)} a year, for the average budget if the participation targets are met. The biggest modeled gains are ${top}.</div>
+        <ul class="view-list">
+          <li>This is an <b>average consumer unit</b>, not your household. Renters, owners, low-income households and people with disabilities will see very different results.</li>
+          <li>Check the “what must be true” list: access to a co-op, ability to pay any buy-in, time to participate, and whether the service exists where you live.</li>
+          <li>Cash freed is not the same as wellbeing. Use the threshold and crosswalk cards below.</li>
+        </ul>
+      </div>`,
+    organizer: `
+      <div class="tab-panel" data-panel="organizer">
+        <h3>For a co-op or CLT organizer</h3>
+        ${kpiCards([
+          { l: "Cooperative gross gain", v: money(m.coopGross), s: "before governance/time cost", tone: "green" },
+          { l: "Governance / time cost", v: money(m.govCost), s: `${state.gov}% of cooperative gross`, tone: "amber" },
+          { l: "Net household gain", v: money(m.net), s: "after cost, plus clean energy" },
+          { l: "Community retained", v: money(m.communityRetained), s: "platform co-op retention" }
+        ])}
+        ${smallCards([
+          { l: "Housing co-op share", v: (state.targets.housing || 0) + "%", s: "mature target" },
+          { l: "Shared solar / wind", v: (state.targets.energy || 0) + "%", s: "mature target" },
+          { l: "EV adoption", v: (state.targets.ev || 0) + "%", s: "mature target" },
+          { l: "Time-bank participation", v: state.timeShare + "%", s: "direct input" }
+        ])}
+        <div class="view-warning"><b>Feasibility gap:</b> the model assumes the institution exists. It has no capital stack, land, construction, permitting, procurement, insurance, reserve, staffing or member-recruitment model. Those are the organizer’s real constraints.</div>
+        <ul class="view-list">
+          <li>Savings rates are illustrative ranges, not audited unit economics.</li>
+          <li>Governance cost is a flat share. Real co-ops have board burnout, member turnover and information asymmetry.</li>
+          <li>Use the scenario link to test different participation and price assumptions with your board.</li>
+        </ul>
+      </div>`,
+    policymaker: `
+      <div class="tab-panel" data-panel="policymaker">
+        <h3>For a local policymaker</h3>
+        ${kpiCards([
+          { l: "Measured household spending", v: money(m.measuredSpend), s: `from ${money(BASE.total)} · ${pct((m.measuredSpend / BASE.total - 1) * 100)}`, tone: "amber" },
+          { l: "Housing cost burden", v: m.housingBurden.toFixed(1) + "%", s: `from ${m.housingBurdenBase.toFixed(1)}%` },
+          { l: "Food insecurity", v: m.foodInsecurity.toFixed(1) + "%", s: `from ${BASE.foodInsecurity}%` },
+          { l: "Labor share of output", v: m.laborShare.toFixed(1) + "%", s: `from ${BASE.laborShare}%` }
+        ])}
+        <div class="view-warning"><b>Not a fiscal model:</b> no taxes, transfers, public investment, procurement, benefit cliffs or administrative cost. The model cannot tell you whether a policy pays for itself.</div>
+        <ul class="view-list">
+          <li><b>Demand-side tradeoff:</b> ${pct((m.measuredSpend / BASE.total - 1) * 100)} measured spending is treated as freed cash here; in a real local economy it is also lower demand for incumbent businesses.</li>
+          <li><b>Distribution is missing:</b> no quintiles, race, gender, disability, tenure or geography. Average gains can coexist with worse outcomes for the bottom.</li>
+          <li><b>Legal and planning:</b> zoning, property law, tax treatment, procurement, utility regulation and data protection are not modeled. Those are often the binding constraints.</li>
+        </ul>
+      </div>`,
+    funder: `
+      <div class="tab-panel" data-panel="funder">
+        <h3>For a funder or investor</h3>
+        ${kpiCards([
+          { l: "Net annual gain", v: money(m.net), s: "per household per year", tone: "green" },
+          { l: "Cooperative gross", v: money(m.coopGross), s: "before governance cost" },
+          { l: "Clean energy + EV", v: money(m.cleanGross), s: `rooftop ${money(m.rooftopSave)} · EV ${money(m.evSave)}` },
+          { l: "Community retained", v: money(m.communityRetained), s: "platform co-op value" }
+        ])}
+        <div class="view-warning"><b>Missing impact architecture:</b> no capital need, payback, default risk, SROI, WELLBY or cost per outcome. “Net gain” is a household cash measure, not an investment return.</div>
+        <ul class="view-list">
+          <li>Use this as a <b>hypothesis generator</b> for impact due diligence, not a substitute for it.</li>
+          <li>Impact Management Project lens: what, who, how much, contribution, risk — only “how much” is partly modeled here.</li>
+          <li>SDG mapping: affordable/clean energy (7), decent work (8), reduced inequalities (10), sustainable cities (11), responsible consumption (12), climate (13).</li>
+        </ul>
+      </div>`,
+    researcher: `
+      <div class="tab-panel" data-panel="researcher">
+        <h3>For a researcher</h3>
+        ${kpiCards([
+          { l: "Progress", v: (m.progress * 100).toFixed(1) + "%", s: "logistic adoption path" },
+          { l: "Effective participation", v: (m.eff.housing * 100).toFixed(1) + "%", s: "housing example: target × progress" },
+          { l: "Governance cost", v: money(m.govCost), s: `${state.gov}% of cooperative gross` },
+          { l: "Index score", v: Math.round(m.wellbeing.score) + "/100", s: `${state.weighting || "custom"} weights` }
+        ])}
+        <div class="view-callout"><b>Reproducibility:</b> the engine is <code>model.js</code> v${TM.VERSION}; the scenario is encoded in the URL; every chart is recomputed from the same <code>compute(state, year)</code> function. No external libraries or hidden state.</div>
+        <ul class="view-list">
+          <li><b>Known gaps:</b> partial equilibrium; no supply, capital, land, macro feedback, taxes or distribution; deterministic point estimates; coefficients are illustrative ranges, not causal estimates.</li>
+          <li><b>Validation needed:</b> pilot calibration, Monte Carlo, sensitivity, external review, pre-registered weights.</li>
+          <li><b>Index caution:</b> the ceiling and the 90 target-fit result are properties of these equations and weights, not findings about the world.</li>
+        </ul>
+      </div>`,
+    skeptic: `
+      <div class="tab-panel" data-panel="skeptic">
+        <h3>For a skeptic</h3>
+        <div class="view-warning"><b>What would falsify this?</b> If co-op/CLT savings are much smaller than 25% of shelter, if adoption stalls below the logistic path, if governance/time costs exceed the modeled share, if the excluded supply and capital constraints bind, or if the gains accrue only to better-off households.</div>
+        <ul class="view-list">
+          <li><b>The 2028 ceiling is ~75</b> with equal weights; ~83 at 2050. A 90 score is not reachable without changing the equations or adding income/housing supports.</li>
+          <li><b>Reweighting to 90</b> requires giving food and housing 5% each and putting ~80% of weight on the four saturated dimensions. That is target-fitting, not evidence.</li>
+          <li><b>Direct levers:</b> trust, mutual aid, time bank and subscriptions are direct inputs, not adoption-gated. Gating them lowers the 2-year ceiling to ~65.</li>
+          <li><b>Missing:</b> inequality, power, law, ecology, health, time poverty, capital, macro feedback, benefit cliffs. Those are not small omissions.</li>
+        </ul>
+      </div>`
+  };
+  const tabs = [
+    ["household", "Household"], ["organizer", "Organizer"], ["policymaker", "Policymaker"],
+    ["funder", "Funder"], ["researcher", "Researcher"], ["skeptic", "Skeptic"]
+  ];
+  document.getElementById("tabs").innerHTML = tabs.map(([k, label]) =>
+    `<button class="tab ${activeView === k ? "active" : ""}" data-view="${k}" type="button">${label}</button>`
+  ).join("");
+  document.querySelectorAll("#tabs .tab").forEach(btn => btn.addEventListener("click", () => {
+    activeView = btn.dataset.view;
+    renderViews(TM.compute(state));
+  }));
+  const panelBox = document.getElementById("view-panels");
+  panelBox.innerHTML = panels[activeView] || panels.household;
+  const activePanel = panelBox.querySelector(".tab-panel");
+  if (activePanel) activePanel.classList.add("active");
+}
+
+function renderWellbeing(m) {
+  const wOf = c => state.weights && state.weights[c.key] != null ? state.weights[c.key] : 1;
+  const wsum = m.wellbeing.components.reduce((a, c) => a + wOf(c), 0) || 1;
+  const wname = state.weighting === "equal" ? "Equal weights" : state.weighting === "needs" ? "Needs-based weights" : state.weighting === "target90" ? "Target-fit weights (demo)" : "Custom weights";
+  document.getElementById("wellbeing-score").textContent = Math.round(m.wellbeing.score);
+  document.getElementById("wellbeing-sub").textContent =
+    `${state.year}: ${m.wellbeing.score.toFixed(1)} of 100 possible gain vs the 2026 baseline. ${wname}. Relative gain index, not a survey score.`;
+  document.getElementById("wellbeing-bars").innerHTML = m.wellbeing.components.map(c =>
+    `<div class="wb-row" title="${c.label}: ${c.value.toFixed(0)} / 100 · weight ${Math.round(wOf(c) / wsum * 100)}%">
+      <div class="wb-label">${c.label}<span class="wb-wt">weight ${Math.round(wOf(c) / wsum * 100)}%</span></div>
+      <div class="wb-track"><div class="wb-bar" style="width:${c.value}%"></div></div>
+      <div class="wb-val">${c.value.toFixed(0)}</div>
+    </div>`
+  ).join("");
+}
+
+function statusFor(value, threshold, higherIsBetter) {
+  const ok = higherIsBetter ? value >= threshold : value <= threshold;
+  if (ok) return ["ok", "meets"];
+  const near = higherIsBetter ? value >= threshold * 0.75 : value <= threshold * 1.5;
+  return near ? ["mid", "near"] : ["bad", "far"];
+}
+function renderThresholds(m) {
+  const cleanPower = clamp((m.eff.energy + m.eff.rooftop) / 1.5 * 100);
+  const rows = [
+    ["Food insecurity", BASE.foodInsecurity.toFixed(1) + "%", m.foodInsecurity.toFixed(1) + "%", "≤ 5%", m.foodInsecurity, 5, false],
+    ["Housing cost burden", m.housingBurdenBase.toFixed(1) + "%", m.housingBurden.toFixed(1) + "%", "≤ 15%", m.housingBurden, 15, false],
+    ["Hardship withdrawals", BASE.hardship.toFixed(1) + "%", m.hardship.toFixed(1) + "%", "≤ 2%", m.hardship, 2, false],
+    ["Saving rate", BASE.savingRate.toFixed(1) + "%", m.savingRate.toFixed(1) + "%", "≥ 10%", m.savingRate, 10, true],
+    ["Clean energy adoption", "—", cleanPower.toFixed(0) + "/100", "≥ 80", cleanPower, 80, true],
+    ["EV adoption", "—", (m.eff.ev * 100).toFixed(0) + "%", "≥ 50%", m.eff.ev * 100, 50, true],
+    ["Time-bank hours / household / yr", "0", Math.round(m.timeHoursYear).toLocaleString("en-US"), "≥ 100", m.timeHoursYear, 100, true]
+  ];
+  document.getElementById("thresholds").innerHTML = `<table class="data-table">
+    <thead><tr><th>Indicator</th><th class="num">2026 baseline</th><th class="num">This scenario</th><th class="num">Thriving threshold</th><th>Status</th></tr></thead>
+    <tbody>${rows.map(r => {
+      const [cls, label] = statusFor(r[4], r[5], r[6]);
+      return `<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num"><b>${r[2]}</b></td><td class="num">${r[3]}</td><td><span class="pill ${cls}">${label}</span></td></tr>`;
+    }).join("")}</tbody></table>
+    <p class="chart-note">Thresholds are illustrative “thriving” bars, not official poverty or policy targets. Relative gain can look high while an absolute threshold is still missed.</p>`;
+}
+
+function renderCrosswalk(m) {
+  const wOf = c => state.weights && state.weights[c.key] != null ? state.weights[c.key] : 1;
+  const wsum = m.wellbeing.components.reduce((a, c) => a + wOf(c), 0) || 1;
+  const map = {
+    food: "Income / material living standards",
+    housing: "Housing",
+    finance: "Income and wealth",
+    saving: "Income and wealth",
+    community: "Social connections",
+    trust: "Civic engagement and governance",
+    time: "Work-life balance / social connections",
+    clean: "Environmental quality",
+    ev: "Environmental quality"
+  };
+  document.getElementById("crosswalk").innerHTML = `<table class="data-table">
+    <thead><tr><th>This tool’s dimension</th><th class="num">Score</th><th class="num">Weight</th><th>Nearest OECD How’s Life domain</th></tr></thead>
+    <tbody>${m.wellbeing.components.map(c => `<tr>
+      <td>${c.label}</td><td class="num">${c.value.toFixed(0)}</td><td class="num">${Math.round(wOf(c) / wsum * 100)}%</td><td>${map[c.key] || "—"}</td>
+    </tr>`).join("")}</tbody></table>
+    <p class="chart-note"><b>Coverage:</b> 9 household-transition dimensions map onto 6 of OECD’s 11 domains. Not yet measured: health, education, jobs and earnings, personal security, and subjective wellbeing. ONS4/Cantril would supply the subjective dimension; WELLBY would monetize it; GNH and Doughnut would add absolute thresholds and ecological ceilings; OPHI/MPI would add deprivation and distribution.</p>`;
+}
+
+function renderPath(m) {
+  const years = [];
+  for (let y = 2026; y <= 2035; y++) years.push(y);
+  const scores = years.map(y => TM.compute(state, y).wellbeing.score);
+  const W = 760, H = 250, mgn = { l: 40, r: 14, t: 16, b: 28 };
+  const x = y => mgn.l + (y - 2026) / (2035 - 2026) * (W - mgn.l - mgn.r);
+  const yv = v => mgn.t + (1 - Math.min(100, Math.max(0, v)) / 100) * (H - mgn.t - mgn.b);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Transition gain path 2026 to 2035">`;
+  [0, 25, 50, 75, 100].forEach(v => {
+    svg += `<line x1="${mgn.l}" y1="${yv(v)}" x2="${W - mgn.r}" y2="${yv(v)}" stroke="#e7dfcf" stroke-width="1"/>`;
+    svg += `<text x="${mgn.l - 6}" y="${yv(v) + 3}" text-anchor="end" font-size="10" fill="#6c6455">${v}</text>`;
+  });
+  years.forEach(y => {
+    if (y % 2 === 0) {
+      svg += `<line x1="${x(y)}" y1="${H - mgn.b}" x2="${x(y)}" y2="${H - mgn.b + 4}" stroke="#b9ad94" stroke-width="1"/>`;
+      svg += `<text x="${x(y)}" y="${H - mgn.b + 16}" text-anchor="middle" font-size="10" fill="#6c6455">${y}</text>`;
+    }
+  });
+  const path = years.map((y, i) => `${i === 0 ? "M" : "L"}${x(y).toFixed(1)} ${yv(scores[i]).toFixed(1)}`).join(" ");
+  svg += `<path d="${path}" fill="none" stroke="#2c6740" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+  years.forEach((y, i) => { if (i % 2 === 0) svg += `<circle cx="${x(y)}" cy="${yv(scores[i])}" r="2.6" fill="#2c6740"/>`; });
+  if (state.year >= 2026 && state.year <= 2035) {
+    const yy = yv(TM.compute(state, state.year).wellbeing.score);
+    svg += `<line x1="${x(state.year)}" y1="${mgn.t}" x2="${x(state.year)}" y2="${H - mgn.b}" stroke="#181611" stroke-width="1" stroke-dasharray="3 3" opacity="0.35"/>`;
+    svg += `<circle cx="${x(state.year)}" cy="${yy}" r="4.5" fill="#fffdf7" stroke="#2c6740" stroke-width="2"/>`;
+    svg += `<text x="${x(state.year)}" y="${Math.max(12, yy - 9)}" text-anchor="middle" font-size="10" font-weight="700" fill="#181611">${Math.round(TM.compute(state, state.year).wellbeing.score)}</text>`;
+  }
+  svg += `</svg>`;
+  document.getElementById("path-chart").innerHTML = svg;
+}
+
+function summaryText(m) {
+  return `Transition Lab scenario (${state.year}) — engine v${TM.VERSION}\n` +
+    `Net annual gain: ${money(m.net)} per household per year\n` +
+    `Saving rate: ${m.savingRate.toFixed(1)}% · credit card debt ${money(m.debt)} · hardship ${m.hardship.toFixed(1)}%\n` +
+    `Transition gain index: ${Math.round(m.wellbeing.score)}/100 (${state.weighting || "custom"} weights)\n` +
+    `Housing burden: ${m.housingBurden.toFixed(1)}% · food insecurity: ${m.foodInsecurity.toFixed(1)}%\n` +
+    `Scenario: ${location.origin + location.pathname + location.hash}`;
+}
+
+function update() {
+  syncControls();
+  const m = TM.compute(state);
+  renderScenarioCard(m);
+  renderViews(m);
+  renderWellbeing(m);
+  renderThresholds(m);
+  renderCrosswalk(m);
+  renderPath(m);
+  updateHash();
+}
+
+/* ---------------------------------------------------------- share actions */
+function setStatus(msg) {
+  const el = document.getElementById("share-status");
+  el.textContent = msg;
+  clearTimeout(window.__statusTimer);
+  window.__statusTimer = setTimeout(() => { el.textContent = ""; }, 2500);
+}
+async function copyText(text, msg) {
+  try {
+    await navigator.clipboard.writeText(text);
+    setStatus(msg || "Copied.");
+  } catch (e) {
+    setStatus("Copy failed — select the field and copy manually.");
+  }
+}
+document.getElementById("copy-link").addEventListener("click", () => copyText(location.href, "Scenario link copied."));
+document.getElementById("copy-summary").addEventListener("click", () => copyText(summaryText(TM.compute(state)), "Summary copied."));
+document.getElementById("print-page").addEventListener("click", () => window.print());
+document.getElementById("download-json").addEventListener("click", () => {
+  const payload = {
+    engine: "transition-model",
+    version: TM.VERSION,
+    generated: new Date().toISOString(),
+    scenario: state,
+    outputs: TM.compute(state)
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `transition-scenario-${state.year}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  setStatus("JSON downloaded.");
+});
+
+/* ---------------------------------------------------------- init */
+function init() {
+  renderPresets();
+  renderLevers();
+  renderWeights();
+  syncControls();
+  document.querySelectorAll("[data-state]").forEach(inp => {
+    inp.addEventListener("input", () => {
+      state[inp.dataset.state] = Number(inp.value);
+      state.active = null;
+      renderPresets();
+      update();
+    });
+  });
+  update();
+}
+init();
+
+/* live baselines */
+fetch("/api/data", { cache: "no-store" }).then(r => r.json()).then(d => {
+  if (d.macro && d.macro.saving_rate && d.macro.saving_rate.value != null) BASE.savingRate = d.macro.saving_rate.value;
+  let cpi = null, gas = null;
+  if (d.inflation && d.inflation.categories) {
+    const all = d.inflation.categories.find(c => c.key === "all");
+    if (all) cpi = all.value;
+  }
+  if (d.energy && d.energy.gasoline_weekly) gas = d.energy.gasoline_weekly.value;
+  const bits = [`saving rate ${BASE.savingRate}%`];
+  if (cpi != null) bits.push(`CPI ${cpi.toFixed(1)}%`);
+  if (gas != null) bits.push(`gasoline $${gas.toFixed(2)}/gal`);
+  document.getElementById("live-base").innerHTML = `<b>Live baselines from the dashboard:</b> ${bits.join(" · ")}. Budget baseline: BLS CES 2025.`;
+  update();
+}).catch(() => {
+  document.getElementById("live-base").textContent = "Live baselines unavailable; using saved values (saving rate 4.2%, CPI 3.7%, gasoline $3.32).";
+  update();
+});
+</script>
+</body>
+</html>

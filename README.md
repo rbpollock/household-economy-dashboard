@@ -90,11 +90,27 @@ The `/transition` page is an interactive household-budget model of a sharing and
 - **Fixed:** the time-bank wellbeing component now requires participation × hours/week × redeemability, rather than awarding 100 for participation alone.
 - **Direct-lever assumption:** subscription, mutual aid, time-bank and trust settings are direct scenario inputs, not scaled by the adoption curve. Gating them by the 2028 progress (73%) lowers the ceiling to ~65.
 
+## Model v2 (Transition Lab)
+
+`/v2` is the reworked stakeholder-facing version of the transition model. It uses the standalone engine `model.js` (pure functions, no dependencies) and adds:
+
+- **Stakeholder views:** Household, Organizer, Policymaker, Funder, Researcher, Skeptic — one engine, different decisions.
+- **Shareable scenarios:** the full scenario (levers, weights, year, trust, governance) is encoded in the URL hash; copy link, embed snippet, JSON download, printable one-pager and copy summary.
+- **Wellbeing crosswalk:** maps the nine transition dimensions to OECD How's Life domains, with explicit gaps (health, education, jobs, personal security, subjective wellbeing).
+- **Absolute thresholds:** food insecurity, housing burden, hardship, saving rate, clean energy, EV adoption and time-bank hours — relative gain can hide absolute deprivation.
+- **Clean energy layer:** shared solar/wind, rooftop solar + storage and EV adoption as levers and wellbeing dimensions.
+- **Reweighting panel:** equal, needs-based and target-fit-90 presets plus per-dimension weight sliders.
+- **Framework notes:** ONS4/Cantril, WELLBY, GNH, Doughnut, OPHI/MPI, CFPB, USDA FIES, OECD trust, ICA principles, SDGs.
+
+The classic `/transition` page remains for comparison. Both pages share the same household cost-stack assumptions.
+
 ## How it works
 
 - `server.py` — HTTP server + `/api/data` JSON endpoint. Fetches BLS in one batched POST (10 series, 2019–2026) and FRED CSVs in parallel with `curl`, merges with the last good cache, computes year-over-year changes, 2019-indexed series and the payload, and writes `cache.json`.
 - `index.html` — no framework, no CDN. Fetches `/api/data` on load, renders SVG/HTML charts, supports hover tooltips on the line chart, clickable legend toggles, a Refresh button, and hourly auto-refresh.
-- `transition.html` — the `/transition` model page. Pure client-side; it reads `/api/data` for live baselines and recomputes the budget model on every slider move.
+- `transition.html` — the classic `/transition` model page. Pure client-side; it reads `/api/data` for live baselines and recomputes the budget model on every slider move.
+- `v2.html` — the `/v2` Transition Lab. Uses `model.js`; adds stakeholder tabs, URL-encoded scenarios, share/export, thresholds, crosswalk and reweighting. `theme.css` is shared styling for v2.
+- `model.js` — canonical v2 engine: baseline budget, levers, presets, weights, logistic adoption path and `compute(state, year)`. No dependencies; usable in a browser or Node.
 - `cache.json` — last successful raw pull. TTL is 1 hour for FRED; BLS series live in `bls_cache.json` with a 6-hour TTL. `?refresh=1` (the Refresh button) forces a new pull.
 - `fallback_raw.json` — raw series snapshot committed alongside the server, used if the first fetch fails and no cache exists.
 - BLS API v1 allows 25 queries/day. The dashboard makes at most one batched BLS call every six hours, so automatic refreshes stay far below the cap; manual refreshes only call BLS if the 6-hour cache is stale.

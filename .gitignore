@@ -7,3 +7,4 @@ cache.json
 bls_cache.json
 api/cache.json
 api/bls_cache.json
+.vercel
