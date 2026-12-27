@@ -4,7 +4,7 @@
 (function (root) {
   "use strict";
 
-  const VERSION = "2.10";
+  const VERSION = "2.11";
 
   const BASE = {
     total: 81905,
@@ -119,6 +119,17 @@
     target90fh: { label: "2028 food+housing 90", year: 2028, midYear: 2026, speed: 2, trust: 100, gov: 0, subShare: 100, subMonthly: 250, coopShare: 0, coopPrice: 50, mutualAid: 100, timeShare: 100, timeHours: 20, timeValue: 30, timeRedeem: 100, foodGuarantee: 100, housingGuarantee: 67.0, targets: { housing: 60, transport: 100, food: 60, energy: 100, rooftop: 50, ev: 100, comms: 100, durables: 60, care: 60, finance: 80, worker: 40 } }
   };
 
+  const LOCAL_SECTORS = [
+    { key: "housing", label: "Housing (shelter)", baseSpend: BASE.shelter, baseShare: 0.30, coopShare: 0.75, lever: "housing" },
+    { key: "utilities", label: "Utilities / energy", baseSpend: BASE.utilities, baseShare: 0.25, coopShare: 0.65, lever: "energy" },
+    { key: "food", label: "Food at home", baseSpend: BASE.foodHome, baseShare: 0.15, coopShare: 0.50, lever: "food" },
+    { key: "transport", label: "Transport (vehicle + fuel)", baseSpend: BASE.vehiclePurchase + BASE.otherVehicle + BASE.gasoline, baseShare: 0.15, coopShare: 0.45, lever: "transport" },
+    { key: "householdOps", label: "Household operations / care", baseSpend: BASE.householdOps, baseShare: 0.50, coopShare: 0.75, lever: "care" },
+    { key: "furnishings", label: "Furnishings / durables", baseSpend: BASE.furnishings, baseShare: 0.10, coopShare: 0.60, lever: "durables" },
+    { key: "communications", label: "Communications (internet, phone, cloud)", baseSpend: BASE.communications, baseShare: 0.10, coopShare: 0.70, lever: "comms" },
+    { key: "other", label: "Other spending (unmodeled)", baseSpend: null, baseShare: 0.35, coopShare: 0.35, lever: null }
+  ];
+
   function clamp(v, lo, hi) {
     if (lo === undefined) lo = 0;
     if (hi === undefined) hi = 100;
@@ -218,6 +229,47 @@
     const commsSaving = g.comms * factor;
     const commsSpend = BASE.communications - commsSaving;
 
+    const localSaving = {
+      housing: g.housing * factor,
+      utilities: g.energy * factor + rooftopSave,
+      food: g.food * factor,
+      transport: g.transport * factor + evSave,
+      householdOps: g.care * factor,
+      furnishings: g.durables * factor,
+      communications: g.comms * factor,
+      other: 0
+    };
+    const localEff = {
+      housing: eff.housing,
+      utilities: clamp(eff.energy + 0.5 * eff.rooftop),
+      food: eff.food,
+      transport: eff.transport,
+      householdOps: eff.care,
+      furnishings: eff.durables,
+      communications: eff.comms,
+      other: 0
+    };
+    const modeledBase = LOCAL_SECTORS.filter(s => s.baseSpend != null).reduce((a, s) => a + s.baseSpend, 0);
+    const localBreakdown = LOCAL_SECTORS.map(s => {
+      const baseSpend = s.baseSpend != null ? s.baseSpend : BASE.total - modeledBase;
+      const share = s.lever ? clamp(s.baseShare + (s.coopShare - s.baseShare) * localEff[s.key], 0, 1) : s.baseShare;
+      const spend = Math.max(0, baseSpend - localSaving[s.key]);
+      const local = spend * share;
+      return {
+        key: s.key, label: s.label, baseSpend, spend,
+        baseShare: s.baseShare, share,
+        baseLocal: baseSpend * s.baseShare, local,
+        leak: spend - local
+      };
+    });
+    const localSpendBaseline = localBreakdown.reduce((a, b) => a + b.baseLocal, 0);
+    const localSpend = localBreakdown.reduce((a, b) => a + b.local, 0);
+    const totalSpendLocal = localBreakdown.reduce((a, b) => a + b.spend, 0);
+    const localShareBaseline = BASE.total > 0 ? localSpendBaseline / BASE.total : 0;
+    const localShare = totalSpendLocal > 0 ? localSpend / totalSpendLocal : 0;
+    const corporateSpend = totalSpendLocal - localSpend;
+    const localDelta = localSpend - localSpendBaseline;
+
     const housingBurdenBase = (BASE.shelter + BASE.utilities) / BASE.afterTax * 100;
     const housingBurden = (BASE.shelter + BASE.utilities - (g.housing + g.energy) * factor - rooftopSave) / BASE.afterTax * 100;
     const housingCostGain = clamp((housingBurdenBase - housingBurden) / housingBurdenBase * 100);
@@ -310,6 +362,7 @@
       gasSpend: BASE.gasoline * (1 - 0.40 * eff.transport),
       grocerySpend: BASE.foodHome * (1 - 0.12 * eff.food),
       commsSaving, commsSpend,
+      localBreakdown, localSpendBaseline, localSpend, localShareBaseline, localShare, corporateSpend, localDelta,
       maBase, maSpill, maEffective, foodInsecurity, laborShare, measuredSpend,
       timeHoursYear, timeCreditValue,
       communityConnection, communityBreakdown, communityDividend,
@@ -320,7 +373,7 @@
     };
   }
 
-  const api = { VERSION, BASE, LEVERS, WEIGHT_META, WEIGHT_PRESETS, PRESETS, COMMUNITY_BASKET, EXTENDED_COMMUNITY_BASKET, HIGH_END_BASKET, WELLBY, clamp, defaultState, progress, trustAt, compute };
+  const api = { VERSION, BASE, LEVERS, WEIGHT_META, WEIGHT_PRESETS, PRESETS, COMMUNITY_BASKET, EXTENDED_COMMUNITY_BASKET, HIGH_END_BASKET, LOCAL_SECTORS, WELLBY, clamp, defaultState, progress, trustAt, compute };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.TransitionModel = api;
 })(typeof window !== "undefined" ? window : globalThis);
