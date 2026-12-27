@@ -4,7 +4,7 @@
 (function (root) {
   "use strict";
 
-  const VERSION = "2.2";
+  const VERSION = "2.3";
 
   const BASE = {
     total: 81905,
@@ -73,6 +73,22 @@
     { key: "peercredit", label: "Peer credit / small-dollar borrowing", value: 63, note: "50% of connected households borrow $500 at an 18% APR spread + $35 fees avoided" },
     { key: "advice", label: "Planning, advice and referral", value: 225, note: "3 hrs/yr × $75 advice equivalent" },
     { key: "garden", label: "Gardening produce", value: 200, note: "plot produce value, separate from land rent" }
+  ];
+
+  // High-end market replacement lens: what a household would pay to buy
+  // comparable care, trust, health and shared-work services commercially.
+  // Not part of the conservative cash-equivalent total; an upper-bound lens.
+  const HIGH_END_BASKET = [
+    { key: "childcare", label: "Childcare / after-school care", value: 10400, note: "8 hrs/wk × $25 × 52" },
+    { key: "eldercare", label: "Eldercare / home help", value: 13312, note: "8 hrs/wk × $32 × 52" },
+    { key: "emergency", label: "Emergency help and trust fund", value: 1000, note: "expected crisis support and liquidity" },
+    { key: "peercredit", label: "Peer credit / small-dollar borrowing", value: 500, note: "interest and fees avoided; option value" },
+    { key: "mentalhealth", label: "Mental health and loneliness support", value: 3000, note: "counseling, prevention and avoided care" },
+    { key: "localhealth", label: "Local health care access", value: 1500, note: "navigation, prevention and local capacity" },
+    { key: "sharedwork", label: "Shared work / yard / landscaping", value: 2000, note: "40 hrs/yr × $50 contractor equivalent" },
+    { key: "advice", label: "Advice, planning and legal help", value: 600, note: "6 hrs/yr × $100 professional equivalent" },
+    { key: "culture", label: "Workshops, culture, crafts and garden", value: 1000, note: "classes, events, materials and produce" },
+    { key: "pet", label: "Pet sitting / basic household support", value: 400, note: "sitter and basic-support equivalent" }
   ];
 
   // WELLBY satellite: social connection -> life-satisfaction gain -> value.
@@ -218,6 +234,15 @@
     const communityTotal = communityDividend + communityExtended;
     const totalCashEquivalent = net + communityTotal;
     const wellbeingEquivalent = communityConnection * WELLBY.lifeSatisfactionGain * WELLBY.valuePerWellby;
+    const highEndBreakdown = HIGH_END_BASKET.map(item => ({
+      key: item.key,
+      label: item.label,
+      note: item.note,
+      fullValue: item.value,
+      value: item.value * communityConnection
+    }));
+    const highEndValue = highEndBreakdown.reduce((a, b) => a + b.value, 0);
+    const highEndMultiplier = communityTotal > 0 ? highEndValue / communityTotal : 0;
 
     const cleanPower = clamp((eff.energy + eff.rooftop) / 1.5 * 100);
     const evAdoption = clamp(eff.ev * 100);
@@ -254,11 +279,12 @@
       communityConnection, communityBreakdown, communityDividend,
       extendedBreakdown, communityExtended, communityTotal,
       totalCashEquivalent, wellbeingEquivalent,
+      highEndBreakdown, highEndValue, highEndMultiplier,
       wellbeing
     };
   }
 
-  const api = { VERSION, BASE, LEVERS, WEIGHT_META, WEIGHT_PRESETS, PRESETS, COMMUNITY_BASKET, EXTENDED_COMMUNITY_BASKET, WELLBY, clamp, defaultState, progress, compute };
+  const api = { VERSION, BASE, LEVERS, WEIGHT_META, WEIGHT_PRESETS, PRESETS, COMMUNITY_BASKET, EXTENDED_COMMUNITY_BASKET, HIGH_END_BASKET, WELLBY, clamp, defaultState, progress, compute };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.TransitionModel = api;
 })(typeof window !== "undefined" ? window : globalThis);
