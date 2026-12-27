@@ -21,10 +21,10 @@
 
 <main class="page">
   <header>
-    <div class="kicker">Transition lab · model v2.7</div>
+    <div class="kicker">Transition lab · model v2.8</div>
     <h1>From ownership to access</h1>
     <p class="deck">A household-budget and wellbeing transition model for households, organizers, policymakers, funders, researchers and skeptics. One transparent engine; different views; shareable scenarios. Illustrative, not a forecast.</p>
-    <p class="byline">Budget baseline: BLS Consumer Expenditure Survey 2025, average consumer unit ($81,905/yr). Engine: <code>model.js</code> v2.7, pure functions, no dependencies. Live baselines: saving rate, CPI and gasoline from the dashboard.</p>
+    <p class="byline">Budget baseline: BLS Consumer Expenditure Survey 2025, average consumer unit ($81,905/yr). Engine: <code>model.js</code> v2.8, pure functions, no dependencies. Live baselines: saving rate, CPI and gasoline from the dashboard.</p>
     <p class="livebase" id="live-base">Live baselines loading…</p>
   </header>
 
@@ -49,13 +49,19 @@
 
       <div class="driver-grid" style="margin-top:14px">
         <div class="slider-block">
-          <label>Transition year <b id="val-year">2045</b></label>
+          <label>Scenario year <b id="val-year">2045</b></label>
           <input type="range" id="year" data-state="year" min="2026" max="2050" step="1" value="2045" />
+          <div class="hint">The year being evaluated. It moves the marker; the path itself is set by adoption midpoint, diffusion speed and trust.</div>
         </div>
         <div class="slider-block">
           <label>Trust index <b id="val-trust">55</b></label>
           <input type="range" id="trust" data-state="trust" min="0" max="100" step="1" value="55" />
           <div class="hint">Scenario device, not a policy lever. Lowers adoption cost and shifts the S-curve earlier.</div>
+        </div>
+        <div class="slider-block">
+          <label>Trust feedback <b id="val-trustFeedback">0%</b></label>
+          <input type="range" id="trustfeedback" data-state="trustFeedback" min="0" max="100" step="1" value="0" />
+          <div class="hint">0 = trust fixed. Higher values let successful participation build trust, which shifts the curve earlier. Solved as a fixed point each year.</div>
         </div>
         <div class="slider-block">
           <label>Governance / time cost <b id="val-gov">15%</b></label>
@@ -215,7 +221,7 @@
         <div class="eyebrow">Method &amp; caveats</div>
         <h2 style="font-size:26px;margin-top:6px">What this model is — and isn’t</h2>
         <p>It is a <b>household cost-stack model plus a relative transition-gain index</b>, not a forecast. It starts from the BLS 2025 average consumer-unit budget and asks how much cash a share of households frees if a service is delivered through a cooperative, sharing or clean-energy institution.</p>
-        <p>v2 adds stakeholder views, URL-encoded scenarios, export and share tools, a clean-energy/EV module, an explicit framework crosswalk and a separate community-connection dividend. It still does <b>not</b> model supply constraints, capital, land, macro feedback, taxes, benefit cliffs, free-riding, governance failure, or the distribution of gains across income, race, gender, disability and tenure. Those remain the critical gaps.</p>
+        <p>v2 adds stakeholder views, URL-encoded scenarios, export and share tools, a clean-energy/EV module, an explicit framework crosswalk, a separate community-connection dividend, policy guarantees and a trust-feedback lever. It still does <b>not</b> model supply constraints, capital, land, macro feedback, taxes, benefit cliffs, free-riding, governance failure, or the distribution of gains across income, race, gender, disability and tenure. Those remain the critical gaps.</p>
         <details open>
           <summary>Engine mechanics and assumptions</summary>
           <ul>
@@ -228,7 +234,7 @@
             <li><b>High-end market replacement lens:</b> what a household or small business would pay on the market for comparable care/trust/health/shared-work services. Full-connection basket: childcare $10,400 (8 hrs/wk × $25); eldercare $13,312 (8 hrs/wk × $32); emergency help/trust $1,000; peer credit $500; mental health/loneliness $3,000; local health care $1,500; shared work/yard $2,000; household advice/planning/legal $600; organic networking/matchmaking $1,200 (12 events × $50 + 2 conferences × $300; replaces paid networking groups, associations and masterminds); business/cooperative advising $1,800 (12 hrs × $150); strategic planning for small businesses working together $1,200 (8 hrs × $150); social/cultural events and entertainment $800 (20 events × $30 + 4 festivals × $50); skills workshops $400 (8 × $50); crafts/materials/garden $200; pet/basic support $400 — <b>$38,312</b>. Scaled by the same connection intensity, yielding a multiplier vs the conservative core+extended basket (about 14.5× at full connection). It is an upper-bound market-replacement lens, not part of the conservative cash-equivalent total. Formal full-time care (nanny + home health aide) would be substantially higher; these figures are 8 hrs/week each, not 40.</li>
             <li><b>Policy guarantees:</b> two direct, non-adoption-gated levers. <b>Food / income floor</b> adds up to 1.9866 log points of food-insecurity reduction at 100%; calibrated so 100% brings the 2028 max food-security score from 27 to 90 (FI 9.99% → 1.37%). <b>Housing security guarantee</b> adds up to 100 points to the housing-stability index at 100%; calibrated so 67.0% brings the 2028 max from 23 to 90. Fiscal cost, eligibility and benefit cliffs are not modeled. The 2028 food+housing 90 preset uses food floor 100% and housing guarantee 67%.</li>
             <li><b>Governance/time cost:</b> a share (default 15%) of cooperative gross savings is subtracted for dues, meetings and member time; subscription, rooftop and EV savings are not charged this cost.</li>
-            <li><b>Adoption path:</b> logistic; midpoint = adoption midpoint − 0.12 × (trust − 50); scale = diffusion speed − 0.02 × (trust − 50), floor 1.5. Normalized so 2026 = 0 and 2050 = 1. Effective participation = mature target × progress.</li>
+            <li><b>Adoption path:</b> logistic; midpoint = adoption midpoint − 0.12 × (trust − 50); scale = diffusion speed − 0.02 × (trust − 50), floor 1.5. Normalized so 2026 = 0 and 2050 = 1. Effective trust = trust base + trustFeedback × (100 − trust base) × progress, solved as a fixed point for each year; at 0% feedback the original exogenous-trust path is unchanged. Effective participation = mature target × progress.</li>
             <li><b>Metrics:</b> saving rate = 4.2% + net gain ÷ after-tax income; credit card debt = $9,350 × exp(−net gain ÷ 7,000); hardship withdrawals = 6.0% × exp(−0.8 × net gain ÷ 6,000); housing burden = (shelter + utilities − net housing/energy saving) ÷ after-tax income; food insecurity as above; labor share = 52.8% + 10 × worker-co-op participation; measured spending = $81,905 − net spending savings.</li>
             <li><b>Housing stability:</b> 0–100 relative gain = 0.5 × cost-burden gain + 0.3 × tenure-security gain + 0.2 × cost-volatility gain; participants assumed 85% lower involuntary-exit risk and 60% lower cost volatility.</li>
             <li><b>Time bank:</b> hours/year = participation × hours/week × 52; time-credit value = hours × local value/hour × redeemable share; activity = participation × min(1, hours/10) × redeemable share. Local purchasing power, not cash.</li>
@@ -249,8 +255,8 @@
           </ul>
         </details>
         <div class="footer">
-          <span>Engine: model.js v2.7 · pure functions · no dependencies · illustrative, not a forecast</span>
-          <span id="foot-version">Model v2.7 · 2026</span>
+          <span>Engine: model.js v2.8 · pure functions · no dependencies · illustrative, not a forecast</span>
+          <span id="foot-version">Model v2.8 · 2026</span>
         </div>
       </section>
     </div>
@@ -348,7 +354,7 @@ function renderLevers() {
 }
 function syncControls() {
   const map = {
-    year: "year", trust: "trust", gov: "gov", midYear: "midYear", speed: "speed",
+    year: "year", trust: "trust", trustFeedback: "trustFeedback", gov: "gov", midYear: "midYear", speed: "speed",
     subShare: "subShare", subMonthly: "subMonthly", coopShare: "coopShare", coopPrice: "coopPrice",
     mutualAid: "mutualAid", timeShare: "timeShare", timeHours: "timeHours", timeValue: "timeValue", timeRedeem: "timeRedeem",
     foodGuarantee: "foodGuarantee", housingGuarantee: "housingGuarantee"
@@ -359,7 +365,7 @@ function syncControls() {
     const out = document.getElementById("val-" + k);
     if (!out) return;
     const v = state[map[k]];
-    if (k === "gov" || k === "subShare" || k === "coopShare" || k === "mutualAid" || k === "timeShare" || k === "timeRedeem" || k === "foodGuarantee" || k === "housingGuarantee") out.textContent = v + "%";
+    if (k === "gov" || k === "subShare" || k === "coopShare" || k === "mutualAid" || k === "timeShare" || k === "timeRedeem" || k === "foodGuarantee" || k === "housingGuarantee" || k === "trustFeedback") out.textContent = v + "%";
     else if (k === "subMonthly" || k === "timeValue") out.textContent = "$" + v;
     else if (k === "speed") out.textContent = v + " yrs";
     else out.textContent = v;
@@ -423,7 +429,7 @@ function renderScenarioCard(m) {
   document.getElementById("scenario-title").textContent =
     `${state.year}: ${Math.round(m.wellbeing.score)}/100 transition gain · ${money(m.net)} cash + ${money(m.communityTotal)} community per household per year`;
   document.getElementById("scenario-meta").innerHTML =
-    `Total cash-equivalent <b>${money(m.totalCashEquivalent)}</b> · high-end market replacement <b>${money(m.highEndValue)}</b> (${m.highEndMultiplier.toFixed(1)}× conservative) · wellbeing-equivalent satellite <b>${money(m.wellbeingEquivalent)}</b> (not cash) · food floor <b>${state.foodGuarantee || 0}%</b> · housing guarantee <b>${state.housingGuarantee || 0}%</b> · participation progress <b>${(m.progress * 100).toFixed(0)}%</b> · trust <b>${state.trust}</b> · governance/time cost <b>${state.gov}%</b> · ` +
+    `Total cash-equivalent <b>${money(m.totalCashEquivalent)}</b> · high-end market replacement <b>${money(m.highEndValue)}</b> (${m.highEndMultiplier.toFixed(1)}× conservative) · wellbeing-equivalent satellite <b>${money(m.wellbeingEquivalent)}</b> (not cash) · food floor <b>${state.foodGuarantee || 0}%</b> · housing guarantee <b>${state.housingGuarantee || 0}%</b> · participation progress <b>${(m.progress * 100).toFixed(0)}%</b> · trust <b>${state.trust}</b> (effective <b>${m.trustEffective.toFixed(0)}</b>, feedback <b>${state.trustFeedback || 0}%</b>) · governance/time cost <b>${state.gov}%</b> · ` +
     `weighting <b>${state.weighting || "custom"}</b> · engine <b>v${TM.VERSION}</b>. ` +
     `Baseline: $81,905 average consumer unit (BLS 2025). A scenario, not a forecast.`;
 }

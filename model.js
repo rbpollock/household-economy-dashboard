@@ -4,7 +4,7 @@
 (function (root) {
   "use strict";
 
-  const VERSION = "2.7";
+  const VERSION = "2.8";
 
   const BASE = {
     total: 81905,
@@ -129,6 +129,7 @@
       trust: 55,
       gov: 15,
       active: "diffusion",
+      trustFeedback: 0,
       subShare: 0,
       subMonthly: 111,
       coopShare: 0,
@@ -157,9 +158,26 @@
     return Math.max(0, Math.min(1, p));
   }
 
+  function trustAt(st, year) {
+    const base = st.trust;
+    const fb = clamp(st.trustFeedback || 0, 0, 100) / 100;
+    if (fb <= 0) return base;
+    // Endogenous trust: successful participation builds trust, which in turn
+    // shifts the adoption curve earlier. Solve the fixed point for the year.
+    let t = base;
+    for (let i = 0; i < 30; i++) {
+      const p = progress(st, year, t);
+      const next = Math.min(100, base + fb * (100 - base) * p);
+      if (Math.abs(next - t) < 0.01) return next;
+      t = next;
+    }
+    return t;
+  }
+
   function compute(st, yearOverride) {
     const yr = yearOverride != null ? yearOverride : st.year;
-    const p = progress(st, yr, st.trust);
+    const trustEffective = trustAt(st, yr);
+    const p = progress(st, yr, trustEffective);
     const eff = {};
     LEVERS.forEach(l => { eff[l.key] = (st.targets[l.key] || 0) / 100 * p; });
     const foodGuarantee = clamp(st.foodGuarantee || 0, 0, 100);
@@ -214,7 +232,7 @@
     const timeCreditValue = timeHoursYear * st.timeValue * st.timeRedeem / 100;
     const timeActivity = clamp(st.timeShare * Math.min(1, st.timeHours / 10) * (st.timeRedeem / 100));
 
-    const trustGain = clamp((st.trust - 30) / 70);
+    const trustGain = clamp((trustEffective - 30) / 70);
     // Community connection intensity is derived from existing participation
     // levers, not a new slider: mutual aid 30%, time bank 20%, food co-op 15%,
     // care co-op 15%, housing co-op 10%, trust 10%.
@@ -263,7 +281,7 @@
       { key: "finance", label: "Financial resilience", value: clamp((BASE.hardship - hardship) / BASE.hardship * 100) },
       { key: "saving", label: "Savings buffer", value: clamp((savingRate - BASE.savingRate) / 10 * 100) },
       { key: "community", label: "Mutual aid reach", value: clamp(maEffective * 100) },
-      { key: "trust", label: "Trust index gain", value: clamp((st.trust - 30) / 70 * 100) },
+      { key: "trust", label: "Trust index gain", value: clamp((trustEffective - 30) / 70 * 100) },
       { key: "time", label: "Time-bank activity", value: clamp(timeActivity) },
       { key: "clean", label: "Clean energy (solar/wind)", value: clamp(cleanPower) },
       { key: "ev", label: "EV adoption", value: clamp(evAdoption) }
@@ -277,7 +295,7 @@
     };
 
     return {
-      year: yr, progress: p, eff, g,
+      year: yr, progress: p, trustEffective, eff, g,
       coopGross, cleanGross, rooftopSave, evSave,
       subAddressed, coopSpend, subGross, communityRetained,
       govCost, net, spendNet, incomeNet,
@@ -296,7 +314,7 @@
     };
   }
 
-  const api = { VERSION, BASE, LEVERS, WEIGHT_META, WEIGHT_PRESETS, PRESETS, COMMUNITY_BASKET, EXTENDED_COMMUNITY_BASKET, HIGH_END_BASKET, WELLBY, clamp, defaultState, progress, compute };
+  const api = { VERSION, BASE, LEVERS, WEIGHT_META, WEIGHT_PRESETS, PRESETS, COMMUNITY_BASKET, EXTENDED_COMMUNITY_BASKET, HIGH_END_BASKET, WELLBY, clamp, defaultState, progress, trustAt, compute };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.TransitionModel = api;
 })(typeof window !== "undefined" ? window : globalThis);
