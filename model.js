@@ -4,7 +4,7 @@
 (function (root) {
   "use strict";
 
-  const VERSION = "2.9";
+  const VERSION = "2.10";
 
   const BASE = {
     total: 81905,
@@ -71,7 +71,7 @@
   // These are incremental to the core basket but overlap with time-bank credits,
   // credit-union savings and care co-ops; audit before fiscal use.
   const EXTENDED_COMMUNITY_BASKET = [
-    { key: "sharedwork", label: "Shared work (yard, landscaping, garden, planning)", value: 800, note: "32 hrs/yr × $25 local labor equivalent" },
+    { key: "sharedwork", label: "Neighbor labor / shared work (wood, repairs, yard, snow, planning)", value: 2500, note: "100 hrs/yr × $25 local labor equivalent; separate from time-bank credits" },
     { key: "peercredit", label: "Peer credit / small-dollar borrowing", value: 63, note: "50% of connected households borrow $500 at an 18% APR spread + $35 fees avoided" },
     { key: "advice", label: "Planning, advice and referral", value: 225, note: "3 hrs/yr × $75 advice equivalent" },
     { key: "garden", label: "Gardening produce", value: 200, note: "plot produce value, separate from land rent" }
@@ -87,7 +87,7 @@
     { key: "peercredit", label: "Peer credit / small-dollar borrowing", value: 500, note: "interest and fees avoided; option value" },
     { key: "mentalhealth", label: "Mental health and loneliness support", value: 3000, note: "counseling, prevention and avoided care" },
     { key: "localhealth", label: "Local health care access", value: 1500, note: "navigation, prevention and local capacity" },
-    { key: "sharedwork", label: "Shared work / yard / landscaping", value: 2000, note: "40 hrs/yr × $50 contractor equivalent" },
+    { key: "sharedwork", label: "Neighbor labor / shared work (wood, repairs, yard, snow)", value: 5000, note: "100 hrs/yr × $50 contractor equivalent" },
     { key: "advice", label: "Household advice, planning and legal help", value: 600, note: "6 hrs/yr × $100 professional equivalent" },
     { key: "networking", label: "Organic networking / matchmaking", value: 1200, note: "12 events × $50 + 2 conferences × $300; replaces paid networking groups, associations and masterminds" },
     { key: "coopadvising", label: "Business / cooperative advising", value: 1800, note: "12 hrs/yr × $150 consultant equivalent" },
