@@ -21,10 +21,10 @@
 
 <main class="page">
   <header>
-    <div class="kicker">Transition lab · model v2.1</div>
+    <div class="kicker">Transition lab · model v2.2</div>
     <h1>From ownership to access</h1>
     <p class="deck">A household-budget and wellbeing transition model for households, organizers, policymakers, funders, researchers and skeptics. One transparent engine; different views; shareable scenarios. Illustrative, not a forecast.</p>
-    <p class="byline">Budget baseline: BLS Consumer Expenditure Survey 2025, average consumer unit ($81,905/yr). Engine: <code>model.js</code> v2.1, pure functions, no dependencies. Live baselines: saving rate, CPI and gasoline from the dashboard.</p>
+    <p class="byline">Budget baseline: BLS Consumer Expenditure Survey 2025, average consumer unit ($81,905/yr). Engine: <code>model.js</code> v2.2, pure functions, no dependencies. Live baselines: saving rate, CPI and gasoline from the dashboard.</p>
     <p class="livebase" id="live-base">Live baselines loading…</p>
   </header>
 
@@ -162,8 +162,8 @@
         </div>
 
         <div class="card" style="margin-top:18px">
-          <h3>Community connection dividend</h3>
-          <p class="sub">A separate cash-equivalent addition to the gains, not cash in the bank. It values the goods and services community connection provides at replacement cost; it is not added to the saving rate, debt or hardship metrics. Derived from existing participation levers, not a new slider.</p>
+          <h3>Community connection value</h3>
+          <p class="sub">A separate cash-equivalent addition to the gains, not cash in the bank. It values the core goods and services community connection provides at replacement cost, plus an extended layer for shared work, peer credit and advice. It is not added to the saving rate, debt or hardship metrics. Derived from existing participation levers, not a new slider.</p>
           <div id="community-dividend"></div>
         </div>
 
@@ -210,7 +210,8 @@
             <li><b>Savings rates assumed at maturity</b> (per participating household): housing co-op/CLT 25% of shelter; shared rides / car-light 35% of private vehicle costs; food co-op 12% of groceries; shared solar/wind 15% of utilities; rooftop solar + storage 25% of utilities (owner-occupied only, max 50%); EV 60% of gasoline + 20% of other vehicle costs (scaled by 1 − 0.5 × car-light participation); tool library 20% of furnishings; care co-op 30% of household operations; credit union 8-point lower APR on a $6,678 balance for half of households; worker co-op 5% wage premium on 75% of income.</li>
             <li><b>Subscriptions and platform co-ops:</b> monthly subscription spend defaults to $111 (CNET 2026); spending addressed is a direct budget shift. A share can move to a platform co-op at a price ratio; household cash freed = addressed spend − co-op spend; community-retained value = co-op spend × 80% retention, shown separately and not counted as household cash.</li>
             <li><b>Mutual aid feedback:</b> effective mutual aid reach = direct reach + 0.25 × food co-op participation (capped at 100%). Food insecurity = 13.7% × exp(−0.15 × food participation − 0.25 × effective mutual aid reach). Even 100% food co-op + 100% mutual aid reaches ~9.2%, which is why income support is a missing lever.</li>
-            <li><b>Community connection dividend:</b> a separate cash-equivalent basket, not cash income. Full-connection annual values: workshops/teach-ins $200; cultural events $90; land access $250; discounted goods $150; crafting products $100; support networks/respite $200; emergency services/mutual aid $120; pet sitting/basic household support $250 — total <b>$1,360</b>. It is scaled by a connection intensity derived from existing levers: mutual aid 30%, time bank 20%, food co-op 15%, care co-op 15%, housing co-op 10%, trust 10%. It is <b>not</b> added to the saving rate, credit-card debt or hardship metrics, and it excludes time-bank credits (already valued separately). Replacement-cost valuation, not observed cash; double-counting with food/care co-ops and time credits must be audited before fiscal use.</li>
+            <li><b>Community connection value:</b> a separate cash-equivalent account, not cash income. Core basket (full connection): workshops/teach-ins $200; cultural events $90; land access $250; discounted goods $150; crafting products $100; support networks/respite $200; emergency services/mutual aid $120; pet sitting/basic household support $250 — <b>$1,360</b>. Extended basket: shared work/yard/landscaping/gardening/planning $800 (32 hrs × $25); peer credit / small-dollar borrowing $63 (50% of connected households borrow $500 at an 18% spread + $35 fees avoided); planning/advice/referral $225 (3 hrs × $75); gardening produce $200 — <b>$1,288</b>. Both scale by connection intensity (mutual aid 30%, time bank 20%, food co-op 15%, care co-op 15%, housing co-op 10%, trust 10%). Neither is added to the saving rate, debt or hardship metrics; time-bank credits are excluded from the core basket. Shared work may overlap time-bank hours, peer credit overlaps credit-union savings, and gardening overlaps land access — audit before fiscal use.</li>
+            <li><b>Wellbeing-equivalent satellite (WELLBY, not cash):</b> connection intensity × 0.15 life-satisfaction points × $18,000 per WELLBY. This is an illustrative social-connection valuation for reduced loneliness and mental-health strain; it is not added to the cash-equivalent total, and the 0.15-point effect and $18,000 value require empirical calibration before policy use.</li>
             <li><b>Governance/time cost:</b> a share (default 15%) of cooperative gross savings is subtracted for dues, meetings and member time; subscription, rooftop and EV savings are not charged this cost.</li>
             <li><b>Adoption path:</b> logistic; midpoint = adoption midpoint − 0.12 × (trust − 50); scale = diffusion speed − 0.02 × (trust − 50), floor 1.5. Normalized so 2026 = 0 and 2050 = 1. Effective participation = mature target × progress.</li>
             <li><b>Metrics:</b> saving rate = 4.2% + net gain ÷ after-tax income; credit card debt = $9,350 × exp(−net gain ÷ 7,000); hardship withdrawals = 6.0% × exp(−0.8 × net gain ÷ 6,000); housing burden = (shelter + utilities − net housing/energy saving) ÷ after-tax income; food insecurity as above; labor share = 52.8% + 10 × worker-co-op participation; measured spending = $81,905 − net spending savings.</li>
@@ -233,8 +234,8 @@
           </ul>
         </details>
         <div class="footer">
-          <span>Engine: model.js v2.1 · pure functions · no dependencies · illustrative, not a forecast</span>
-          <span id="foot-version">Model v2.1 · 2026</span>
+          <span>Engine: model.js v2.2 · pure functions · no dependencies · illustrative, not a forecast</span>
+          <span id="foot-version">Model v2.2 · 2026</span>
         </div>
       </section>
     </div>
@@ -404,9 +405,9 @@ function syncWeights() {
 /* ---------------------------------------------------------- rendering */
 function renderScenarioCard(m) {
   document.getElementById("scenario-title").textContent =
-    `${state.year}: ${Math.round(m.wellbeing.score)}/100 transition gain · ${money(m.net)} cash + ${money(m.communityDividend)} community per household per year`;
+    `${state.year}: ${Math.round(m.wellbeing.score)}/100 transition gain · ${money(m.net)} cash + ${money(m.communityTotal)} community per household per year`;
   document.getElementById("scenario-meta").innerHTML =
-    `Total cash-equivalent <b>${money(m.totalCashEquivalent)}</b> · participation progress <b>${(m.progress * 100).toFixed(0)}%</b> · trust <b>${state.trust}</b> · governance/time cost <b>${state.gov}%</b> · ` +
+    `Total cash-equivalent <b>${money(m.totalCashEquivalent)}</b> · wellbeing-equivalent satellite <b>${money(m.wellbeingEquivalent)}</b> (not cash) · participation progress <b>${(m.progress * 100).toFixed(0)}%</b> · trust <b>${state.trust}</b> · governance/time cost <b>${state.gov}%</b> · ` +
     `weighting <b>${state.weighting || "custom"}</b> · engine <b>v${TM.VERSION}</b>. ` +
     `Baseline: $81,905 average consumer unit (BLS 2025). A scenario, not a forecast.`;
 }
@@ -438,11 +439,11 @@ function renderViews(m) {
         ${kpiCards(base)}
         ${smallCards([
           { l: "Monthly cash freed", v: money(m.net / 12), s: "average household, net" },
-          { l: "Community dividend", v: money(m.communityDividend), s: `cash-equivalent · ${(m.communityConnection * 100).toFixed(0)}% connection` },
-          { l: "Total cash-equivalent", v: money(m.totalCashEquivalent), s: "cash + community basket" },
+          { l: "Community value", v: money(m.communityTotal), s: `core + extended · ${(m.communityConnection * 100).toFixed(0)}% connection` },
+          { l: "Total cash-equivalent", v: money(m.totalCashEquivalent), s: "cash + community value" },
           { l: "Housing cost burden", v: m.housingBurden.toFixed(1) + "%", s: "after-tax income" }
         ])}
-        <div class="view-callout"><b>What this means:</b> about ${money(m.net / 12)} a month in cash (${money(m.net)} a year), plus ${money(m.communityDividend)} a year in cash-equivalent community benefits, for the average budget if the targets are met. The biggest modeled gains are ${top}.</div>
+        <div class="view-callout"><b>What this means:</b> about ${money(m.net / 12)} a month in cash (${money(m.net)} a year), plus ${money(m.communityTotal)} a year in cash-equivalent community value (core + extended), for the average budget if the targets are met. A separate wellbeing-equivalent satellite adds ${money(m.wellbeingEquivalent)} for reduced loneliness and mental-health strain; that is not cash. The biggest modeled gains are ${top}.</div>
         <ul class="view-list">
           <li>This is an <b>average consumer unit</b>, not your household. Renters, owners, low-income households and people with disabilities will see very different results.</li>
           <li>Check the “what must be true” list: access to a co-op, ability to pay any buy-in, time to participate, and whether the service exists where you live.</li>
@@ -613,21 +614,30 @@ function renderCrosswalk(m) {
 }
 
 function renderCommunity(m) {
-  const full = m.communityBreakdown.reduce((a, b) => a + b.fullValue, 0);
+  const fullCore = m.communityBreakdown.reduce((a, b) => a + b.fullValue, 0);
+  const fullExt = m.extendedBreakdown.reduce((a, b) => a + b.fullValue, 0);
   document.getElementById("community-dividend").innerHTML = `
     <div class="big-kpis community-kpis">
-      <div class="bkpi"><div class="bl">Community dividend</div><div class="bv green">${money(m.communityDividend)}</div><div class="bs">cash-equivalent per household per year</div></div>
-      <div class="bkpi"><div class="bl">Connection intensity</div><div class="bv">${(m.communityConnection * 100).toFixed(0)}%</div><div class="bs">derived from mutual aid, time bank, food/care/housing co-ops and trust</div></div>
-      <div class="bkpi"><div class="bl">Total cash-equivalent gain</div><div class="bv">${money(m.totalCashEquivalent)}</div><div class="bs">cash ${money(m.net)} + community ${money(m.communityDividend)}</div></div>
+      <div class="bkpi"><div class="bl">Core community dividend</div><div class="bv green">${money(m.communityDividend)}</div><div class="bs">cash-equivalent per household per year</div></div>
+      <div class="bkpi"><div class="bl">Extended community value</div><div class="bv green">${money(m.communityExtended)}</div><div class="bs">shared work, peer credit, advice, gardening</div></div>
+      <div class="bkpi"><div class="bl">Total cash-equivalent gain</div><div class="bv">${money(m.totalCashEquivalent)}</div><div class="bs">cash ${money(m.net)} + community ${money(m.communityTotal)}</div></div>
     </div>
     <table class="data-table">
-      <thead><tr><th>Community benefit</th><th class="num">Full-connection value / yr</th><th class="num">Scenario value / yr</th><th>Valuation basis</th></tr></thead>
+      <thead><tr><th>Core community benefit</th><th class="num">Full-connection value / yr</th><th class="num">Scenario value / yr</th><th>Valuation basis</th></tr></thead>
       <tbody>${m.communityBreakdown.map(b => `<tr>
         <td>${b.label}</td><td class="num">${money(b.fullValue)}</td><td class="num"><b>${money(b.value)}</b></td><td>${b.note}</td>
       </tr>`).join("")}</tbody>
-      <tfoot><tr><td>Total</td><td class="num">${money(full)}</td><td class="num"><b>${money(m.communityDividend)}</b></td><td>replacement-cost basket × connection intensity</td></tr></tfoot>
+      <tfoot><tr><td>Core total</td><td class="num">${money(fullCore)}</td><td class="num"><b>${money(m.communityDividend)}</b></td><td>replacement-cost basket × connection intensity</td></tr></tfoot>
     </table>
-    <p class="chart-note"><b>Why this is separate:</b> it is a conservative replacement-cost estimate, not cash income. It is not added to the saving rate, credit-card debt or hardship withdrawals, and it excludes time-bank credits (valued separately). A fully connected household is assumed to receive the full basket; the scenario scales it by the derived connection intensity. Double counting with food co-ops, care co-ops or time credits should be audited before using it as a fiscal estimate.</p>`;
+    <table class="data-table" style="margin-top:16px">
+      <thead><tr><th>Extended community value</th><th class="num">Full-connection value / yr</th><th class="num">Scenario value / yr</th><th>Valuation basis</th></tr></thead>
+      <tbody>${m.extendedBreakdown.map(b => `<tr>
+        <td>${b.label}</td><td class="num">${money(b.fullValue)}</td><td class="num"><b>${money(b.value)}</b></td><td>${b.note}</td>
+      </tr>`).join("")}</tbody>
+      <tfoot><tr><td>Extended total</td><td class="num">${money(fullExt)}</td><td class="num"><b>${money(m.communityExtended)}</b></td><td>shared-production / liquidity / advice layer</td></tr></tfoot>
+    </table>
+    <div class="view-callout" style="border-left-color:var(--purple)"><b>Wellbeing-equivalent satellite (not cash):</b> ${money(m.wellbeingEquivalent)}/yr for reduced loneliness and mental-health strain, using ${(m.communityConnection * 100).toFixed(0)}% connection intensity × ${TM.WELLBY.lifeSatisfactionGain} life-satisfaction points × ${money(TM.WELLBY.valuePerWellby)} per WELLBY. This is a separate WELLBY-style account; it is <b>not</b> added to the cash-equivalent total.</div>
+    <p class="chart-note"><b>Why this is separate:</b> the core and extended baskets are conservative replacement-cost estimates, not cash income. They are not added to the saving rate, credit-card debt or hardship withdrawals. Time-bank credits are excluded from the core basket; shared work may overlap with time-bank hours, peer credit overlaps with credit-union savings, and gardening overlaps with land access — audit before fiscal use. The WELLBY satellite is a wellbeing valuation, not a market price.</p>`;
 }
 
 function renderPath(m) {
@@ -664,7 +674,8 @@ function renderPath(m) {
 function summaryText(m) {
   return `Transition Lab scenario (${state.year}) — engine v${TM.VERSION}\n` +
     `Net annual cash gain: ${money(m.net)} per household per year\n` +
-    `Community connection dividend: ${money(m.communityDividend)} cash-equivalent (total ${money(m.totalCashEquivalent)})\n` +
+    `Community value: ${money(m.communityTotal)} cash-equivalent (core ${money(m.communityDividend)} + extended ${money(m.communityExtended)}; total ${money(m.totalCashEquivalent)})\n` +
+    `Wellbeing-equivalent satellite (not cash): ${money(m.wellbeingEquivalent)}\n` +
     `Saving rate: ${m.savingRate.toFixed(1)}% · credit card debt ${money(m.debt)} · hardship ${m.hardship.toFixed(1)}%\n` +
     `Transition gain index: ${Math.round(m.wellbeing.score)}/100 (${state.weighting || "custom"} weights)\n` +
     `Housing burden: ${m.housingBurden.toFixed(1)}% · food insecurity: ${m.foodInsecurity.toFixed(1)}%\n` +

@@ -4,7 +4,7 @@
 (function (root) {
   "use strict";
 
-  const VERSION = "2.1";
+  const VERSION = "2.2";
 
   const BASE = {
     total: 81905,
@@ -64,6 +64,20 @@
     { key: "emergency", label: "Emergency services / mutual aid", value: 120, note: "expected crisis support, not insurance" },
     { key: "pet", label: "Pet sitting / basic household support", value: 250, note: "10 days × $25 sitter equivalent" }
   ];
+
+  // Extended community value: shared production, peer liquidity and advice.
+  // These are incremental to the core basket but overlap with time-bank credits,
+  // credit-union savings and care co-ops; audit before fiscal use.
+  const EXTENDED_COMMUNITY_BASKET = [
+    { key: "sharedwork", label: "Shared work (yard, landscaping, garden, planning)", value: 800, note: "32 hrs/yr × $25 local labor equivalent" },
+    { key: "peercredit", label: "Peer credit / small-dollar borrowing", value: 63, note: "50% of connected households borrow $500 at an 18% APR spread + $35 fees avoided" },
+    { key: "advice", label: "Planning, advice and referral", value: 225, note: "3 hrs/yr × $75 advice equivalent" },
+    { key: "garden", label: "Gardening produce", value: 200, note: "plot produce value, separate from land rent" }
+  ];
+
+  // WELLBY satellite: social connection -> life-satisfaction gain -> value.
+  // Illustrative only; not cash and not part of the cash-equivalent total.
+  const WELLBY = { lifeSatisfactionGain: 0.15, valuePerWellby: 18000 };
 
   const PRESETS = {
     today: { label: "Today 2026", year: 2026, trust: 30, gov: 15, targets: { housing: 0, transport: 0, food: 0, energy: 0, rooftop: 0, ev: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
@@ -193,7 +207,17 @@
       value: item.value * communityConnection
     }));
     const communityDividend = communityBreakdown.reduce((a, b) => a + b.value, 0);
-    const totalCashEquivalent = net + communityDividend;
+    const extendedBreakdown = EXTENDED_COMMUNITY_BASKET.map(item => ({
+      key: item.key,
+      label: item.label,
+      note: item.note,
+      fullValue: item.value,
+      value: item.value * communityConnection
+    }));
+    const communityExtended = extendedBreakdown.reduce((a, b) => a + b.value, 0);
+    const communityTotal = communityDividend + communityExtended;
+    const totalCashEquivalent = net + communityTotal;
+    const wellbeingEquivalent = communityConnection * WELLBY.lifeSatisfactionGain * WELLBY.valuePerWellby;
 
     const cleanPower = clamp((eff.energy + eff.rooftop) / 1.5 * 100);
     const evAdoption = clamp(eff.ev * 100);
@@ -227,12 +251,14 @@
       grocerySpend: BASE.foodHome * (1 - 0.12 * eff.food),
       maBase, maSpill, maEffective, foodInsecurity, laborShare, measuredSpend,
       timeHoursYear, timeCreditValue,
-      communityConnection, communityBreakdown, communityDividend, totalCashEquivalent,
+      communityConnection, communityBreakdown, communityDividend,
+      extendedBreakdown, communityExtended, communityTotal,
+      totalCashEquivalent, wellbeingEquivalent,
       wellbeing
     };
   }
 
-  const api = { VERSION, BASE, LEVERS, WEIGHT_META, WEIGHT_PRESETS, PRESETS, COMMUNITY_BASKET, clamp, defaultState, progress, compute };
+  const api = { VERSION, BASE, LEVERS, WEIGHT_META, WEIGHT_PRESETS, PRESETS, COMMUNITY_BASKET, EXTENDED_COMMUNITY_BASKET, WELLBY, clamp, defaultState, progress, compute };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.TransitionModel = api;
 })(typeof window !== "undefined" ? window : globalThis);
