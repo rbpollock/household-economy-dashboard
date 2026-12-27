@@ -89,9 +89,18 @@
   .wellbeing-bars{background:var(--paper);border:1px solid var(--line);padding:18px 20px}
   .wb-row{display:grid;grid-template-columns:160px 1fr 46px;gap:10px;align-items:center;margin:7px 0}
   .wb-label{font-size:11px;line-height:1.2}
+  .wb-wt{display:block;font-size:9px;color:var(--muted);margin-top:2px}
   .wb-track{height:16px;background:#f1ead9}
   .wb-bar{height:100%;background:#2c6740;min-width:1px}
   .wb-val{font-size:11px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+
+  .preset-row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+  .weight-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 22px;margin:10px 0}
+  .wr{display:grid;grid-template-columns:1fr 110px 38px;gap:8px;align-items:center;font-size:11px}
+  .wr input{width:100%;accent-color:var(--green)}
+  .wr span{font-size:10px;font-weight:700;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+  .wr label{line-height:1.2}
+  @media(max-width:720px){.weight-rows{grid-template-columns:1fr}}
 
   /* waterfall */
   .wf-row{display:grid;grid-template-columns:200px 1fr 70px;gap:10px;align-items:center;margin:6px 0}
@@ -298,7 +307,7 @@
       <h3>The transition path, 2026–2050</h3>
       <div class="tr-legend"><span style="color:#2c6740"><i></i>Participation (left, % of households)</span><span style="color:#6b4ea8"><i style="border-top-style:dashed"></i>Trust index (right, 0–100)</span></div>
       <div class="tr-wrap" id="transition-chart"></div>
-      <p class="chart-note"><b>How the path is built:</b> a logistic adoption curve whose midpoint shifts earlier as trust rises. Participation is the simple average of the eight target levers times progress. Trust is a modeled index (starting at 20 and rising to the selected target), not a measured survey series.</p>
+      <p class="chart-note"><b>How the path is built:</b> a logistic adoption curve whose midpoint shifts earlier as trust rises. Participation is the simple average of the ten target levers times progress. Trust is a modeled index (starting at 20 and rising to the selected target), not a measured survey series.</p>
     </div>
 
     <div class="summary" id="summary"></div>
@@ -307,8 +316,8 @@
   <section id="wellbeing">
     <div class="eyebrow">6 · Wellbeing</div>
     <h2>Community wellbeing gain</h2>
-    <p class="sub">Composite index, 0 = 2026 baseline and 100 = full gain across seven equally weighted dimensions. It is a relative gain index, not a survey score or a forecast.</p>
-    <p class="chart-note" style="border-top:0;padding-top:0;margin-top:6px"><b>Current model ceiling:</b> ~75/100 by 2028 with every slider at its bound; ~77 at 2050; ~82 if slider caps are removed. The binding ceilings are food security (~29–33 max) and housing stability (~22–49 max). A 90 score is not reachable without changing those equations or adding income/benefit levers.</p>
+    <p class="sub">Composite index, 0 = 2026 baseline and 100 = full gain across nine dimensions. It is a relative gain index, not a survey score or a forecast.</p>
+    <p class="chart-note" style="border-top:0;padding-top:0;margin-top:6px"><b>Current model ceiling:</b> ~75/100 by 2028 with every slider at its bound; ~83 at 2050 with clean energy and EV adoption. The binding ceilings are food security (~27–33 max) and housing stability (~22–49 max). A 90 score is not reachable without changing those equations or adding income/benefit levers.</p>
     <div class="wellbeing-wrap">
       <div class="wellbeing-score">
         <div class="wv" id="wellbeing-score">0</div>
@@ -316,6 +325,13 @@
         <div class="ws" id="wellbeing-sub">—</div>
       </div>
       <div class="wellbeing-bars" id="wellbeing-bars"></div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h3>Reweighting</h3>
+      <p class="sub" style="margin-bottom:8px">Weights are normative, not fitted. Equal is the default; the target-fit preset shows what it takes to force 90.</p>
+      <div class="preset-row" id="weight-presets"></div>
+      <div class="weight-rows" id="weight-rows"></div>
+      <p class="chart-note" id="weight-note"></p>
     </div>
     <div class="card" style="margin-top:18px">
       <h3>Wellbeing path, 2026–2035</h3>
@@ -335,7 +351,7 @@
       <summary>Model mechanics and assumptions</summary>
       <ul>
         <li><b>Household budget</b> (BLS CES 2025, average consumer unit, $81,905): shelter $17,626; utilities $4,931; household operations $2,034; furnishings $2,355; food at home $6,491; vehicle purchase $5,023; other vehicle expenses $4,765; gasoline $2,503; income before tax $110,847; after-tax income assumed $88,678 (20% effective tax).</li>
-        <li><b>Savings rates assumed at maturity</b> (per participating household): housing co-op/CLT 25% of shelter; shared rides / car-light 35% of private vehicle costs; food co-op 12% of groceries; community energy 15% of utilities; tool library 20% of furnishings; care co-op 30% of household operations; credit union 8-point lower APR on a $6,678 balance for half of households; worker co-op 5% wage premium on 75% of income.</li>
+        <li><b>Savings rates assumed at maturity</b> (per participating household): housing co-op/CLT 25% of shelter; shared rides / car-light 35% of private vehicle costs; food co-op 12% of groceries; shared solar/wind 15% of utilities; rooftop solar + storage 25% of utilities (owner-occupied only, max 50%); EV 60% of gasoline + 20% of other vehicle costs (scaled by 1 − 0.5 × car-light participation to avoid double-counting); tool library 20% of furnishings; care co-op 30% of household operations; credit union 8-point lower APR on a $6,678 balance for half of households; worker co-op 5% wage premium on 75% of income.</li>
         <li><b>Subscriptions:</b> monthly subscription spend defaults to $111 (CNET 2026 average among U.S. adults who pay for subscriptions; $1,332/year). C+R Research’s itemized figure is $219/month ($2,628/year). Spending addressed is a direct budget shift, not scaled by the adoption curve and not charged governance cost.</li>
         <li><b>Platform co-ops:</b> a share of the addressed subscription spend can be redirected to a member-owned service (e.g., irl.coop) at a price ratio (default 70% of corporate price). Household cash freed = addressed spend − co-op spend. Community-retained value = co-op spend × 80% retention; it is not household cash and is not counted in the saving rate. Combined value is shown separately.</li>
         <li><b>Shared rides:</b> the transport lever is the share of households that go car-light via shared rides, car clubs or transit. “80% shared rides” sets it to 80%. A household that simply takes 80% more ride-hail trips while keeping its car is not modeled as a saving: at $200/month of ride-hail, +80% adds about $1,920/year in cost.</li>
@@ -345,7 +361,8 @@
         <li><b>Metric mapping:</b> saving rate = 4.2% + net gain ÷ after-tax income; credit card debt = $9,350 × exp(−net gain ÷ 7,000); hardship withdrawals = 6.0% × exp(−0.8 × net gain ÷ 6,000); housing burden = (shelter + utilities − net housing/energy saving) ÷ after-tax income; gasoline spend reduced 40% × transport participation; food insecurity = 13.7% × exp(−0.15 × food participation − 0.25 × effective mutual aid reach); labor share = 52.8% + 10 × worker-co-op participation; measured spending = $81,905 − net spending savings.</li>
         <li><b>Housing stability:</b> 0–100 relative gain vs 2026 = 0.5 × cost-burden gain + 0.3 × tenure-security gain + 0.2 × cost-volatility gain. Participants are assumed to have 85% lower involuntary-exit (eviction/foreclosure) risk and 60% lower monthly-cost volatility; co-op/CLT shelter costs 25% lower. The index averages across all households; participating households see much larger gains. Limited-equity resale rules preserve affordability but cap wealth gains.</li>
         <li><b>Time bank:</b> hours/year = participation × hours/week × 52; time-credit value = hours × local value per hour × redeemable share; wellbeing activity = participation × min(1, hours/10) × redeemable share. It is local purchasing power, not cash, and is not added to the saving rate.</li>
-        <li><b>Wellbeing gain index:</b> equal-weight average of seven 0–100 gains vs the 2026 baseline — food security, housing stability, financial resilience, savings buffer, mutual aid reach, trust index and time-bank activity (participation × hours × redeemability). It is a relative gain index, not a survey or forecast.</li>
+        <li><b>Wellbeing gain index:</b> weighted average of nine 0–100 gains vs the 2026 baseline — food security, housing stability, financial resilience, savings buffer, mutual aid reach, trust index, time-bank activity (participation × hours × redeemability), clean energy (shared solar/wind + rooftop, scaled to 1.5 full shares) and EV adoption. Equal weights are the default; weights are adjustable in the Reweighting card and are a value judgment, not an estimate.</li>
+        <li><b>Clean energy and EV:</b> shared solar/wind is open to all households (community subscriptions); rooftop solar + storage is capped at 50% (owner-occupied share) and adds resilience; EV savings are scaled down when car-light participation is high to avoid double-counting. These savings are not charged governance cost. Clean energy and EV adoption are new wellbeing dimensions, not just cash.</li>
         <li><b>Direct levers:</b> subscription, mutual aid, time-bank and trust settings are direct scenario assumptions, not scaled by the adoption curve. If they are gated by the same 2028 progress (73%), the 2-year ceiling falls to ~65.</li>
         <li><b>Baselines:</b> saving rate 4.2% (Nov 2026, live); credit card debt $1.29T ÷ 138M consumer units = $9,350; hardship withdrawals 6.0% (Vanguard 2025); food insecurity 13.7% (USDA 2024); labor share 52.8% (BLS Q2 2026).</li>
       </ul>
@@ -386,33 +403,47 @@ const LEVERS = [
   { key: "housing", label: "Housing co-ops / CLTs", max: 60, def: 20, sub: "25% lower shelter cost · share of households" },
   { key: "transport", label: "Shared rides / car-light households", max: 100, def: 25, sub: "35% lower private vehicle costs · share of households" },
   { key: "food", label: "Food co-ops / buying clubs", max: 60, def: 20, sub: "12% lower grocery spend · share of households" },
-  { key: "energy", label: "Community energy", max: 60, def: 25, sub: "15% lower utility bills · share of households" },
+  { key: "energy", label: "Shared solar / wind", max: 100, def: 25, sub: "15% lower utility bills · share of households (community solar or wind shares)" },
+  { key: "rooftop", label: "Rooftop solar + storage", max: 50, def: 10, sub: "25% lower utilities · owner-occupied share; adds resilience" },
+  { key: "ev", label: "Electric vehicles", max: 100, def: 15, sub: "60% lower fuel + 20% lower maintenance · share of households" },
   { key: "durables", label: "Tool / appliance libraries", max: 60, def: 20, sub: "20% lower furnishings spend · share of households" },
   { key: "care", label: "Care co-ops", max: 60, def: 15, sub: "30% lower household-operations spend · share of households" },
   { key: "finance", label: "Credit unions / cooperative finance", max: 80, def: 30, sub: "8-pt lower APR on card balances · share of indebted households" },
   { key: "worker", label: "Worker cooperatives", max: 40, def: 10, sub: "5% wage premium · share of workers" }
 ];
 
+const WEIGHT_META = {
+  food: "Food security", housing: "Housing stability", finance: "Financial resilience",
+  saving: "Savings buffer", community: "Mutual aid reach", trust: "Trust index gain",
+  time: "Time-bank activity", clean: "Clean energy (solar/wind)", ev: "EV adoption"
+};
+const WEIGHT_PRESETS = {
+  equal: { label: "Equal", weights: { food: 10, housing: 10, finance: 10, saving: 10, community: 10, trust: 10, time: 10, clean: 10, ev: 10 } },
+  needs: { label: "Needs-based", weights: { food: 20, housing: 20, finance: 15, saving: 10, community: 10, trust: 10, time: 5, clean: 5, ev: 5 } },
+  target90: { label: "Target-fit 90", weights: { food: 5, housing: 5, finance: 13, saving: 19, community: 19, trust: 19, time: 20, clean: 0, ev: 0 } }
+};
+
 const PRESETS = {
   today: { label: "Today 2026", year: 2026, trust: 30, gov: 15, targets: { housing: 0, transport: 0, food: 0, energy: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
-  pilot: { label: "Pilot 2030", year: 2030, trust: 40, gov: 15, targets: { housing: 5, transport: 8, food: 6, energy: 8, durables: 6, care: 4, finance: 15, worker: 3 } },
-  diffusion: { label: "Diffusion 2045", year: 2045, trust: 55, gov: 15, targets: { housing: 20, transport: 25, food: 20, energy: 25, durables: 20, care: 15, finance: 30, worker: 10 } },
-  hightrust: { label: "High-trust 2040", year: 2040, trust: 80, gov: 12, targets: { housing: 20, transport: 25, food: 20, energy: 25, durables: 20, care: 15, finance: 30, worker: 10 } },
-  majority: { label: "Co-op majority 2050", year: 2050, trust: 70, gov: 15, targets: { housing: 40, transport: 50, food: 40, energy: 50, durables: 40, care: 30, finance: 60, worker: 20 } },
+  pilot: { label: "Pilot 2030", year: 2030, trust: 40, gov: 15, targets: { housing: 5, transport: 8, food: 6, energy: 8, rooftop: 3, ev: 5, durables: 6, care: 4, finance: 15, worker: 3 } },
+  diffusion: { label: "Diffusion 2045", year: 2045, trust: 55, gov: 15, targets: { housing: 20, transport: 25, food: 20, energy: 25, rooftop: 10, ev: 15, durables: 20, care: 15, finance: 30, worker: 10 } },
+  hightrust: { label: "High-trust 2040", year: 2040, trust: 80, gov: 12, targets: { housing: 20, transport: 25, food: 20, energy: 25, rooftop: 10, ev: 15, durables: 20, care: 15, finance: 30, worker: 10 } },
+  majority: { label: "Co-op majority 2050", year: 2050, trust: 70, gov: 15, targets: { housing: 40, transport: 50, food: 40, energy: 50, rooftop: 25, ev: 40, durables: 40, care: 30, finance: 60, worker: 20 } },
   subs: { label: "Subs off", year: 2026, trust: 30, gov: 15, subShare: 100, subMonthly: 111, targets: { housing: 0, transport: 0, food: 0, energy: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
   rides80: { label: "80% shared rides", year: 2050, trust: 55, gov: 15, subShare: 0, subMonthly: 111, targets: { housing: 0, transport: 80, food: 0, energy: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
   both: { label: "Subs off + 80% rides", year: 2050, trust: 55, gov: 15, subShare: 100, subMonthly: 111, targets: { housing: 0, transport: 80, food: 0, energy: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
-  max: { label: "Max sharing 2050", year: 2050, trust: 75, gov: 15, subShare: 0, subMonthly: 111, targets: { housing: 60, transport: 80, food: 50, energy: 60, durables: 50, care: 40, finance: 80, worker: 30 } },
+  max: { label: "Max sharing 2050", year: 2050, trust: 75, gov: 15, subShare: 0, subMonthly: 111, targets: { housing: 60, transport: 80, food: 50, energy: 100, rooftop: 50, ev: 80, durables: 50, care: 40, finance: 80, worker: 30 } },
   platform: { label: "Platform co-op swap", year: 2026, trust: 30, gov: 15, subShare: 100, subMonthly: 111, coopShare: 100, coopPrice: 70, targets: { housing: 0, transport: 0, food: 0, energy: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
   foodaid: { label: "Food co-op + mutual aid", year: 2050, trust: 55, gov: 15, subShare: 0, subMonthly: 111, coopShare: 0, coopPrice: 70, mutualAid: 60, targets: { housing: 0, transport: 0, food: 60, energy: 0, durables: 0, care: 0, finance: 0, worker: 0 } },
-  community: { label: "Community take-off 2030", year: 2030, midYear: 2028, speed: 2.5, trust: 75, gov: 8, subShare: 100, subMonthly: 111, coopShare: 100, coopPrice: 70, mutualAid: 70, timeShare: 70, timeHours: 10, timeValue: 18, timeRedeem: 70, targets: { housing: 40, transport: 60, food: 80, energy: 40, durables: 40, care: 50, finance: 50, worker: 20 } },
-  max2y: { label: "2-year max 2028", year: 2028, midYear: 2026, speed: 2, trust: 100, gov: 0, subShare: 100, subMonthly: 250, coopShare: 0, coopPrice: 50, mutualAid: 100, timeShare: 100, timeHours: 20, timeValue: 30, timeRedeem: 100, targets: { housing: 60, transport: 100, food: 60, energy: 60, durables: 60, care: 60, finance: 80, worker: 40 } }
+  community: { label: "Community take-off 2030", year: 2030, midYear: 2028, speed: 2.5, trust: 75, gov: 8, subShare: 100, subMonthly: 111, coopShare: 100, coopPrice: 70, mutualAid: 70, timeShare: 70, timeHours: 10, timeValue: 18, timeRedeem: 70, targets: { housing: 40, transport: 60, food: 80, energy: 40, rooftop: 20, ev: 40, durables: 40, care: 50, finance: 50, worker: 20 } },
+  max2y: { label: "2-year max 2028", year: 2028, midYear: 2026, speed: 2, trust: 100, gov: 0, subShare: 100, subMonthly: 250, coopShare: 0, coopPrice: 50, mutualAid: 100, timeShare: 100, timeHours: 20, timeValue: 30, timeRedeem: 100, targets: { housing: 60, transport: 100, food: 60, energy: 100, rooftop: 50, ev: 100, durables: 60, care: 60, finance: 80, worker: 40 } }
 };
 
 const state = {
   year: 2045, trust: 55, gov: 15, active: "diffusion", subShare: 0, subMonthly: 111, coopShare: 0, coopPrice: 70, mutualAid: 0,
   midYear: 2038, speed: 6, timeShare: 0, timeHours: 8, timeValue: 15, timeRedeem: 60,
-  targets: { housing: 20, transport: 25, food: 20, energy: 25, durables: 20, care: 15, finance: 30, worker: 10 }
+  weighting: "equal", weights: Object.assign({}, WEIGHT_PRESETS.equal.weights),
+  targets: { housing: 20, transport: 25, food: 20, energy: 25, rooftop: 10, ev: 15, durables: 20, care: 15, finance: 30, worker: 10 }
 };
 
 function progress(year, trust) {
@@ -442,21 +473,25 @@ function compute(yearOverride) {
   g.finance = eff.finance * 0.5 * 6678 * 0.08;
   g.worker = eff.worker * 0.75 * BASE.income * 0.05;
 
+  const rooftopSave = eff.rooftop * BASE.utilities * 0.25;
+  const evSave = eff.ev * (1 - 0.5 * eff.transport) * (BASE.gasoline * 0.60 + BASE.otherVehicle * 0.20);
+  const cleanGross = rooftopSave + evSave;
+
   const coopGross = Object.values(g).reduce((a, b) => a + b, 0);
   const govCost = coopGross * state.gov / 100;
   const subAddressed = state.subMonthly * 12 * state.subShare / 100;
   const coopSpend = subAddressed * state.coopShare / 100 * state.coopPrice / 100;
   const subGross = subAddressed - coopSpend;
   const communityRetained = coopSpend * 0.8;
-  const gross = coopGross + subGross;
-  const net = coopGross - govCost + subGross;
+  const gross = coopGross + subGross + cleanGross;
+  const net = coopGross - govCost + subGross + cleanGross;
   const factor = 1 - state.gov / 100;
-  const spendGross = g.housing + g.transport + g.food + g.energy + g.durables + g.care + g.finance;
-  const spendNet = spendGross * factor + subGross;
+  const coopSpendGross = g.housing + g.transport + g.food + g.energy + g.durables + g.care + g.finance;
+  const spendNet = coopSpendGross * factor + subGross + cleanGross;
   const incomeNet = g.worker * factor;
 
   const housingBurdenBase = (BASE.shelter + BASE.utilities) / BASE.afterTax * 100;
-  const housingBurden = (BASE.shelter + BASE.utilities - (g.housing + g.energy) * factor) / BASE.afterTax * 100;
+  const housingBurden = (BASE.shelter + BASE.utilities - (g.housing + g.energy) * factor - rooftopSave) / BASE.afterTax * 100;
   const housingCostGain = clamp((housingBurdenBase - housingBurden) / housingBurdenBase * 100);
   const tenureGain = clamp(0.85 * eff.housing * 100);
   const volatilityGain = clamp(0.60 * eff.housing * 100);
@@ -473,6 +508,8 @@ function compute(yearOverride) {
   const timeCreditValue = timeHoursYear * state.timeValue * state.timeRedeem / 100;
   const timeActivity = clamp(state.timeShare * Math.min(1, state.timeHours / 10) * (state.timeRedeem / 100));
 
+  const cleanPower = clamp((eff.energy + eff.rooftop) / 1.5 * 100);
+  const evAdoption = clamp(eff.ev * 100);
   const comps = [
     { key: "food", label: "Food security", value: clamp((BASE.foodInsecurity - foodInsecurity) / BASE.foodInsecurity * 100) },
     { key: "housing", label: "Housing stability", value: clamp(housingStability) },
@@ -480,15 +517,19 @@ function compute(yearOverride) {
     { key: "saving", label: "Savings buffer", value: clamp((savingRate - BASE.savingRate) / 10 * 100) },
     { key: "community", label: "Mutual aid reach", value: clamp(maEffective * 100) },
     { key: "trust", label: "Trust index gain", value: clamp((state.trust - 30) / 70 * 100) },
-    { key: "time", label: "Time-bank activity", value: clamp(timeActivity) }
+    { key: "time", label: "Time-bank activity", value: clamp(timeActivity) },
+    { key: "clean", label: "Clean energy (solar/wind)", value: clamp(cleanPower) },
+    { key: "ev", label: "EV adoption", value: clamp(evAdoption) }
   ];
+  const wOf = c => state.weights && state.weights[c.key] != null ? state.weights[c.key] : 1;
+  const wsum = comps.reduce((a, c) => a + wOf(c), 0);
   const wellbeing = {
-    score: comps.reduce((a, c) => a + c.value, 0) / comps.length,
+    score: wsum > 0 ? comps.reduce((a, c) => a + c.value * wOf(c), 0) / wsum : 0,
     components: comps
   };
 
   return {
-    year: yr, progress: p, eff, g, coopGross, subAddressed, coopSpend, subGross, communityRetained, gross, govCost, net, spendNet, incomeNet,
+    year: yr, progress: p, eff, g, coopGross, cleanGross, rooftopSave, evSave, subAddressed, coopSpend, subGross, communityRetained, gross, govCost, net, spendNet, incomeNet,
     savingRate, debt, hardship, housingBurdenBase, housingBurden,
     housingCostGain, tenureGain, volatilityGain, housingStability,
     gasSpend: BASE.gasoline * (1 - 0.40 * eff.transport),
@@ -582,6 +623,9 @@ function applyPreset(name) {
   if (!pr) return;
   state.year = pr.year; state.trust = pr.trust; state.gov = pr.gov;
   state.targets = Object.assign({}, pr.targets);
+  LEVERS.forEach(l => { if (state.targets[l.key] == null) state.targets[l.key] = 0; });
+  state.weights = Object.assign({}, WEIGHT_PRESETS.equal.weights);
+  state.weighting = "equal";
   state.subShare = pr.subShare != null ? pr.subShare : 0;
   state.subMonthly = pr.subMonthly != null ? pr.subMonthly : BASE.subMonthly;
   state.coopShare = pr.coopShare != null ? pr.coopShare : 0;
@@ -603,7 +647,7 @@ function applyPreset(name) {
 function renderSummary(m) {
   const cats = [
     ["Housing co-ops", m.g.housing], ["shared rides / car-light transport", m.g.transport],
-    ["food co-ops", m.g.food], ["community energy", m.g.energy],
+    ["food co-ops", m.g.food], ["shared solar / wind", m.g.energy],
     ["durables sharing", m.g.durables], ["care co-ops", m.g.care],
     ["credit unions", m.g.finance], ["worker co-op income", m.g.worker]
   ].sort((a, b) => b[1] - a[1]);
@@ -639,8 +683,11 @@ function renderSummary(m) {
   const timeLine = m.timeHoursYear > 0.5
     ? ` The time bank adds ${Math.round(m.timeHoursYear).toLocaleString("en-US")} hours per household per year — about ${money(m.timeCreditValue)} of local purchasing power, not cash.`
     : "";
+  const cleanLine = m.cleanGross > 1
+    ? ` Clean energy adds ${money(m.cleanGross)}: rooftop solar ${money(m.rooftopSave)} and EV fuel/maintenance savings ${money(m.evSave)}.`
+    : "";
   const wbLine = ` Wellbeing gain index: ${Math.round(m.wellbeing.score)}/100.`;
-  summary.innerHTML = `<b>At ${state.year}, with trust at ${state.trust} and a ${state.gov}% governance/time cost on cooperative savings,</b> the model frees about <b>${money(m.net)} per household per year</b> (${pct(m.net / BASE.total * 100)} of the $81,905 budget). ${coopLine}${subLine}${aidLine}${timeLine}${wbLine} The saving rate rises from ${BASE.savingRate}% to <b>${m.savingRate.toFixed(1)}%</b>; credit card debt falls ${Math.abs(debtPct).toFixed(0)}%; hardship withdrawals fall from ${BASE.hardship}% to ${m.hardship.toFixed(1)}%. Measured household spending falls ${Math.abs(spendPct).toFixed(1)}% — the demand-side tradeoff.`;
+  summary.innerHTML = `<b>At ${state.year}, with trust at ${state.trust} and a ${state.gov}% governance/time cost on cooperative savings,</b> the model frees about <b>${money(m.net)} per household per year</b> (${pct(m.net / BASE.total * 100)} of the $81,905 budget). ${coopLine}${subLine}${cleanLine}${aidLine}${timeLine}${wbLine} The saving rate rises from ${BASE.savingRate}% to <b>${m.savingRate.toFixed(1)}%</b>; credit card debt falls ${Math.abs(debtPct).toFixed(0)}%; hardship withdrawals fall from ${BASE.hardship}% to ${m.hardship.toFixed(1)}%. Measured household spending falls ${Math.abs(spendPct).toFixed(1)}% — the demand-side tradeoff.`;
 }
 
 function renderBig(m) {
@@ -661,6 +708,7 @@ function renderSmall(m) {
     { l: "Housing cost burden", v: m.housingBurden.toFixed(1) + "%", s: `from ${m.housingBurdenBase.toFixed(1)}% · shelter + utilities / after-tax income` },
     { l: "Housing stability", v: Math.round(m.housingStability) + "/100", s: `0 = 2026 baseline · participants: shelter −25%, exit risk −85% (assumed), cost volatility −60%` },
     { l: "Gasoline spend", v: money(m.gasSpend), s: `from ${money(BASE.gasoline)} · ${pct((m.gasSpend / BASE.gasoline - 1) * 100)}` },
+    { l: "Clean energy + EV savings", v: money(m.cleanGross), s: `rooftop solar ${money(m.rooftopSave)} · EV ${money(m.evSave)} per year` },
     { l: "Grocery spend", v: money(m.grocerySpend), s: `from ${money(BASE.foodHome)} · ${pct((m.grocerySpend / BASE.foodHome - 1) * 100)}` },
     { l: "Food insecurity", v: m.foodInsecurity.toFixed(1) + "%", s: `from ${BASE.foodInsecurity}% · includes mutual aid reach ${(m.maEffective * 100).toFixed(0)}% (${(m.maSpill * 100).toFixed(1)} pts from food co-ops)` },
     { l: "Labor share of output", v: m.laborShare.toFixed(1) + "%", s: `from ${BASE.laborShare}% · illustrative co-op ownership effect` },
@@ -701,17 +749,75 @@ function renderSupport(m) {
 }
 
 function renderWellbeing(m) {
+  const wOf = c => state.weights && state.weights[c.key] != null ? state.weights[c.key] : 1;
+  const wsum = m.wellbeing.components.reduce((a, c) => a + wOf(c), 0) || 1;
+  const wname = state.weighting === "equal" ? "Equal weights"
+    : state.weighting === "needs" ? "Needs-based weights"
+    : state.weighting === "target90" ? "Target-fit weights (demo)" : "Custom weights";
   document.getElementById("wellbeing-score").textContent = Math.round(m.wellbeing.score);
   document.getElementById("wellbeing-sub").textContent =
     `${state.year}: ${m.wellbeing.score.toFixed(0)} of 100 possible gain vs the 2026 baseline. ` +
-    `Components are equal-weighted; a score of 100 would mean every dimension is at full improvement.`;
+    `${wname}. A score of 100 would mean every dimension is at full improvement.`;
   document.getElementById("wellbeing-bars").innerHTML = m.wellbeing.components.map(c =>
-    `<div class="wb-row" title="${c.label}: ${c.value.toFixed(0)} / 100">
-      <div class="wb-label">${c.label}</div>
+    `<div class="wb-row" title="${c.label}: ${c.value.toFixed(0)} / 100 · weight ${Math.round(wOf(c) / wsum * 100)}%">
+      <div class="wb-label">${c.label}<span class="wb-wt">weight ${Math.round(wOf(c) / wsum * 100)}%</span></div>
       <div class="wb-track"><div class="wb-bar" style="width:${c.value}%"></div></div>
       <div class="wb-val">${c.value.toFixed(0)}</div>
     </div>`
   ).join("");
+}
+
+function renderWeightControls() {
+  const bar = document.getElementById("weight-presets");
+  bar.innerHTML = Object.keys(WEIGHT_PRESETS).map(k =>
+    `<button class="preset" data-wpreset="${k}" type="button">${WEIGHT_PRESETS[k].label}</button>`
+  ).join("");
+  bar.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const k = btn.getAttribute("data-wpreset");
+      state.weights = Object.assign({}, WEIGHT_PRESETS[k].weights);
+      state.weighting = k;
+      syncWeights();
+      update();
+    });
+  });
+  const rows = document.getElementById("weight-rows");
+  rows.innerHTML = Object.keys(WEIGHT_META).map(k => `
+    <div class="wr">
+      <label>${WEIGHT_META[k]}</label>
+      <input type="range" min="0" max="40" step="1" value="${state.weights[k] != null ? state.weights[k] : 10}" data-wkey="${k}" aria-label="${WEIGHT_META[k]} weight" />
+      <span id="wv-${k}">—</span>
+    </div>`).join("");
+  rows.querySelectorAll("input").forEach(inp => {
+    inp.addEventListener("input", () => {
+      const k = inp.getAttribute("data-wkey");
+      state.weights[k] = Number(inp.value);
+      state.weighting = null;
+      syncWeights();
+      update();
+    });
+  });
+}
+function syncWeights() {
+  const keys = Object.keys(WEIGHT_META);
+  const wsum = keys.reduce((a, k) => a + (state.weights[k] != null ? state.weights[k] : 0), 0) || 1;
+  keys.forEach(k => {
+    const inp = document.querySelector(`#weight-rows input[data-wkey="${k}"]`);
+    if (inp) inp.value = state.weights[k] != null ? state.weights[k] : 0;
+    const b = document.getElementById("wv-" + k);
+    if (b) b.textContent = Math.round((state.weights[k] != null ? state.weights[k] : 0) / wsum * 100) + "%";
+  });
+  document.querySelectorAll("#weight-presets .preset").forEach(b => {
+    b.classList.toggle("active", b.getAttribute("data-wpreset") === state.weighting);
+  });
+  const note = document.getElementById("weight-note");
+  if (state.weighting === "target90") {
+    note.innerHTML = "<b>Target-fit 90:</b> food and housing are 5% each, financial resilience 13%, the four saturated dimensions about 19–20% each, and clean energy/EV get zero. It reaches ~90 at the 2028 max, but it is a demonstration of target-fitting, not a recommendation.";
+  } else if (state.weighting === "needs") {
+    note.innerHTML = "<b>Needs-based:</b> material security (food, housing, financial resilience) gets 55% of the weight; the rest supports it. The ceiling falls to the mid-60s.";
+  } else {
+    note.innerHTML = "<b>Equal weights:</b> the default. Every dimension counts the same. Changing weights changes the score — that is a value judgment, not an estimate.";
+  }
 }
 
 function renderWellbeingChart(m) {
@@ -752,7 +858,9 @@ function renderWaterfall(m) {
     { label: "Housing co-ops", value: m.g.housing, kind: "save" },
     { label: "Shared rides / car-light", value: m.g.transport, kind: "save" },
     { label: "Food co-ops", value: m.g.food, kind: "save" },
-    { label: "Community energy", value: m.g.energy, kind: "save" },
+    { label: "Shared solar / wind", value: m.g.energy, kind: "save" },
+    { label: "Rooftop solar + storage", value: m.rooftopSave, kind: "clean" },
+    { label: "EV fuel / maintenance savings", value: m.evSave, kind: "clean" },
     { label: "Tool / appliance libraries", value: m.g.durables, kind: "save" },
     { label: "Care co-ops", value: m.g.care, kind: "save" },
     { label: "Credit unions", value: m.g.finance, kind: "save" },
@@ -762,7 +870,7 @@ function renderWaterfall(m) {
     { label: "Net annual gain", value: m.net, kind: "net" }
   ];
   const max = Math.max(...rows.map(r => Math.abs(r.value)), 1);
-  const color = { save: "#2c6740", income: "#3b6ea8", sub: "#9a5b00", cost: "#a01c14", net: "#181611" };
+  const color = { save: "#2c6740", clean: "#4f7a3a", income: "#3b6ea8", sub: "#9a5b00", cost: "#a01c14", net: "#181611" };
   document.getElementById("waterfall").innerHTML = rows.map(r => {
     const w = Math.min(100, Math.abs(r.value) / max * 100);
     const cls = r.kind === "net" ? "total" : (r.kind === "cost" ? "cost" : "");
@@ -776,7 +884,7 @@ function renderWaterfall(m) {
   document.getElementById("waterfall-note").innerHTML =
     `<b>Baseline spending ${money(BASE.total)} → ${money(spend)}</b> after net spending savings. ` +
     `Worker co-op income adds ${money(m.incomeNet)} of income; governance/time cost is ${money(m.govCost)}. ` +
-    `The gain is cash freed, not GDP.`;
+    `Rooftop solar and EV savings are not charged governance cost. The gain is cash freed, not GDP.`;
 }
 
 function renderTransitionChart(m) {
@@ -832,6 +940,7 @@ function update() {
   document.getElementById("timehours-val").textContent = state.timeHours;
   document.getElementById("timevalue-val").textContent = "$" + state.timeValue;
   document.getElementById("timeredeem-val").textContent = state.timeRedeem + "%";
+  syncWeights();
   const m = compute();
   document.getElementById("outcome-title").textContent = `${state.year}: the household balance sheet`;
   document.getElementById("outcome-sub").textContent =
@@ -873,6 +982,7 @@ function loadBaselines() {
 // ---------------------------------------------------------------- init
 renderPresets();
 renderLevers();
+renderWeightControls();
 syncControls();
 ["year", "trust", "gov"].forEach(id => {
   document.getElementById(id).addEventListener("input", e => {
