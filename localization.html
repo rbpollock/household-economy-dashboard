@@ -96,7 +96,7 @@
   <section>
     <div class="eyebrow">Stretch scenario</div>
     <h2>What 90% local would require</h2>
-    <p class="sub">Current maximum feasible effort reaches about 75% local. A 90% local household budget still requires raising the ceilings in transport, durables and especially “other” spending — health, insurance, finance, education, taxes — and likely reducing total spending, not just substituting suppliers.</p>
+    <p class="sub">Current maximum feasible effort reaches about 76% local. A 90% local household budget still requires raising the ceilings in transport, durables and especially “other” spending — health, insurance, finance, education, taxes — and likely reducing total spending, not just substituting suppliers.</p>
     <div class="card planner" id="stretch-table" style="margin-top:12px"></div>
     <div class="big-callout" id="stretch-note"></div>
   </section>
@@ -106,7 +106,7 @@
     <h2>What cannot be fully localized</h2>
     <p class="sub">These are not reasons to give up; they are the places where “local” must mean local ownership, regional sourcing, public importers or substitution — not local production.</p>
     <div class="hard-grid">
-      <div class="hard"><h4>Geology, climate and season</h4><p>Coffee, cocoa, tea, tropical fruit, spices, salt, olive oil and many crops cannot be produced in most locales. Water, arable land and growing season are binding in dense metros, arid regions, cold climates and islands. Local food at 75–80% is plausible in some regions under a broad definition; not in most.</p></div>
+      <div class="hard"><h4>Geology, climate and season</h4><p>Coffee, cocoa, tea, tropical fruit, spices, salt, olive oil and many crops cannot be produced in most locales. Water, arable land and growing season are binding in dense metros, arid regions, cold climates and islands. Local food at 75–80% is plausible in many regions under a broad definition; 90% is possible in favorable regions with fertile land, water, a long season, processing and cold chain — but not everywhere, and usually with imports for tropical goods and some inputs.</p></div>
       <div class="hard"><h4>Pharmaceuticals, devices and acute care</h4><p>Antibiotics, vaccines, insulin, anesthetics, oncology drugs, sterile manufacturing, imaging and medical devices depend on global supply chains, specialized capital and regulation. Local assembly is possible; full local production is not at neighborhood scale. Traditional and herbal medicine can shift some demand and localize prevention/primary care, but not acute or critical care.</p></div>
       <div class="hard"><h4>Heavy materials and capital goods</h4><p>Steel, cement, glass, fertilizer, plastics, refining, turbines, solar wafers, batteries and vehicles require enormous capital, energy and scale. Regional production is realistic in some places; local production is not.</p></div>
       <div class="hard"><h4>Finance and payment rails</h4><p>Credit unions, public banks, community loan funds, local bonds and co-op finance can hold and lend locally. Crypto, cash apps and platform co-operatives can provide alternative payment and settlement rails and reduce dependence on large banks and card networks. Residual issues: volatility, fraud, regulation, security, interoperability, merchant acceptance and energy use — and crypto/cash apps are not automatically local or cooperative; ownership and governance determine where value leaks.</p></div>
@@ -172,7 +172,7 @@ const base = TM.compute(baseState);
 const META = {
   housing: { max: 0.95, diff: 5, what: "Land, capital, zoning, construction capacity; local building co-ops", creative: "CLT, housing co-op, land bank, community mortgage, salvage/reuse" },
   utilities: { max: 0.90, diff: 4, what: "Capital, grid regulation, interconnection, storage", creative: "Municipal utility, community solar/wind, microgrid, storage co-op, local biodiesel for backup" },
-  food: { max: 0.80, diff: 5, what: "Arable land, water, season, processing, cold chain, affordability", creative: "Food hub, regional mill/dairy/meat, CSA, market gardens, public procurement" },
+  food: { max: 0.90, diff: 5, what: "Arable land, water, season, processing, cold chain, affordability; 90% is a favorable-region stretch", creative: "Food hub, regional mill/dairy/meat, CSA, market gardens, public procurement" },
   transport: { max: 0.55, diff: 5, what: "Vehicles are global; roads, fuel, transit, charging", creative: "Transit co-op, car club, bike co-op, repair, EV charging co-op, local biodiesel from waste oils/cover crops" },
   householdOps: { max: 0.90, diff: 3, what: "Labor, liability, credentials, insurance", creative: "Care co-op, time bank, mutual aid, community center, worker co-op" },
   furnishings: { max: 0.45, diff: 4, what: "Manufacturing scale, materials, electronics", creative: "Tool library, repair café, salvage, local maker, modular furniture" },
@@ -231,7 +231,7 @@ function render(){
 const STRETCH = {
   housing: { share: 0.98, req: "CLT + public land + co-op construction + salvage; near-zero speculative land" },
   utilities: { share: 0.95, req: "Municipal/co-op energy, storage, microgrids; regional grid interconnection" },
-  food: { share: 0.80, req: "Regional food hubs, processing, cold chain, seasonal diets; public/co-op imports for tropical goods" },
+  food: { share: 0.90, req: "Favorable regions: fertile land, water, long season, processing and cold chain, seasonal diets; public/co-op imports for tropical goods and some inputs; not realistic in dense, arid, cold or island locales" },
   transport: { share: 0.85, req: "Biking, municipal transit, shared/repair existing vehicles; sharply lower new-car ownership; local biodiesel for residual heavy/farm equipment" },
   householdOps: { share: 0.95, req: "Care co-ops, time banks, mutual aid, worker co-ops" },
   furnishings: { share: 0.85, req: "Makers, repair/reuse, local materials; appliances/electronics still partly global" },
