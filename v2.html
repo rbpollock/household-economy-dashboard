@@ -21,10 +21,10 @@
 
 <main class="page">
   <header>
-    <div class="kicker">Transition lab · model v2.8</div>
+    <div class="kicker">Transition lab · model v2.9</div>
     <h1>From ownership to access</h1>
     <p class="deck">A household-budget and wellbeing transition model for households, organizers, policymakers, funders, researchers and skeptics. One transparent engine; different views; shareable scenarios. Illustrative, not a forecast.</p>
-    <p class="byline">Budget baseline: BLS Consumer Expenditure Survey 2025, average consumer unit ($81,905/yr). Engine: <code>model.js</code> v2.8, pure functions, no dependencies. Live baselines: saving rate, CPI and gasoline from the dashboard.</p>
+    <p class="byline">Budget baseline: BLS Consumer Expenditure Survey 2025, average consumer unit ($81,905/yr). Engine: <code>model.js</code> v2.9, pure functions, no dependencies. Live baselines: saving rate, CPI and gasoline from the dashboard.</p>
     <p class="livebase" id="live-base">Live baselines loading…</p>
   </header>
 
@@ -226,7 +226,8 @@
           <summary>Engine mechanics and assumptions</summary>
           <ul>
             <li><b>Household budget</b> (BLS CES 2025, average consumer unit, $81,905): shelter $17,626; utilities $4,931; household operations $2,034; furnishings $2,355; food at home $6,491; vehicle purchase $5,023; other vehicle expenses $4,765; gasoline $2,503; income before tax $110,847; after-tax income assumed $88,678 (20% effective tax).</li>
-            <li><b>Savings rates assumed at maturity</b> (per participating household): housing co-op/CLT 25% of shelter; shared rides / car-light 35% of private vehicle costs; food co-op 12% of groceries; shared solar/wind 15% of utilities; rooftop solar + storage 25% of utilities (owner-occupied only, max 50%); EV 60% of gasoline + 20% of other vehicle costs (scaled by 1 − 0.5 × car-light participation); tool library 20% of furnishings; care co-op 30% of household operations; credit union 8-point lower APR on a $6,678 balance for half of households; worker co-op 5% wage premium on 75% of income.</li>
+            <li><b>Savings rates assumed at maturity</b> (per participating household): housing co-op/CLT 25% of shelter; shared rides / car-light 35% of private vehicle costs; food co-op 12% of groceries; shared solar/wind 15% of utilities; rooftop solar + storage 25% of utilities (owner-occupied only, max 50%); EV 60% of gasoline + 20% of other vehicle costs (scaled by 1 − 0.5 × car-light participation); community broadband / phone / email / cloud 30% of a $2,100 annual communications baseline (internet $780, phone $1,080, email/cloud storage $240); tool library 20% of furnishings; care co-op 30% of household operations; credit union 8-point lower APR on a $6,678 balance for half of households; worker co-op 5% wage premium on 75% of income.</li>
+            <li><b>Communications infrastructure:</b> the baseline is an illustrative $2,100/yr household stack: internet $65/mo, phone $90/mo, email/cloud storage $20/mo. Community/municipal broadband, phone, email and cloud services save 30% at full participation, scaled by the adoption curve and charged governance/time cost like other cooperative savings. Communications savings are included in net cash and measured spending; they are distinct from the subscription-cancellation lever.</li>
             <li><b>Subscriptions and platform co-ops:</b> monthly subscription spend defaults to $111 (CNET 2026); spending addressed is a direct budget shift. A share can move to a platform co-op at a price ratio; household cash freed = addressed spend − co-op spend; community-retained value = co-op spend × 80% retention, shown separately and not counted as household cash.</li>
             <li><b>Mutual aid feedback:</b> effective mutual aid reach = direct reach + 0.25 × food co-op participation (capped at 100%). Food insecurity = 13.7% × exp(−0.15 × food participation − 0.25 × effective mutual aid reach). Even 100% food co-op + 100% mutual aid reaches ~9.2%, which is why income support is a missing lever.</li>
             <li><b>Community connection value:</b> a separate cash-equivalent account, not cash income. Core basket (full connection): workshops/teach-ins $200; cultural events $90; land access $250; discounted goods $150; crafting products $100; support networks/respite $200; emergency services/mutual aid $120; pet sitting/basic household support $250 — <b>$1,360</b>. Extended basket: shared work/yard/landscaping/gardening/planning $800 (32 hrs × $25); peer credit / small-dollar borrowing $63 (50% of connected households borrow $500 at an 18% spread + $35 fees avoided); planning/advice/referral $225 (3 hrs × $75); gardening produce $200 — <b>$1,288</b>. Both scale by connection intensity (mutual aid 30%, time bank 20%, food co-op 15%, care co-op 15%, housing co-op 10%, trust 10%). Neither is added to the saving rate, debt or hardship metrics; time-bank credits are excluded from the core basket. Shared work may overlap time-bank hours, peer credit overlaps credit-union savings, and gardening overlaps land access — audit before fiscal use.</li>
@@ -255,8 +256,8 @@
           </ul>
         </details>
         <div class="footer">
-          <span>Engine: model.js v2.8 · pure functions · no dependencies · illustrative, not a forecast</span>
-          <span id="foot-version">Model v2.8 · 2026</span>
+          <span>Engine: model.js v2.9 · pure functions · no dependencies · illustrative, not a forecast</span>
+          <span id="foot-version">Model v2.9 · 2026</span>
         </div>
       </section>
     </div>
@@ -463,7 +464,8 @@ function renderViews(m) {
           { l: "Monthly cash freed", v: money(m.net / 12), s: "average household, net" },
           { l: "Community value", v: money(m.communityTotal), s: `core + extended · ${(m.communityConnection * 100).toFixed(0)}% connection` },
           { l: "Total cash-equivalent", v: money(m.totalCashEquivalent), s: "cash + community value" },
-          { l: "Housing cost burden", v: m.housingBurden.toFixed(1) + "%", s: "after-tax income" }
+          { l: "Housing cost burden", v: m.housingBurden.toFixed(1) + "%", s: "after-tax income" },
+          { l: "Communications spend", v: money(m.commsSpend), s: `from ${money(BASE.communications)} · save ${money(m.commsSaving)}/yr` }
         ])}
         <div class="view-callout"><b>What this means:</b> about ${money(m.net / 12)} a month in cash (${money(m.net)} a year), plus ${money(m.communityTotal)} a year in cash-equivalent community value (core + extended), for the average budget if the targets are met. A separate wellbeing-equivalent satellite adds ${money(m.wellbeingEquivalent)} for reduced loneliness and mental-health strain; that is not cash. The biggest modeled gains are ${top}.</div>
         <ul class="view-list">
@@ -715,6 +717,7 @@ function summaryText(m) {
     `High-end market replacement: ${money(m.highEndValue)} (${m.highEndMultiplier.toFixed(1)}× conservative basket)\n` +
     `Wellbeing-equivalent satellite (not cash): ${money(m.wellbeingEquivalent)}\n` +
     `Saving rate: ${m.savingRate.toFixed(1)}% · credit card debt ${money(m.debt)} · hardship ${m.hardship.toFixed(1)}%\n` +
+    `Communications spend: ${money(m.commsSpend)} (from ${money(BASE.communications)}; saving ${money(m.commsSaving)})\n` +
     `Transition gain index: ${Math.round(m.wellbeing.score)}/100 (${state.weighting || "custom"} weights)\n` +
     `Housing burden: ${m.housingBurden.toFixed(1)}% · food insecurity: ${m.foodInsecurity.toFixed(1)}%\n` +
     `Scenario: ${location.origin + location.pathname + location.hash}`;
