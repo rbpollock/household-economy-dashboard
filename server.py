@@ -706,6 +706,14 @@ class Handler(BaseHTTPRequestHandler):
                 with open(os.path.join(BASE, "og-landing.png"), "rb") as f:
                     self._send(200, f.read(), "image/png")
                 return
+            if path.startswith("/assets/illustrations/") and path.endswith((".png", ".webp")):
+                full_path = os.path.realpath(os.path.join(BASE, path.lstrip("/")))
+                allowed = os.path.realpath(os.path.join(BASE, "assets", "illustrations"))
+                if full_path.startswith(allowed + os.sep) and os.path.isfile(full_path):
+                    ctype = "image/webp" if full_path.endswith(".webp") else "image/png"
+                    with open(full_path, "rb") as f:
+                        self._send(200, f.read(), ctype)
+                    return
             if path == "/api/data":
                 qs = parse_qs(parsed.query)
                 force = "refresh" in qs

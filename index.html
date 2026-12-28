@@ -30,13 +30,21 @@
   .story-btn.primary{background:var(--red);border-color:var(--red);color:#fff}
   .story-btn.primary:hover{background:#871710}
   .story-shell{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(390px,1fr);gap:34px;align-items:start}
-  .story-art{position:sticky;top:86px;align-self:start;background:var(--paper);border:1px solid var(--line);padding:10px 10px 12px;box-shadow:0 1px 0 rgba(0,0,0,.03);transition:opacity .35s ease}
-  .story-art svg{display:block;width:100%;height:auto;background:#fffdf7}
+  .story-intro h1{animation:hero-in .8s cubic-bezier(.2,.7,.2,1) both}
+  .story-intro .deck{animation:hero-in .8s cubic-bezier(.2,.7,.2,1) .12s both}
+  .story-intro .actions{animation:hero-in .8s cubic-bezier(.2,.7,.2,1) .24s both}
+  @keyframes hero-in{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+  .story-art{position:sticky;top:86px;align-self:start;background:var(--paper);border:1px solid var(--line);padding:10px 10px 12px;box-shadow:0 10px 28px rgba(0,0,0,.06);transition:opacity .35s ease}
+  .art-frame{position:relative;aspect-ratio:16/9;overflow:hidden;background:#fffdf7;border:1px solid var(--line)}
+  .art-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;clip-path:inset(0 0 100% 0);transform:translateY(18px) scale(1.04);transition:opacity .65s ease,clip-path .85s cubic-bezier(.2,.7,.2,1),transform .85s cubic-bezier(.2,.7,.2,1);will-change:transform,opacity,clip-path}
+  .art-image.active{opacity:1;clip-path:inset(0 0 0 0);transform:translateY(0) scale(1)}
+  .art-frame::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(160,28,20,.12);pointer-events:none}
+  .art-tag{position:absolute;left:14px;bottom:14px;background:rgba(255,253,247,.94);border:1px solid var(--line);padding:7px 9px;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--red);font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.08)}
   .story-art .art-caption{display:flex;justify-content:space-between;gap:10px;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--red);font-weight:800;padding:8px 3px 0}
   .story-art .art-note{font-size:10px;color:var(--muted);line-height:1.4;padding:7px 3px 0;border-top:1px solid var(--line);margin-top:7px}
   .story-scenes{min-width:0}
-  .scene{min-height:78vh;padding:62px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;opacity:.62;transition:opacity .35s ease,transform .35s ease;scroll-margin-top:90px}
-  .scene.active{opacity:1}
+  .scene{min-height:78vh;padding:62px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;opacity:.55;transform:translateY(18px);transition:opacity .45s ease,transform .55s cubic-bezier(.2,.7,.2,1);scroll-margin-top:90px}
+  .scene.active{opacity:1;transform:none}
   .scene .eyebrow{margin-bottom:8px}
   .scene h2{font-size:clamp(30px,4.1vw,54px);line-height:1.02;letter-spacing:-.025em;margin:0 0 14px;max-width:600px}
   .scene p{font-size:15px;line-height:1.6;color:#4b4539;max-width:570px;margin:0 0 16px}
@@ -51,16 +59,6 @@
   .scene-dots{display:flex;gap:8px;align-items:center;margin-top:18px}
   .scene-dots a{display:block;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--muted);text-decoration:none;font-size:10px;font-weight:800;text-align:center;line-height:26px}
   .scene-dots a.current{border-color:var(--red);background:#fbeee9;color:var(--red)}
-  .art-layer{opacity:0;transition:opacity .45s ease;transform-origin:320px 260px;transform:translateY(10px)}
-  .art-layer.active{opacity:1;transform:none}
-  .draw{stroke-dasharray:800;stroke-dashoffset:800;transition:stroke-dashoffset 1.15s ease .1s}
-  .art-layer.active .draw{stroke-dashoffset:0}
-  .pulse{animation:pulse 2.5s ease-in-out infinite;transform-origin:center}
-  @keyframes pulse{0%,100%{opacity:.65}50%{opacity:1}}
-  .art-label{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:1.5px;fill:#6c6455}
-  .art-label.red{fill:#a01c14;font-weight:800}
-  .art-label.big{font-size:15px;font-weight:800;letter-spacing:1px}
-  .art-note{font-size:10px;color:var(--muted);margin-top:4px}
   .story-finish{padding:34px 0 12px;border-bottom:1px solid var(--line)}
   .story-finish h2{font-size:clamp(26px,3.4vw,42px);line-height:1.05}
   .story-finish p{max-width:720px;font-size:14px;color:#4b4539;line-height:1.55}
@@ -72,7 +70,6 @@
     .story-shell{grid-template-columns:1fr}
     .story-art{position:relative;top:auto;margin:18px 0 10px}
     .scene{min-height:64vh;padding:46px 0;opacity:.8}
-    .story-art svg{max-height:360px}
   }
   @media(max-width:560px){
     .story-intro .actions .story-btn{width:100%}
@@ -83,9 +80,9 @@
   }
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
-    .story-art,.scene,.art-layer,.draw{transition:none!important}
-    .draw{stroke-dashoffset:0!important}
-    .pulse{animation:none!important;opacity:1}
+    .story-art,.scene,.art-image{transition:none!important}
+    .art-image{transform:none!important;clip-path:none!important}
+    .story-intro h1,.story-intro .deck,.story-intro .actions{animation:none!important}
   }
 </style>
 </head>
@@ -183,141 +180,16 @@
     </div>
 
     <aside class="story-art" aria-label="Illustration that changes with the story">
-      <svg id="story-svg" viewBox="0 0 640 520" role="img" aria-labelledby="art-title" aria-describedby="art-desc">
-        <title id="art-title">A day in a local economy</title>
-        <desc id="art-desc">Five illustrated scenes: a kitchen table, shared cooperation, community support, local ownership and a local food feast.</desc>
-        <defs>
-          <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
-            <path d="M0 0 L8 4 L0 8 Z" fill="#a01c14"/>
-          </marker>
-        </defs>
-        <rect x="0" y="0" width="640" height="520" fill="#fffdf7"/>
-        <g opacity=".35" stroke="#dcd2be" stroke-width="1">
-          <path d="M20 20 H620 M20 500 H620 M20 20 V500 M620 20 V500"/>
-        </g>
-
-        <g class="art-layer active" id="layer-0" aria-hidden="false">
-          <text x="32" y="45" class="art-label red">01 · KITCHEN TABLE</text>
-          <text x="32" y="70" class="art-label big" fill="#181611">The household cost stack</text>
-          <path class="draw" d="M100 350 H540" stroke="#181611" stroke-width="8" stroke-linecap="round" fill="none"/>
-          <path d="M135 355 L125 470 M505 355 L515 470" stroke="#181611" stroke-width="6" stroke-linecap="round"/>
-          <rect x="120" y="230" width="125" height="82" fill="#f5e2c2" stroke="#9a5b00" stroke-width="3"/>
-          <path d="M132 260 H232 M140 282 H220" stroke="#9a5b00" stroke-width="3"/>
-          <text x="132" y="305" class="art-label red">FOOD</text>
-          <rect x="280" y="178" width="115" height="134" fill="#fffdf7" stroke="#a01c14" stroke-width="3"/>
-          <path d="M272 182 L340 132 L405 182" stroke="#a01c14" stroke-width="4" fill="none"/>
-          <path d="M314 236 H350 M314 264 H350" stroke="#6c6455" stroke-width="3"/>
-          <text x="287" y="302" class="art-label red">HOUSING</text>
-          <rect x="424" y="238" width="86" height="74" fill="#fbeee9" stroke="#a01c14" stroke-width="3"/>
-          <path d="M438 255 H494 M438 275 H494 M438 295 H494" stroke="#a01c14" stroke-width="3"/>
-          <text x="427" y="326" class="art-label red">ENERGY</text>
-          <path class="draw" d="M90 160 C240 80 450 80 560 150" stroke="#a01c14" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
-          <text x="100" y="118" class="art-label">COSTS LEAK OUTWARD</text>
-          <text x="410" y="410" class="art-label red">$81,905 BASELINE</text>
-        </g>
-
-        <g class="art-layer" id="layer-1" aria-hidden="true">
-          <text x="32" y="45" class="art-label red">02 · COOPERATION</text>
-          <text x="32" y="70" class="art-label big" fill="#181611">A different arithmetic</text>
-          <rect x="80" y="240" width="180" height="120" fill="#fbf4e5" stroke="#a01c14" stroke-width="3"/>
-          <path d="M94 264 H245 M94 294 H245 M94 324 H245" stroke="#a01c14" stroke-width="2"/>
-          <text x="99" y="342" class="art-label red">SHARED WORKSHOP</text>
-          <circle cx="365" cy="260" r="42" fill="none" stroke="#a01c14" stroke-width="5"/>
-          <circle cx="470" cy="260" r="42" fill="none" stroke="#a01c14" stroke-width="5"/>
-          <path class="draw" d="M365 260 L410 200 L470 260 M410 200 L365 260 M410 200 L445 200" stroke="#a01c14" stroke-width="4" fill="none"/>
-          <path d="M390 290 H475 M420 290 V330" stroke="#181611" stroke-width="4"/>
-          <text x="344" y="322" class="art-label red">BIKE CO-OP</text>
-          <path d="M115 405 H210 L235 365 H300 L330 405 H385" stroke="#181611" stroke-width="5" fill="none"/>
-          <circle cx="155" cy="416" r="16" fill="#fffdf7" stroke="#181611" stroke-width="4"/>
-          <circle cx="340" cy="416" r="16" fill="#fffdf7" stroke="#181611" stroke-width="4"/>
-          <path d="M120 382 H310" stroke="#a01c14" stroke-width="3"/>
-          <text x="420" y="402" class="art-label red">SHARED VEHICLES</text>
-          <path class="draw" d="M90 120 H550" stroke="#a01c14" stroke-width="3" fill="none"/>
-          <text x="80" y="98" class="art-label red">SHARING · CO-OPS · MUTUAL AID</text>
-          <text x="435" y="470" class="art-label red">$12,879 CASH FREED</text>
-        </g>
-
-        <g class="art-layer" id="layer-2" aria-hidden="true">
-          <text x="32" y="45" class="art-label red">03 · COMMUNITY VALUE</text>
-          <text x="32" y="70" class="art-label big" fill="#181611">Support is infrastructure</text>
-          <circle cx="320" cy="255" r="62" fill="#f5e2c2" stroke="#9a5b00" stroke-width="4"/>
-          <text x="289" y="255" class="art-label red">COMMONS</text>
-          <text x="278" y="278" class="art-label">CARE · TIME · TRUST</text>
-          <g fill="none" stroke="#a01c14" stroke-width="2.5">
-            <path class="draw" d="M320 190 L320 110 M365 235 L475 185 M365 280 L475 330 M275 235 L165 185 M275 280 L165 330 M320 320 L320 400"/>
-          </g>
-          <g stroke="#a01c14" stroke-width="3" fill="#fbeee9">
-            <circle cx="320" cy="95" r="30"/>
-            <circle cx="500" cy="170" r="30"/>
-            <circle cx="500" cy="355" r="30"/>
-            <circle cx="140" cy="170" r="30"/>
-            <circle cx="140" cy="355" r="30"/>
-            <circle cx="320" cy="420" r="30"/>
-          </g>
-          <g stroke="#6c6455" stroke-width="3" stroke-linecap="round">
-            <path d="M308 140 V118 M332 140 V118 M140 215 V193 M164 215 V193 M140 400 V378 M164 400 V378 M308 465 V443 M332 465 V443"/>
-          </g>
-          <text x="273" y="92" class="art-label red">ELDERCARE</text>
-          <text x="470" y="120" class="art-label red">ADVICE</text>
-          <text x="456" y="388" class="art-label red">SHARED WORK</text>
-          <text x="70" y="128" class="art-label red">CHILDCARE</text>
-          <text x="88" y="395" class="art-label red">PEER CREDIT</text>
-          <text x="274" y="464" class="art-label red">WORKSHOPS</text>
-          <circle class="pulse" cx="320" cy="255" r="82" fill="none" stroke="#a01c14" stroke-width="2" stroke-dasharray="4 8"/>
-        </g>
-
-        <g class="art-layer" id="layer-3" aria-hidden="true">
-          <text x="32" y="45" class="art-label red">04 · LOCAL OWNERSHIP</text>
-          <text x="32" y="70" class="art-label big" fill="#181611">The local loop</text>
-          <circle cx="320" cy="250" r="58" fill="#f5e2c2" stroke="#9a5b00" stroke-width="4"/>
-          <text x="288" y="245" class="art-label red">LOCAL</text>
-          <text x="266" y="270" class="art-label">OWNERSHIP</text>
-          <g stroke="#a01c14" stroke-width="3" fill="none">
-            <path class="draw" d="M320 140 C220 120 160 170 170 260 C180 350 260 405 350 390 C450 375 520 315 500 220 C480 150 420 115 320 140 Z" marker-end="url(#arrow)"/>
-          </g>
-          <g fill="#fbf4e5" stroke="#a01c14" stroke-width="3">
-            <rect x="72" y="185" width="112" height="82"/>
-            <rect x="454" y="160" width="112" height="82"/>
-            <rect x="90" y="350" width="112" height="82"/>
-            <rect x="454" y="350" width="112" height="82"/>
-          </g>
-          <text x="88" y="214" class="art-label red">FOOD HUB</text>
-          <text x="87" y="240" class="art-label">FARMS · MILL · COLD CHAIN</text>
-          <text x="473" y="190" class="art-label red">MAKERS</text>
-          <text x="472" y="216" class="art-label">REPAIR · REUSE</text>
-          <text x="108" y="379" class="art-label red">CREDIT</text>
-          <text x="108" y="405" class="art-label">LOCAL FINANCE</text>
-          <text x="470" y="379" class="art-label red">ENERGY</text>
-          <text x="470" y="405" class="art-label">SOLAR · TRANSIT</text>
-          <path class="draw" d="M280 265 C190 250 145 270 145 345" stroke="#a01c14" stroke-width="3" fill="none"/>
-          <text x="240" y="485" class="art-label red">40.4% → 76.2% → 91.3%</text>
-        </g>
-
-        <g class="art-layer" id="layer-4" aria-hidden="true">
-          <text x="32" y="45" class="art-label red">05 · SHARED TABLE</text>
-          <text x="32" y="70" class="art-label big" fill="#181611">Start where you are</text>
-          <path d="M110 265 H530" stroke="#181611" stroke-width="8" stroke-linecap="round"/>
-          <path d="M145 272 L130 430 M495 272 L510 430" stroke="#181611" stroke-width="6" stroke-linecap="round"/>
-          <ellipse cx="320" cy="245" rx="135" ry="24" fill="#fbf4e5" stroke="#a01c14" stroke-width="3"/>
-          <ellipse cx="210" cy="232" rx="34" ry="22" fill="#fbeee9" stroke="#a01c14" stroke-width="2"/>
-          <ellipse cx="325" cy="225" rx="34" ry="22" fill="#fbeee9" stroke="#a01c14" stroke-width="2"/>
-          <ellipse cx="440" cy="232" rx="34" ry="22" fill="#fbeee9" stroke="#a01c14" stroke-width="2"/>
-          <g stroke="#a01c14" stroke-width="3" fill="#f5e2c2">
-            <circle cx="205" cy="122" r="24"/>
-            <circle cx="320" cy="108" r="24"/>
-            <circle cx="435" cy="122" r="24"/>
-          </g>
-          <path d="M180 166 H460 M220 148 H420" stroke="#9a5b00" stroke-width="3" stroke-linecap="round"/>
-          <path d="M165 166 L190 148 L215 166 M295 148 L320 130 L345 148 M405 166 L435 145 L460 166" stroke="#9a5b00" stroke-width="2" fill="none"/>
-          <path d="M170 300 H470" stroke="#a01c14" stroke-width="2" stroke-dasharray="3 8"/>
-          <text x="240" y="334" class="art-label red">JUNE 21</text>
-          <text x="192" y="364" class="art-label red">LOCAL FOOD FEAST</text>
-          <path class="draw" d="M130 90 H510" stroke="#a01c14" stroke-width="3" fill="none"/>
-          <text x="236" y="470" class="art-label red">A THOUSAND EXPERIMENTS, COORDINATED.</text>
-        </g>
-      </svg>
-      <div class="art-caption"><span id="scene-caption">01 · Kitchen table</span><span>SVG illustration · no stock photos</span></div>
-      <div class="art-note">Scene art changes as you scroll. The model numbers are illustrative; each page has its own assumptions and sources.</div>
+      <div class="art-frame" id="art-frame">
+        <img class="art-image active" data-scene="0" src="/assets/illustrations/kitchen-table.webp" alt="Woodcut-style kitchen table with household food, housing and energy costs." fetchpriority="high" />
+        <img class="art-image" data-scene="1" src="/assets/illustrations/cooperation.webp" alt="Cooperative tools, shared vehicles and neighbors in a food co-op." loading="eager" />
+        <img class="art-image" data-scene="2" src="/assets/illustrations/community.webp" alt="Neighbors around a shared table, connected by care and mutual aid." loading="eager" />
+        <img class="art-image" data-scene="3" src="/assets/illustrations/local-loop.webp" alt="A local economy map with food hubs, makers, energy and finance." loading="eager" />
+        <img class="art-image" data-scene="4" src="/assets/illustrations/food-feast.webp" alt="A joyful local food feast at a long outdoor table." loading="eager" />
+        <div class="art-tag"><span id="scene-caption">01 · Kitchen table</span></div>
+      </div>
+      <div class="art-caption"><span id="scene-chapter">Scene 1 of 5</span><span>Original illustration · generated for this project</span></div>
+      <div class="art-note">Images change as you scroll: clip-path reveals, subtle parallax and a red-thread local economy narrative. No stock photos.</div>
     </aside>
   </div>
 
@@ -339,16 +211,19 @@
 <script>
 (function(){
   const scenes = Array.from(document.querySelectorAll('.scene'));
-  const layers = scenes.map((s,i)=>document.getElementById('layer-'+i));
+  const artImages = scenes.map((s,i)=>document.querySelector('.art-image[data-scene="'+i+'"]'));
   const caption = document.getElementById('scene-caption');
+  const chapter = document.getElementById('scene-chapter');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const captions = ['01 · Kitchen table','02 · Cooperation','03 · Community value','04 · Local ownership','05 · Action'];
   let active = 0;
   function setActive(i){
     if(i<0 || i>=scenes.length) return;
     active = i;
     scenes.forEach((s,j)=>s.classList.toggle('active', j===i));
-    layers.forEach((l,j)=>{ l.classList.toggle('active', j===i); l.setAttribute('aria-hidden', j===i?'false':'true'); });
+    artImages.forEach((img,j)=>{ img.classList.toggle('active', j===i); img.setAttribute('aria-hidden', j===i?'false':'true'); if(j!==i) img.style.transform = 'translateY(18px) scale(1.04)'; });
     caption.textContent = captions[i];
+    chapter.textContent = 'Scene '+(i+1)+' of '+scenes.length;
     scenes.forEach((s,j)=>{ if(s.querySelector('.scene-dots')) s.querySelector('.scene-dots').setAttribute('aria-hidden', j===i?'false':'true'); });
   }
   function update(){
@@ -356,12 +231,20 @@
     let idx = 0;
     scenes.forEach((s,i)=>{ if(marker >= s.offsetTop) idx=i; });
     setActive(idx);
+    const scene = scenes[idx];
+    const p = Math.max(0, Math.min(1, (marker - scene.offsetTop) / scene.offsetHeight));
+    const img = artImages[idx];
+    if (reduced.matches) {
+      img.style.transform = 'none';
+    } else {
+      img.style.transform = 'translateY('+((p-.5)*-24)+'px) scale('+(1.04-.04*p)+')';
+    }
   }
   window.addEventListener('scroll', update, {passive:true});
   window.addEventListener('resize', update, {passive:true});
   update();
   // Poll as a fallback for environments that throttle native scroll events.
-  window.setInterval(update, 120);
+  window.setInterval(update, 50);
 })();
 </script>
 </body>

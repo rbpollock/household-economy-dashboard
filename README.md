@@ -112,7 +112,7 @@ The classic `/transition` page remains for comparison. Both pages share the same
 ## How it works
 
 - `server.py` — HTTP server + `/api/data` JSON endpoint. Fetches BLS in one batched POST (10 series, 2019–2026) and FRED CSVs in parallel with `curl`, merges with the last good cache, computes year-over-year changes, 2019-indexed series and the payload, and writes `cache.json`.
-- `index.html` — the `/` illustrated scroll narrative (also `/story`): five scenes (kitchen table, cooperation, community value, local ownership, action), custom inline SVG art, sticky scene art, scroll-driven scene changes and reduced-motion support.
+- `index.html` — the `/` illustrated scroll narrative (also `/story`): five scenes (kitchen table, cooperation, community value, local ownership, action), generated woodcut/screenprint illustrations in `assets/illustrations/`, sticky art, clip-path reveals, scroll-driven parallax and scene changes, and reduced-motion support. `assets/illustrations/README.md` lists the illustration briefs and stock-search alternatives.
 - `intro.html` — the `/intro` World Localization Day page: localization framing, why localization matters, quotations with attribution and links, highlights of the model pages, and action links. No framework, no CDN.
 - `dashboard.html` — the `/dashboard` live dashboard. Fetches `/api/data` on load, renders SVG/HTML charts, supports hover tooltips on the line chart, clickable legend toggles, a Refresh button, and hourly auto-refresh.
 - `transition.html` — the classic `/transition` model page. Pure client-side; it reads `/api/data` for live baselines and recomputes the budget model on every slider move.
