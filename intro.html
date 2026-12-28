@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Going Local — The Kitchen-Table Economy</title>
+<meta name="description" content="Why localization matters — and four connected models for household costs, cooperative transition, community value and local leakage. Inspired by World Localization Day." />
+<link rel="canonical" href="https://household-dashboard-lake.vercel.app/intro" />
+<meta name="theme-color" content="#f3efe4" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Kitchen-Table Economy" />
+<meta property="og:title" content="Going Local — The Kitchen-Table Economy" />
+<meta property="og:description" content="A hopeful, practical direction for the economy: shorter supply chains, stronger communities, local ownership and better coordination." />
+<meta property="og:url" content="https://household-dashboard-lake.vercel.app/intro" />
+<meta property="og:image" content="https://household-dashboard-lake.vercel.app/og-landing.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Going Local — Kitchen-Table Economy, with models for household costs, community value and local ownership." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Going Local — The Kitchen-Table Economy" />
+<meta name="twitter:description" content="Why localization matters — and four connected models for household costs, cooperative transition and local leakage." />
+<meta name="twitter:image" content="https://household-dashboard-lake.vercel.app/og-landing.png" />
+<link rel="stylesheet" href="/theme.css" />
+<style>
+  .hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.8fr);gap:30px;align-items:end;margin:8px 0 30px}
+  .hero h1{font-size:clamp(48px,7.4vw,94px);line-height:.9;letter-spacing:-.04em;margin:10px 0 18px}
+  .hero h1 .accent{color:var(--red)}
+  .hero .deck{font-size:clamp(17px,1.85vw,21px);line-height:1.45;max-width:760px;margin-bottom:0}
+  .hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}
+  .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:10px 14px;font-size:12px;font-weight:750;letter-spacing:.02em;border-radius:3px}
+  .btn:hover{border-color:#b9ad94}
+  .btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+  .btn.primary:hover{background:#871710}
+  .hero-card{padding:22px 22px 18px;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between}
+  .hero-card blockquote{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:27px;line-height:1.08;letter-spacing:-.015em;margin:12px 0 14px}
+  .attrib{font-size:10.5px;color:var(--muted);line-height:1.5;margin:0}
+  .attrib a{color:#3b4e7a}
+  .pillars{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;padding-top:13px;border-top:1px solid var(--line)}
+  .pillars span{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--red);border:1px solid #e5d8c2;background:#fbf4e5;padding:5px 8px;border-radius:99px}
+  .quote-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+  .why-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .quote-card{display:flex;flex-direction:column;min-height:198px}
+  .quote-card blockquote{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:19px;line-height:1.18;letter-spacing:-.005em;margin:0 0 14px;flex:1}
+  .quote-card .src{font-size:10px;color:var(--muted);line-height:1.45;border-top:1px solid var(--line);padding-top:10px}
+  .quote-card .src a{color:#3b4e7a}
+  .model-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+  .model-card{display:flex;flex-direction:column;min-height:220px;padding:20px 20px 18px}
+  .model-card .eyebrow{margin-bottom:7px}
+  .model-card h3{font-size:24px;line-height:1.03;margin:0 0 9px}
+  .model-card p{font-size:12px;line-height:1.5;color:#4b4539;margin:0 0 16px}
+  .metric{display:flex;align-items:baseline;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+  .metric b{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:31px;line-height:1;color:var(--red);font-weight:600}
+  .metric span{font-size:10px;color:var(--muted);line-height:1.3}
+  .model-card .go{margin-top:auto;font-size:11px;font-weight:800;text-decoration:none;color:var(--red);letter-spacing:.02em}
+  .model-card .go:hover{text-decoration:underline}
+  .cost-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:12px}
+  .cost-strip .cell{background:var(--paper);padding:15px 17px;min-height:108px}
+  .cost-strip .l{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800;line-height:1.3}
+  .cost-strip .v{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:30px;line-height:1;margin-top:7px;color:var(--ink)}
+  .cost-strip .s{font-size:10px;color:var(--muted);line-height:1.35;margin-top:5px}
+  .action-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+  .action{display:flex;flex-direction:column;text-decoration:none;background:var(--paper);border:1px solid var(--line);padding:15px;min-height:116px}
+  .action:hover{border-color:#b9ad94}
+  .action .k{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--red);font-weight:800;margin-bottom:6px}
+  .action .t{font-size:12px;font-weight:750;line-height:1.25;margin-bottom:4px}
+  .action .d{font-size:10px;color:var(--muted);line-height:1.4}
+  .sources{font-size:11px;line-height:1.55;color:#4b4539}
+  .sources ul{margin:8px 0 0;padding-left:18px}
+  .sources li{margin:3px 0}
+  .sources a{color:#3b4e7a}
+  .closing{background:#fbf6e8;border-left:3px solid var(--red);padding:18px 20px;margin:26px 0 0}
+  .closing p{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:23px;line-height:1.17;letter-spacing:-.01em;margin:0}
+  .closing small{display:block;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:10.5px;color:var(--muted);line-height:1.45;margin-top:9px}
+  .byline a{color:#3b4e7a}
+  @media(max-width:900px){.hero{grid-template-columns:1fr}.quote-grid{grid-template-columns:1fr}.why-grid{grid-template-columns:1fr 1fr}.model-grid{grid-template-columns:1fr}.action-grid{grid-template-columns:1fr 1fr}.cost-strip{grid-template-columns:1fr}}
+  @media(max-width:560px){.action-grid{grid-template-columns:1fr}.why-grid{grid-template-columns:1fr}.hero h1{font-size:54px}.hero-actions .btn{width:100%;justify-content:center}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="mark">■</span>Kitchen-Table Economy</div>
+    <nav class="pnav">
+      <a href="/">The story</a>
+      <a href="/intro" class="active">Why localize</a>
+      <a href="/dashboard">Live dashboard</a>
+      <a href="/transition">Transition model</a>
+      <a href="/v2">Model v2</a>
+      <a href="/localization">Zero leakage</a>
+    </nav>
+    <span class="tag">GOING LOCAL · JUNE 21</span>
+  </div>
+</div>
+
+<main class="page">
+  <header class="hero">
+    <div class="hero-copy">
+      <div class="kicker">World Localization Day · June 21</div>
+      <h1>Going local,<br><span class="accent">together.</span></h1>
+      <p class="deck">A hopeful, practical direction for the economy: shorten the distance between producers and consumers, keep more value circulating in our communities, and coordinate what we share — food, energy, care, land and capital — closer to home.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="/story">A day in a local economy →</a>
+        <a class="btn" href="#models">Explore the models</a>
+        <a class="btn" href="/dashboard">Open the live dashboard</a>
+        <a class="btn" href="#why">Why localize?</a>
+      </div>
+      <p class="byline" style="margin-top:16px">An independent modeling project inspired by the localization movement. <a href="https://worldlocalizationday.org/" target="_blank" rel="noopener">World Localization Day</a> is convened each June 21 by <a href="https://www.localfutures.org/" target="_blank" rel="noopener">Local Futures</a>.</p>
+    </div>
+    <aside class="card hero-card">
+      <div>
+        <div class="eyebrow">A solution multiplier</div>
+        <blockquote>“Localization is about bringing the economy back to a human scale.”</blockquote>
+        <p class="attrib">— <a href="https://www.localfutures.org/learn-take-action/getting-the-facts/localization/" target="_blank" rel="noopener">Local Futures, “Localization — a solution-multiplier”</a></p>
+      </div>
+      <div class="pillars" aria-label="Localization priorities">
+        <span>Local food systems</span><span>Strong communities</span><span>Resilient economies</span>
+      </div>
+    </aside>
+  </header>
+
+  <section id="why">
+    <div class="eyebrow">Why localization</div>
+    <h2>A systems strategy, not a nostalgia project.</h2>
+    <p class="sub">Localization is about rebuilding the relationships and supply chains that make communities resilient — while staying open to trade, ideas and friendship. It is a practical answer to concentration, fragility and the feeling that decisions are made somewhere else.</p>
+    <div class="hard-grid why-grid">
+      <div class="hard">
+        <h4>Resilience by design</h4>
+        <p>Shorter, more diverse supply chains and more local food, energy, repair and care capacity. Communities that meet more of their needs closer to home are better prepared for shocks. <a href="https://www.localfutures.org/taking-back-our-future-why-localization-matters/" target="_blank" rel="noopener">Local Futures</a></p>
+      </div>
+      <div class="hard">
+        <h4>Wealth that recirculates</h4>
+        <p>Local ownership keeps more spending and surplus in the community, supports place-based jobs and makes business more accountable. <a href="https://www.localfutures.org/learn-take-action/getting-the-facts/localization/" target="_blank" rel="noopener">Local Futures</a></p>
+      </div>
+      <div class="hard">
+        <h4>Cooperation at human scale</h4>
+        <p>Face-to-face networks, shared institutions and local coordination strengthen social trust, health and well-being — the things markets and governments cannot supply alone. <a href="https://www.localfutures.org/learn-take-action/getting-the-facts/localization/" target="_blank" rel="noopener">Local Futures</a></p>
+      </div>
+      <div class="hard">
+        <h4>Open, not isolated</h4>
+        <p>Localization is not ending all trade. Communities can export surpluses once local needs are met and import what they cannot produce — while cooperating internationally on shared problems. <a href="https://www.localfutures.org/learn-take-action/getting-the-facts/localization/" target="_blank" rel="noopener">Local Futures</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">In their words</div>
+    <h2>What World Localization Day is saying</h2>
+    <p class="sub">The case for going local is being made by farmers, organizers, economists, Indigenous communities and local-business networks around the world. These are a few of the movement’s own words.</p>
+    <div class="quote-grid">
+      <div class="quote-card card">
+        <blockquote>“Localization is about shortening the distance between producers and consumers — encouraging diversified production for domestic needs, instead of specialized production for export.”</blockquote>
+        <p class="src">— <a href="https://worldlocalizationday.org/about/" target="_blank" rel="noopener">World Localization Day, “About”</a></p>
+      </div>
+      <div class="quote-card card">
+        <blockquote>“Localization is about shifting power from transnational corporations to genuinely democratic institutions, while simultaneously building up regional self-reliance.”</blockquote>
+        <p class="src">— <a href="https://worldlocalizationday.org/about/" target="_blank" rel="noopener">World Localization Day, “About”</a></p>
+      </div>
+      <div class="quote-card card">
+        <blockquote>“Localization isn’t about ending all trade. Communities can still export surpluses once local needs are met, and they can still import goods that can’t be produced locally.”</blockquote>
+        <p class="src">— <a href="https://www.localfutures.org/learn-take-action/getting-the-facts/localization/" target="_blank" rel="noopener">Local Futures, “Localization — a solution-multiplier”</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="models">
+    <div class="eyebrow">Modeling &amp; cost pages</div>
+    <h2>From the kitchen table to the whole economy</h2>
+    <p class="sub">Four connected views: what households face now, what a cooperative transition could change, how the numbers look to different stakeholders, and how far localization can go.</p>
+    <div class="model-grid">
+      <article class="card model-card">
+        <div class="eyebrow">Live dashboard</div>
+        <h3>What households face right now</h3>
+        <div class="metric"><b>LIVE</b><span>FRED · BLS · CPI</span></div>
+        <p>Saving, credit-card debt, hardship withdrawals, food insecurity, housing, energy and prices — updated from public data and shown as charts and a stress board.</p>
+        <a class="go" href="/dashboard">Open the live dashboard →</a>
+      </article>
+      <article class="card model-card">
+        <div class="eyebrow">Transition model</div>
+        <h3>From ownership to access</h3>
+        <div class="metric"><b>75.4</b><span>/100 transition score in the 2-year max 2028 scenario</span></div>
+        <p>Move sharing, co-op, mutual-aid, time-bank and trust levers. See what happens to the cost stack, saving rate, debt, hardship and household time.</p>
+        <a class="go" href="/transition">Open the transition model →</a>
+      </article>
+      <article class="card model-card">
+        <div class="eyebrow">Transition Lab v2</div>
+        <h3>One model, six views</h3>
+        <div class="metric"><b>6</b><span>stakeholder views · shareable scenarios</span></div>
+        <p>Household, organizer, policymaker, funder, researcher and skeptic views; a nine-dimension transition index; community value, WELLBY satellite and reweighting.</p>
+        <a class="go" href="/v2">Open Transition Lab v2 →</a>
+      </article>
+      <article class="card model-card">
+        <div class="eyebrow">Zero Leakage</div>
+        <h3>How local can the money go?</h3>
+        <div class="metric"><b>40.4% → 76.2% → 91.3%</b><span>local today → max feasible → 90% stretch</span></div>
+        <p>A sector-by-sector planner: what can go local, what cannot, the creative replacements, hard limits and residual leakage. Includes food, energy, housing, finance, medicine and more.</p>
+        <a class="go" href="/localization">Open the Zero Leakage lab →</a>
+      </article>
+    </div>
+    <div class="cost-strip" aria-label="Cost model highlights">
+      <div class="cell"><div class="l">Household spending baseline</div><div class="v">$81,905</div><div class="s">BLS Consumer Expenditure Survey, average consumer unit (2025)</div></div>
+      <div class="cell"><div class="l">2028 max scenario</div><div class="v">$12,879</div><div class="s">annual cash freed · 18.7% saving rate · 1.1% hardship withdrawals</div></div>
+      <div class="cell"><div class="l">Local share, reference case</div><div class="v">40.4%</div><div class="s">local spending in the 2028 food+housing 90 scenario; 76.2% at max feasible effort</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Start where you are</div>
+    <h2>Localization is a practice, not a wait.</h2>
+    <p class="sub">The movement is already building the alternatives. These are invitations from World Localization Day and Local Futures — not endorsements of this model, but ways to join the work.</p>
+    <div class="action-grid">
+      <a class="action" href="https://worldlocalizationday.org/get-involved/" target="_blank" rel="noopener">
+        <span class="k">June 21</span><span class="t">Get involved this June</span><span class="d">Attend, host or dedicate an event for World Localization Day.</span>
+      </a>
+      <a class="action" href="https://actionguide.localfutures.org/" target="_blank" rel="noopener">
+        <span class="k">Action Guide</span><span class="t">157 actions to go local</span><span class="d">A practical guide to strengthening local economies, communities and food systems.</span>
+      </a>
+      <a class="action" href="https://worldlocalizationday.org/local-food-feast/" target="_blank" rel="noopener">
+        <span class="k">Food</span><span class="t">Host a Local Food Feast</span><span class="d">Celebrate local food economies by gathering around a meal grown close to home.</span>
+      </a>
+      <a class="action" href="https://www.localfutures.org/programs/global-to-local/planet-local/" target="_blank" rel="noopener">
+        <span class="k">Projects</span><span class="t">Browse Planet Local</span><span class="d">Examples of local and regional enterprises meeting real needs right now.</span>
+      </a>
+    </div>
+  </section>
+
+  <div class="closing">
+    <p>“The future is not a single blueprint. It is a thousand local experiments, coordinated.”</p>
+    <small>That is the wager of this project: if more households share, cooperate, own locally and spend closer to home, the arithmetic of everyday life can change — and the coordination is how the experiments become a movement.</small>
+  </div>
+
+  <section id="sources">
+    <div class="eyebrow">Sources &amp; attribution</div>
+    <h2>Where this page comes from</h2>
+    <div class="sources">
+      <p>This page draws on public materials from <a href="https://worldlocalizationday.org/" target="_blank" rel="noopener">World Localization Day</a> and <a href="https://www.localfutures.org/" target="_blank" rel="noopener">Local Futures</a>. Quotations are linked to the pages from which they are taken and remain the work of their authors. The Kitchen-Table Economy is an independent modeling project; it is not affiliated with or endorsed by Local Futures.</p>
+      <ul>
+        <li><a href="https://worldlocalizationday.org/about/" target="_blank" rel="noopener">World Localization Day — “About”</a> (history, June 21, definition of localization, Local Futures as convenor).</li>
+        <li><a href="https://worldlocalizationday.org/" target="_blank" rel="noopener">World Localization Day — home</a> (local food systems, strong communities, resilient economies; June events).</li>
+        <li><a href="https://www.localfutures.org/learn-take-action/getting-the-facts/localization/" target="_blank" rel="noopener">Local Futures — “Localization: a solution-multiplier”</a> (definition, benefits, trade, policy and grassroots action).</li>
+        <li><a href="https://www.localfutures.org/taking-back-our-future-why-localization-matters/" target="_blank" rel="noopener">Local Futures — “Taking Back Our Future: Why Localization Matters”</a> (resilience, self-determination, decentralized authority).</li>
+        <li><a href="https://actionguide.localfutures.org/" target="_blank" rel="noopener">Local Futures — Localization Action Guide</a> and <a href="https://www.localfutures.org/programs/global-to-local/planet-local/" target="_blank" rel="noopener">Planet Local library</a>.</li>
+      </ul>
+      <p style="margin-top:10px">Quotations accessed December 2026. Model figures on this page use the same transparent engine and reference scenarios as the linked pages; they are illustrative, not forecasts.</p>
+    </div>
+  </section>
+</main>
+</body>
+</html>

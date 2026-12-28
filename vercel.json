@@ -4,7 +4,8 @@
   "trailingSlash": false,
   "rewrites": [
     { "source": "/dashboard", "destination": "/dashboard.html" },
-    { "source": "/story", "destination": "/story.html" },
+    { "source": "/intro", "destination": "/intro.html" },
+    { "source": "/story", "destination": "/index.html" },
     { "source": "/transition", "destination": "/transition.html" },
     { "source": "/v2", "destination": "/v2.html" },
     { "source": "/localization", "destination": "/localization.html" }

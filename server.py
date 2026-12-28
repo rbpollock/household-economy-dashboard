@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Live household-economy server.
 
-Serves the intro landing page at /, the live dashboard at /dashboard, the model
-pages, and a JSON API at /api/data. Data is pulled from the BLS public API
-(CPI) and FRED CSV endpoints (average prices, energy, macro), cached on disk,
-and recomputed on demand. No API keys required.
+Serves the illustrated story landing at /, the World Localization Day intro at
+/intro, the live dashboard at /dashboard, the model pages, and a JSON API at
+/api/data. Data is pulled from the BLS public API (CPI) and FRED CSV endpoints
+(average prices, energy, macro), cached on disk, and recomputed on demand. No
+API keys required.
 """
 import csv
 import io
@@ -25,6 +26,7 @@ CACHE_PATH = os.path.join(CACHE_DIR, "cache.json")
 BLS_CACHE_PATH = os.path.join(CACHE_DIR, "bls_cache.json")
 FALLBACK_PATH = os.path.join(BASE, "fallback_raw.json")
 INDEX_PATH = os.path.join(BASE, "index.html")
+INTRO_PATH = os.path.join(BASE, "intro.html")
 DASHBOARD_PATH = os.path.join(BASE, "dashboard.html")
 PORT = int(os.environ.get("PORT", "8770"))
 TTL_SECONDS = 3600
@@ -668,8 +670,12 @@ class Handler(BaseHTTPRequestHandler):
                 with open(DASHBOARD_PATH, "rb") as f:
                     self._send(200, f.read(), "text/html; charset=utf-8")
                 return
+            if path in ("/intro", "/intro.html"):
+                with open(INTRO_PATH, "rb") as f:
+                    self._send(200, f.read(), "text/html; charset=utf-8")
+                return
             if path in ("/story", "/story.html"):
-                with open(os.path.join(BASE, "story.html"), "rb") as f:
+                with open(INDEX_PATH, "rb") as f:
                     self._send(200, f.read(), "text/html; charset=utf-8")
                 return
             if path in ("/transition", "/transition.html"):
@@ -733,8 +739,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    if not os.path.exists(INDEX_PATH) or not os.path.exists(DASHBOARD_PATH):
-        raise SystemExit("index.html and dashboard.html must exist next to server.py")
+    if not os.path.exists(INDEX_PATH) or not os.path.exists(INTRO_PATH) or not os.path.exists(DASHBOARD_PATH):
+        raise SystemExit("index.html, intro.html and dashboard.html must exist next to server.py")
     # Warm the cache at boot; failures fall back to cache/fallback_raw.json.
     try:
         get_payload()
