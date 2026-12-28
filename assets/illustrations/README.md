@@ -4,11 +4,11 @@ These are custom images generated for this project in an editorial woodcut/scree
 
 | File | Scene | Prompt / visual |
 |---|---|---|
-| `kitchen-table.png` / `.webp` | 01 · Kitchen table | A kitchen table with food basket, groceries, rent and utility papers, keys and coffee; a red thread of spending leaves the household. |
-| `cooperation.png` / `.webp` | 02 · Cooperation | Tool library, shared bicycle repair, shared electric car and a small food cooperative with neighbors carrying baskets. |
-| `community.png` / `.webp` | 03 · Community value | Neighbors around a shared table, childcare, eldercare, garden, workshop, shared yard work and a visible support network. |
+| `kitchen-table.png` / `.webp` | 01 · Kitchen table | A diverse multigenerational household at a kitchen table with a food basket, groceries, rent and utility papers, keys and coffee; the household cost stack in daily life. |
+| `cooperation.png` / `.webp` | 02 · Cooperation | A diverse group of neighbors at a community tool library and food co-op, sharing a bicycle repair stand and an electric car; different ages, ethnicities and abilities. |
+| `community.png` / `.webp` | 03 · Community value | A diverse circle of neighbors around a shared table, childcare, eldercare, garden, workshop and shared yard work; a visible support network. |
 | `local-loop.png` / `.webp` | 04 · Local ownership | A local economy map: food hub, makers, solar microgrid, credit union, transit and housing co-ops connected in a loop. |
-| `food-feast.png` / `.webp` | 05 · Action | A joyful outdoor Local Food Feast: long table, local produce, shared meal and a hopeful morning sky. |
+| `food-feast.png` / `.webp` | 05 · Action | A joyful outdoor Local Food Feast: long table, local produce, shared meal and a hopeful morning sky, with a diverse group of people of different ages, ethnicities and abilities. |
 
 ## Source note
 
