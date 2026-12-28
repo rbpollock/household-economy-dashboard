@@ -150,7 +150,7 @@
     <p class="sub">A household is not just a shopper; it is a small economy. Money arrives as income, then flows outward to big corporations or circulates through community institutions. Drag the slider to see how a general shift toward localization changes the balance.</p>
     <div class="sankey-grid">
       <div class="sankey-svg-wrap">
-        <svg viewBox="0 0 1000 560" role="img" aria-label="Sankey diagram of household money flowing from income sources to big corporations and community institutions">
+        <svg viewBox="0 0 1000 660" role="img" aria-label="Sankey diagram of household money flowing from income sources to big corporations and community institutions">
           <g>
             <rect class="flow-source" x="40" y="65" width="180" height="54" rx="2"/>
             <rect class="flow-source" x="40" y="180" width="180" height="54" rx="2"/>
@@ -163,12 +163,12 @@
             <text class="flow-label center" x="445" y="231">HOUSEHOLD</text>
             <text class="flow-label small" x="445" y="256">income → spending</text>
           </g>
-          <path id="source-flow-0" class="flow flow-in" d="M220 92 C315 92 330 210 420 210"/>
-          <path id="source-flow-1" class="flow flow-in" d="M220 207 C315 207 330 220 420 220"/>
-          <path id="source-flow-2" class="flow flow-in" d="M220 322 C315 322 330 230 420 230"/>
-          <path id="source-flow-3" class="flow flow-in" d="M220 437 C315 437 330 240 420 240"/>
-          <path id="corp-flow" class="flow flow-corp" d="M590 210 C690 210 700 150 820 150"/>
-          <path id="local-flow" class="flow flow-local" d="M590 240 C690 240 700 390 820 390"/>
+          <path id="source-flow-0" class="flow flow-in" d="M220 92 L420 210"/>
+          <path id="source-flow-1" class="flow flow-in" d="M220 207 L420 220"/>
+          <path id="source-flow-2" class="flow flow-in" d="M220 322 L420 230"/>
+          <path id="source-flow-3" class="flow flow-in" d="M220 437 L420 240"/>
+          <path id="corp-flow" class="flow flow-corp" d="M590 210 L820 150"/>
+          <path id="local-flow" class="flow flow-local" d="M590 240 L820 390"/>
           <g class="flow-corp-node">
             <rect x="820" y="110" width="145" height="100" rx="2"/>
             <text class="flow-label red" x="835" y="136">BIG CORPORATIONS</text>
@@ -187,8 +187,20 @@
           <text class="flow-label small" id="source-amount-2" x="52" y="333">$9,829 / yr</text>
           <text class="flow-label" x="52" y="429">OTHER INCOME</text>
           <text class="flow-label small" id="source-amount-3" x="52" y="448">$6,552 / yr</text>
+          <g id="sector-nodes" aria-label="Sector breakdown"></g>
           <text class="flow-label small" x="40" y="520">Stylized income sources</text>
           <text class="flow-label small" x="820" y="472">Modeled spending destinations</text>
+          <g class="flow-node" aria-hidden="true">
+            <path d="M260 548 H280 M270 538 V558" stroke="#9a5b00" stroke-width="2"/>
+            <rect x="294" y="533" width="12" height="24" fill="#f5e2c2" stroke="#9a5b00" stroke-width="1"/>
+            <text class="flow-label small" x="316" y="548">Household spending</text>
+            <path d="M565 548 H585 M575 538 V558" stroke="#a01c14" stroke-width="2"/>
+            <rect x="599" y="533" width="12" height="24" fill="#fbeee9" stroke="#a01c14" stroke-width="1"/>
+            <text class="flow-label small" x="621" y="548">Corporate / non-local</text>
+            <path d="M260 582 H280 M270 572 V592" stroke="#2c6740" stroke-width="2"/>
+            <rect x="294" y="567" width="12" height="24" fill="#e9f1e8" stroke="#2c6740" stroke-width="1"/>
+            <text class="flow-label small" x="316" y="582">Community / local ownership</text>
+          </g>
         </svg>
       </div>
       <div class="sankey-controls">
@@ -373,6 +385,24 @@
     ];
     document.getElementById('corp-list').innerHTML = corpItems.map(x => `<li>${x[0]} <b>${money(x[1])}</b></li>`).join('');
     document.getElementById('community-list').innerHTML = localItems.map(x => `<li>${x[0]} <b>${money(x[1])}</b></li>`).join('');
+    const sectorLabels = [
+      ['housing', 'Housing'],
+      ['food', 'Food'],
+      ['transport', 'Transport'],
+      ['communications', 'Communications'],
+      ['other', 'Other spending']
+    ];
+    document.getElementById('sector-nodes').innerHTML = sectorLabels.map((item, i) => {
+      const key = item[0];
+      const local = key === 'housing' ? vals.housing.local + vals.utilities.local : key === 'communications' ? vals.communications.local + vals.furnishings.local : vals[key].local;
+      const corp = key === 'housing' ? vals.housing.corp + vals.utilities.corp : key === 'communications' ? vals.communications.corp + vals.furnishings.corp : vals[key].corp;
+      const y = 470 + i * 31;
+      return `<rect x="610" y="${y-10}" width="195" height="22" fill="#fffdf7" stroke="#dcd2be"/>
+        <text x="620" y="${y+5}" font-size="10" fill="#181611">${item[1]}</text>
+        <text x="865" y="${y-2}" text-anchor="end" font-size="10" fill="#2c6740">${money(local)}</text>
+        <text x="865" y="${y+12}" text-anchor="end" font-size="10" fill="#a01c14">${money(corp)}</text>
+        <path d="M805 ${y+2} H835" stroke="#dcd2be" stroke-width="2"/>`;
+    }).join('');
   }
   sankeyRange.addEventListener('input', updateSankey);
   updateSankey();
