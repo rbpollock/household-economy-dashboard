@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Live household-economy dashboard server.
+"""Live household-economy server.
 
-Serves index.html and a JSON API at /api/data. Data is pulled from the
-BLS public API (CPI) and FRED CSV endpoints (average prices, energy, macro),
-cached on disk, and recomputed on demand. No API keys required.
+Serves the intro landing page at /, the live dashboard at /dashboard, the model
+pages, and a JSON API at /api/data. Data is pulled from the BLS public API
+(CPI) and FRED CSV endpoints (average prices, energy, macro), cached on disk,
+and recomputed on demand. No API keys required.
 """
 import csv
 import io
@@ -24,6 +25,7 @@ CACHE_PATH = os.path.join(CACHE_DIR, "cache.json")
 BLS_CACHE_PATH = os.path.join(CACHE_DIR, "bls_cache.json")
 FALLBACK_PATH = os.path.join(BASE, "fallback_raw.json")
 INDEX_PATH = os.path.join(BASE, "index.html")
+DASHBOARD_PATH = os.path.join(BASE, "dashboard.html")
 PORT = int(os.environ.get("PORT", "8770"))
 TTL_SECONDS = 3600
 BLS_TTL_SECONDS = 6 * 3600
@@ -662,6 +664,10 @@ class Handler(BaseHTTPRequestHandler):
                 with open(INDEX_PATH, "rb") as f:
                     self._send(200, f.read(), "text/html; charset=utf-8")
                 return
+            if path in ("/dashboard", "/dashboard.html"):
+                with open(DASHBOARD_PATH, "rb") as f:
+                    self._send(200, f.read(), "text/html; charset=utf-8")
+                return
             if path in ("/transition", "/transition.html"):
                 with open(os.path.join(BASE, "transition.html"), "rb") as f:
                     self._send(200, f.read(), "text/html; charset=utf-8")
@@ -684,6 +690,10 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if path == "/og-image.png":
                 with open(os.path.join(BASE, "og-image.png"), "rb") as f:
+                    self._send(200, f.read(), "image/png")
+                return
+            if path == "/og-landing.png":
+                with open(os.path.join(BASE, "og-landing.png"), "rb") as f:
                     self._send(200, f.read(), "image/png")
                 return
             if path == "/api/data":
@@ -719,8 +729,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    if not os.path.exists(INDEX_PATH):
-        raise SystemExit("index.html not found next to server.py")
+    if not os.path.exists(INDEX_PATH) or not os.path.exists(DASHBOARD_PATH):
+        raise SystemExit("index.html and dashboard.html must exist next to server.py")
     # Warm the cache at boot; failures fall back to cache/fallback_raw.json.
     try:
         get_payload()

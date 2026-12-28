@@ -32,9 +32,9 @@ tailscale serve --bg --https=8444 http://127.0.0.1:8770
 
 The project is Vercel-ready with no build step:
 
-- Static pages: `index.html`, `transition.html` (clean URL `/transition`).
+- Static pages: `index.html` (intro landing), `dashboard.html` (`/dashboard`), `transition.html` (`/transition`), `v2.html` (`/v2`), `localization.html` (`/localization`).
 - Live API: `api/data.py`, a Vercel Python Function mapped to `/api/data`. It reuses `api/server_core.py` (a copy of `server.py` with `/tmp` cache paths for the serverless filesystem) and bundles `api/fallback_raw.json` as a last-good snapshot.
-- `vercel.json` sets the `/transition` rewrite and the function memory/duration.
+- `vercel.json` sets the `/dashboard`, `/transition`, `/v2` and `/localization` rewrites and the function memory/duration.
 - `vercel.json` function `includeFiles` keeps the fallback snapshot in the bundle.
 
 Deploy with the Vercel CLI:
@@ -112,11 +112,12 @@ The classic `/transition` page remains for comparison. Both pages share the same
 ## How it works
 
 - `server.py` — HTTP server + `/api/data` JSON endpoint. Fetches BLS in one batched POST (10 series, 2019–2026) and FRED CSVs in parallel with `curl`, merges with the last good cache, computes year-over-year changes, 2019-indexed series and the payload, and writes `cache.json`.
-- `index.html` — no framework, no CDN. Fetches `/api/data` on load, renders SVG/HTML charts, supports hover tooltips on the line chart, clickable legend toggles, a Refresh button, and hourly auto-refresh.
+- `index.html` — the `/` intro landing page: World Localization Day framing, why localization matters, quotations with attribution and links, highlights of the dashboard/transition/v2/localization pages, and action links. No framework, no CDN.
+- `dashboard.html` — the `/dashboard` live dashboard. Fetches `/api/data` on load, renders SVG/HTML charts, supports hover tooltips on the line chart, clickable legend toggles, a Refresh button, and hourly auto-refresh.
 - `transition.html` — the classic `/transition` model page. Pure client-side; it reads `/api/data` for live baselines and recomputes the budget model on every slider move.
 - `v2.html` — the `/v2` Transition Lab. Uses `model.js`; adds stakeholder tabs, URL-encoded scenarios, share/export, thresholds, crosswalk and reweighting. `theme.css` is shared styling for v2.
 - `localization.html` — the `/localization` Zero Leakage lab. Uses `model.js`; interactive sector-by-sector planner for local replacement effort, maximum feasible local shares, difficulty ratings, hard limits, creative replacements and residual leakage. Includes the three definitions of zero leakage (ownership, supply chain, no large-corporate suppliers), a **traditional/herbal medicine** card (local apothecaries, medicinal herbs, traditional practitioners and the limits of entheogenic plants), finance/payment-rail alternatives (crypto, cash apps, platform co-ops), local biodiesel from waste oils/cover crops, and a **90% stretch scenario** showing what local shares would be required (housing 98%, utilities 95%, food 90%, transport 85%, household operations 95%, furnishings 85%, communications 85%, other 90%) and what residual remains (≈91.3% local, $6,389 leakage at the 2028 food+housing 90 scenario).
-- `og-image.png` — 1200×630 Open Graph/Twitter share card served at `/og-image.png`; each page has page-specific title/description and absolute `og:url`/`og:image` metadata.
+- `og-image.png` / `og-landing.png` — 1200×630 Open Graph/Twitter share cards served at `/og-image.png` and `/og-landing.png`; the landing uses `og-landing.png`, other pages use `og-image.png`, with page-specific title/description and absolute `og:url`/`og:image` metadata.
 - `theme.css` — shared styling for v2/localization.
 - `model.js` — canonical v2.12 engine: baseline budget, levers, presets, weights, logistic adoption path, trust feedback, community-connection value, local-economy lens, high-end replacement lens, policy guarantees, communications infrastructure and WELLBY satellite, and `compute(state, year)`. No dependencies; usable in a browser or Node.
 - `cache.json` — last successful raw pull. TTL is 1 hour for FRED; BLS series live in `bls_cache.json` with a 6-hour TTL. `?refresh=1` (the Refresh button) forces a new pull.
