@@ -21,6 +21,45 @@
 <meta name="twitter:image" content="https://household-dashboard-lake.vercel.app/og-image.png" />
 <link rel="stylesheet" href="/theme.css" />
 <style>
+  .sankey-panel{border-bottom:1px solid var(--line);padding:4px 0 26px;margin-bottom:18px}
+  .sankey-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.42fr);gap:20px;align-items:start}
+  .sankey-panel h2{font-size:clamp(28px,3.8vw,46px);margin:6px 0 8px}
+  .sankey-panel .sub{max-width:820px}
+  .sankey-panel .chart-note{font-size:10.5px;line-height:1.5;max-width:760px}
+  .sankey-controls{background:var(--paper);border:1px solid var(--line);padding:16px}
+  .sankey-controls label{display:flex;justify-content:space-between;gap:12px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+  .sankey-controls label b{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:27px;color:var(--red);line-height:1}
+  .sankey-controls input[type=range]{width:100%;accent-color:var(--red);cursor:pointer}
+  .sankey-readout{display:flex;justify-content:space-between;gap:10px;font-size:10px;color:var(--muted);margin-top:6px}
+  .sankey-kpi{display:flex;align-items:baseline;gap:8px;margin-top:12px}
+  .sankey-kpi b{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:33px;line-height:1;color:var(--red)}
+  .sankey-kpi span{font-size:10px;color:var(--muted);line-height:1.35}
+  .sankey-svg-wrap{overflow-x:auto}
+  .sankey-svg-wrap svg{display:block;width:100%;min-width:620px;height:auto}
+  .flow-legend{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .flow-legend .box{background:var(--paper);border:1px solid var(--line);padding:14px}
+  .flow-legend h3{font-size:18px;margin:0 0 8px}
+  .flow-legend ul{font-size:11px;line-height:1.55;color:#4b4539;margin:0;padding-left:17px}
+  .flow-legend li{margin:3px 0}
+  .flow-legend li b{font-weight:750}
+  .flow-legend .corp{border-top:3px solid var(--red)}
+  .flow-legend .community{border-top:3px solid #2c6740}
+  .flow{fill:none;stroke-linecap:round;transition:stroke-width .35s ease,opacity .3s ease}
+  .flow-in{stroke:#9a5b00;opacity:.45}
+  .flow-corp{stroke:#a01c14;opacity:.55}
+  .flow-local{stroke:#2c6740;opacity:.6}
+  .flow-node{fill:#fffdf7;stroke:#dcd2be;stroke-width:1}
+  .flow-label{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:12px;fill:#181611}
+  .flow-label.small{font-size:10px;fill:#6c6455}
+  .flow-label.red{fill:#a01c14;font-weight:800}
+  .flow-label.green{fill:#2c6740;font-weight:800}
+  .flow-label.center{font-size:16px;font-weight:800;fill:#181611}
+  .flow-source{fill:#f5e2c2;stroke:#dcd2be;stroke-width:1}
+  .flow-household{fill:#f5e2c2;stroke:#9a5b00;stroke-width:2}
+  .flow-corp-node{fill:#fbeee9;stroke:#a01c14;stroke-width:2}
+  .flow-local-node{fill:#e9f1e8;stroke:#2c6740;stroke-width:2}
+  @media(max-width:900px){.sankey-grid{grid-template-columns:1fr}.sankey-controls{margin-top:10px}}
+  @media(max-width:560px){.flow-legend{grid-template-columns:1fr}.sankey-svg-wrap svg{min-width:600px}}
   .story-intro{max-width:860px;padding:24px 0 28px;border-bottom:1px solid var(--line);margin-bottom:12px}
   .story-intro h1{font-size:clamp(44px,6.5vw,86px);line-height:.92;letter-spacing:-.035em;margin:10px 0 16px}
   .story-intro .deck{font-size:clamp(17px,1.9vw,21px);max-width:760px}
@@ -105,6 +144,75 @@
 </div>
 
 <main class="page">
+  <section class="sankey-panel" id="money-flow">
+    <div class="eyebrow">Money flow</div>
+    <h2>Where the household’s money goes</h2>
+    <p class="sub">A household is not just a shopper; it is a small economy. Money arrives as income, then flows outward to big corporations or circulates through community institutions. Drag the slider to see how a general shift toward localization changes the balance.</p>
+    <div class="sankey-grid">
+      <div class="sankey-svg-wrap">
+        <svg viewBox="0 0 1000 560" role="img" aria-label="Sankey diagram of household money flowing from income sources to big corporations and community institutions">
+          <g>
+            <rect class="flow-source" x="40" y="65" width="180" height="54" rx="2"/>
+            <rect class="flow-source" x="40" y="180" width="180" height="54" rx="2"/>
+            <rect class="flow-source" x="40" y="295" width="180" height="54" rx="2"/>
+            <rect class="flow-source" x="40" y="410" width="180" height="54" rx="2"/>
+          </g>
+          <g class="flow-household">
+            <rect x="420" y="175" width="170" height="100" rx="2"/>
+            <text class="flow-label center" x="445" y="207">AVERAGE</text>
+            <text class="flow-label center" x="445" y="231">HOUSEHOLD</text>
+            <text class="flow-label small" x="445" y="256">income → spending</text>
+          </g>
+          <path id="source-flow-0" class="flow flow-in" d="M220 92 C315 92 330 210 420 210"/>
+          <path id="source-flow-1" class="flow flow-in" d="M220 207 C315 207 330 220 420 220"/>
+          <path id="source-flow-2" class="flow flow-in" d="M220 322 C315 322 330 230 420 230"/>
+          <path id="source-flow-3" class="flow flow-in" d="M220 437 C315 437 330 240 420 240"/>
+          <path id="corp-flow" class="flow flow-corp" d="M590 210 C690 210 700 150 820 150"/>
+          <path id="local-flow" class="flow flow-local" d="M590 240 C690 240 700 390 820 390"/>
+          <g class="flow-corp-node">
+            <rect x="820" y="110" width="145" height="100" rx="2"/>
+            <text class="flow-label red" x="835" y="136">BIG CORPORATIONS</text>
+            <text class="flow-label small" id="corp-total" x="835" y="160">$59,178 / yr</text>
+          </g>
+          <g class="flow-local-node">
+            <rect x="820" y="340" width="145" height="100" rx="2"/>
+            <text class="flow-label green" x="835" y="366">COMMUNITY</text>
+            <text class="flow-label small" id="local-total" x="835" y="390">$22,727 / yr</text>
+          </g>
+          <text class="flow-label" x="52" y="84">WAGES &amp; SALARIES</text>
+          <text class="flow-label small" id="source-amount-0" x="52" y="103">$53,238 / yr</text>
+          <text class="flow-label" x="52" y="199">BUSINESS / SIDE WORK</text>
+          <text class="flow-label small" id="source-amount-1" x="52" y="218">$12,286 / yr</text>
+          <text class="flow-label" x="52" y="314">TRANSFERS / BENEFITS</text>
+          <text class="flow-label small" id="source-amount-2" x="52" y="333">$9,829 / yr</text>
+          <text class="flow-label" x="52" y="429">OTHER INCOME</text>
+          <text class="flow-label small" id="source-amount-3" x="52" y="448">$6,552 / yr</text>
+          <text class="flow-label small" x="40" y="520">Stylized income sources</text>
+          <text class="flow-label small" x="820" y="472">Modeled spending destinations</text>
+        </svg>
+      </div>
+      <div class="sankey-controls">
+        <label for="local-shift">Localization shift <b id="shift-label">0%</b></label>
+        <input id="local-shift" type="range" min="0" max="100" value="0" />
+        <div class="sankey-readout"><span>Baseline</span><span>Stretch localization</span></div>
+        <div class="sankey-kpi" aria-live="polite"><b id="local-share">27.7%</b><span>local spending<br>at baseline</span></div>
+        <p class="chart-note">0% = the model’s baseline. 100% = the stretch scenario with high local shares in food, housing, care, makers, communications and other spending.</p>
+        <p class="chart-note"><b id="local-dollars">$22,727 local</b> · <b id="corp-dollars">$59,178 corporate</b></p>
+      </div>
+    </div>
+    <div class="flow-legend">
+      <div class="box corp">
+        <h3>Big corporations</h3>
+        <ul id="corp-list"></ul>
+      </div>
+      <div class="box community">
+        <h3>Community</h3>
+        <ul id="community-list"></ul>
+      </div>
+    </div>
+    <p class="chart-note">Income sources on the left are stylized allocations, not a claim about the source of every household’s income. The spending side uses the BLS Consumer Expenditure Survey baseline and modeled local-share assumptions. “Community” means modeled local ownership and spending, including co-ops, public institutions, care, makers and local finance; it does not mean every good is produced locally.</p>
+  </section>
+
   <header class="story-intro">
     <div class="kicker">The story</div>
     <h1>A day in a local economy</h1>
@@ -210,8 +318,65 @@
   </section>
 </main>
 
+<script src="/model.js"></script>
 <script>
 (function(){
+  const TM = window.TransitionModel;
+  const sankeyRange = document.getElementById('local-shift');
+  const money = n => '$' + Math.round(n).toLocaleString('en-US');
+  const stretchShares = { housing:0.98, utilities:0.95, food:0.90, transport:0.85, householdOps:0.95, furnishings:0.85, communications:0.85, other:0.90 };
+  const sourceShares = [0.65,0.15,0.12,0.08];
+  const modeledBase = TM.LOCAL_SECTORS.filter(s => s.baseSpend != null).reduce((a,s) => a + s.baseSpend, 0);
+  const sankeySectors = TM.LOCAL_SECTORS.map(s => ({
+    key: s.key,
+    spend: s.baseSpend != null ? s.baseSpend : TM.BASE.total - modeledBase,
+    baseShare: s.baseShare,
+    stretchShare: stretchShares[s.key]
+  }));
+  const sankeyTotal = sankeySectors.reduce((a,b) => a + b.spend, 0);
+  function flowWidth(amount) { return Math.max(1.5, amount / 180); }
+  function updateSankey() {
+    const shift = Number(sankeyRange.value) / 100;
+    const vals = Object.fromEntries(sankeySectors.map(s => {
+      const share = s.baseShare + (s.stretchShare - s.baseShare) * shift;
+      const local = s.spend * share;
+      return [s.key, { spend: s.spend, local, corp: s.spend - local, share }];
+    }));
+    const localTotal = sankeySectors.reduce((a,s) => a + vals[s.key].local, 0);
+    const corpTotal = sankeyTotal - localTotal;
+    document.getElementById('shift-label').textContent = sankeyRange.value + '%';
+    document.getElementById('local-share').textContent = (localTotal / sankeyTotal * 100).toFixed(1) + '%';
+    document.getElementById('local-dollars').textContent = money(localTotal) + ' local';
+    document.getElementById('corp-dollars').textContent = money(corpTotal) + ' corporate';
+    document.getElementById('local-total').textContent = money(localTotal) + ' / yr';
+    document.getElementById('corp-total').textContent = money(corpTotal) + ' / yr';
+    sourceShares.forEach((share, i) => {
+      const amount = sankeyTotal * share;
+      document.getElementById('source-amount-' + i).textContent = money(amount) + ' / yr';
+      document.getElementById('source-flow-' + i).setAttribute('stroke-width', flowWidth(amount));
+    });
+    document.getElementById('corp-flow').setAttribute('stroke-width', flowWidth(corpTotal));
+    document.getElementById('local-flow').setAttribute('stroke-width', flowWidth(localTotal));
+    const corpItems = [
+      ['Housing &amp; utilities', vals.housing.corp + vals.utilities.corp],
+      ['Food &amp; agriculture', vals.food.corp],
+      ['Transport &amp; vehicles', vals.transport.corp],
+      ['Communications &amp; durables', vals.communications.corp + vals.furnishings.corp],
+      ['Other spending', vals.other.corp]
+    ];
+    const localItems = [
+      ['Food &amp; farms', vals.food.local],
+      ['Housing &amp; energy', vals.housing.local + vals.utilities.local],
+      ['Care &amp; support', vals.householdOps.local],
+      ['Makers &amp; repair', vals.furnishings.local],
+      ['Finance &amp; services', vals.communications.local + vals.other.local]
+    ];
+    document.getElementById('corp-list').innerHTML = corpItems.map(x => `<li>${x[0]} <b>${money(x[1])}</b></li>`).join('');
+    document.getElementById('community-list').innerHTML = localItems.map(x => `<li>${x[0]} <b>${money(x[1])}</b></li>`).join('');
+  }
+  sankeyRange.addEventListener('input', updateSankey);
+  updateSankey();
+
   const scenes = Array.from(document.querySelectorAll('.scene'));
   const artImages = scenes.map((s,i)=>document.querySelector('.art-image[data-scene="'+i+'"]'));
   const storyArt = document.querySelector('.story-art');
