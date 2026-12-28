@@ -44,7 +44,7 @@
   .flow-legend li b{font-weight:750}
   .flow-legend .corp{border-top:3px solid var(--red)}
   .flow-legend .community{border-top:3px solid #2c6740}
-  .flow{fill:none;stroke-linecap:round;transition:stroke-width .35s ease,opacity .3s ease}
+  .flow{fill:none;stroke-linecap:butt;stroke-linejoin:round;transition:stroke-width .35s ease,opacity .3s ease}
   .flow-in{stroke:#9a5b00;opacity:.45}
   .flow-corp{stroke:#a01c14;opacity:.55}
   .flow-local{stroke:#2c6740;opacity:.6}
@@ -163,12 +163,13 @@
             <text class="flow-label center" x="445" y="231">HOUSEHOLD</text>
             <text class="flow-label small" x="445" y="256">income → spending</text>
           </g>
-          <path id="source-flow-0" class="flow flow-in" d="M220 92 L420 210"/>
-          <path id="source-flow-1" class="flow flow-in" d="M220 207 L420 220"/>
-          <path id="source-flow-2" class="flow flow-in" d="M220 322 L420 230"/>
-          <path id="source-flow-3" class="flow flow-in" d="M220 437 L420 240"/>
-          <path id="corp-flow" class="flow flow-corp" d="M590 210 L820 150"/>
-          <path id="local-flow" class="flow flow-local" d="M590 240 L820 390"/>
+          <path id="source-flow-0" class="flow flow-in" d="M220 92 C315 92 330 210 420 210"/>
+          <path id="source-flow-1" class="flow flow-in" d="M220 207 C315 207 330 220 420 220"/>
+          <path id="source-flow-2" class="flow flow-in" d="M220 292 C315 292 330 230 420 230"/>
+          <path id="source-flow-3" class="flow flow-in" d="M220 437 C315 437 330 240 420 240"/>
+          <path id="source-flow-4" class="flow flow-in" d="M220 492 C315 492 330 250 420 250"/>
+          <path id="corp-flow" class="flow flow-corp" d="M590 210 C690 210 700 150 820 150"/>
+          <path id="local-flow" class="flow flow-local" d="M590 240 C690 240 700 390 820 390"/>
           <g class="flow-corp-node">
             <rect x="820" y="110" width="145" height="100" rx="2"/>
             <text class="flow-label red" x="835" y="136">BIG CORPORATIONS</text>
@@ -179,14 +180,17 @@
             <text class="flow-label green" x="835" y="366">COMMUNITY</text>
             <text class="flow-label small" id="local-total" x="835" y="390">$22,727 / yr</text>
           </g>
-          <text class="flow-label" x="52" y="84">WAGES &amp; SALARIES</text>
-          <text class="flow-label small" id="source-amount-0" x="52" y="103">$53,238 / yr</text>
-          <text class="flow-label" x="52" y="199">BUSINESS / SIDE WORK</text>
-          <text class="flow-label small" id="source-amount-1" x="52" y="218">$12,286 / yr</text>
-          <text class="flow-label" x="52" y="314">TRANSFERS / BENEFITS</text>
-          <text class="flow-label small" id="source-amount-2" x="52" y="333">$9,829 / yr</text>
-          <text class="flow-label" x="52" y="429">OTHER INCOME</text>
-          <text class="flow-label small" id="source-amount-3" x="52" y="448">$6,552 / yr</text>
+          <text class="flow-label" x="52" y="84">CORPORATE EMPLOYERS</text>
+          <text class="flow-label small" id="source-amount-0" x="52" y="103">$39,929 / yr</text>
+          <text class="flow-label" x="52" y="199">LOCAL EMPLOYERS &amp; CO-OPS</text>
+          <text class="flow-label small" id="source-amount-1" x="52" y="218">$13,310 / yr</text>
+          <text class="flow-label" x="52" y="314">SMALL BUSINESS / SELF-EMPLOYMENT</text>
+          <text class="flow-label small" id="source-amount-2" x="52" y="333">$12,286 / yr</text>
+          <text class="flow-label" x="52" y="429">TRANSFERS / BENEFITS</text>
+          <text class="flow-label small" id="source-amount-3" x="52" y="448">$9,829 / yr</text>
+          <rect class="flow-source" x="40" y="465" width="180" height="54" rx="2"/>
+          <text class="flow-label" x="52" y="484">OTHER INCOME</text>
+          <text class="flow-label small" id="source-amount-4" x="52" y="503">$6,552 / yr</text>
           <g id="sector-nodes" aria-label="Sector breakdown"></g>
           <text class="flow-label small" x="40" y="520">Stylized income sources</text>
           <text class="flow-label small" x="820" y="472">Modeled spending destinations</text>
@@ -205,11 +209,13 @@
       </div>
       <div class="sankey-controls">
         <label for="local-shift">Localization shift <b id="shift-label">0%</b></label>
-        <input id="local-shift" type="range" min="0" max="100" value="0" />
+        <input id="local-shift" type="range" min="0" max="100" value="0" step="0.1" />
         <div class="sankey-readout"><span>Baseline</span><span>Stretch localization</span></div>
         <div class="sankey-kpi" aria-live="polite"><b id="local-share">27.7%</b><span>local spending<br>at baseline</span></div>
         <p class="chart-note">0% = the model’s baseline. 100% = the stretch scenario with high local shares in food, housing, care, makers, communications and other spending.</p>
         <p class="chart-note"><b id="local-dollars">$22,727 local</b> · <b id="corp-dollars">$59,178 corporate</b></p>
+        <p class="chart-note" id="source-note">Wage sources: 25% local employers/co-ops · 75% corporate employers</p>
+        <p class="chart-note">The input sources change with the slider: local employer/co-op income grows while corporate-employer income shrinks. Income sources remain stylized, not measured sector accounts. Wages &amp; salaries are 65% of modeled spending, split by employer type; small business/self-employment is 15%, transfers/benefits 12%, and other income 8%.</p>
       </div>
     </div>
     <div class="flow-legend">
@@ -337,7 +343,6 @@
   const sankeyRange = document.getElementById('local-shift');
   const money = n => '$' + Math.round(n).toLocaleString('en-US');
   const stretchShares = { housing:0.98, utilities:0.95, food:0.90, transport:0.85, householdOps:0.95, furnishings:0.85, communications:0.85, other:0.90 };
-  const sourceShares = [0.65,0.15,0.12,0.08];
   const modeledBase = TM.LOCAL_SECTORS.filter(s => s.baseSpend != null).reduce((a,s) => a + s.baseSpend, 0);
   const sankeySectors = TM.LOCAL_SECTORS.map(s => ({
     key: s.key,
@@ -349,6 +354,7 @@
   function flowWidth(amount) { return Math.max(1.5, amount / 180); }
   function updateSankey() {
     const shift = Number(sankeyRange.value) / 100;
+    const wageLocalShare = 0.25 + (0.70 - 0.25) * shift;
     const vals = Object.fromEntries(sankeySectors.map(s => {
       const share = s.baseShare + (s.stretchShare - s.baseShare) * shift;
       const local = s.spend * share;
@@ -356,14 +362,21 @@
     }));
     const localTotal = sankeySectors.reduce((a,s) => a + vals[s.key].local, 0);
     const corpTotal = sankeyTotal - localTotal;
-    document.getElementById('shift-label').textContent = sankeyRange.value + '%';
+    document.getElementById('shift-label').textContent = Number(sankeyRange.value).toFixed(1) + '%';
+    document.getElementById('source-note').textContent = 'Wage sources: ' + Math.round(wageLocalShare * 100) + '% local employers/co-ops · ' + Math.round((1 - wageLocalShare) * 100) + '% corporate employers';
     document.getElementById('local-share').textContent = (localTotal / sankeyTotal * 100).toFixed(1) + '%';
     document.getElementById('local-dollars').textContent = money(localTotal) + ' local';
     document.getElementById('corp-dollars').textContent = money(corpTotal) + ' corporate';
     document.getElementById('local-total').textContent = money(localTotal) + ' / yr';
     document.getElementById('corp-total').textContent = money(corpTotal) + ' / yr';
-    sourceShares.forEach((share, i) => {
-      const amount = sankeyTotal * share;
+    const sourceAmounts = [
+      sankeyTotal * 0.65 * (1 - wageLocalShare),
+      sankeyTotal * 0.65 * wageLocalShare,
+      sankeyTotal * 0.15,
+      sankeyTotal * 0.12,
+      sankeyTotal * 0.08
+    ];
+    sourceAmounts.forEach((amount, i) => {
       document.getElementById('source-amount-' + i).textContent = money(amount) + ' / yr';
       document.getElementById('source-flow-' + i).setAttribute('stroke-width', flowWidth(amount));
     });
