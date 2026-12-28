@@ -32,9 +32,9 @@ tailscale serve --bg --https=8444 http://127.0.0.1:8770
 
 The project is Vercel-ready with no build step:
 
-- Static pages: `index.html` (intro landing), `dashboard.html` (`/dashboard`), `transition.html` (`/transition`), `v2.html` (`/v2`), `localization.html` (`/localization`).
+- Static pages: `index.html` (intro landing), `story.html` (`/story` illustrated scroll story), `dashboard.html` (`/dashboard`), `transition.html` (`/transition`), `v2.html` (`/v2`), `localization.html` (`/localization`).
 - Live API: `api/data.py`, a Vercel Python Function mapped to `/api/data`. It reuses `api/server_core.py` (a copy of `server.py` with `/tmp` cache paths for the serverless filesystem) and bundles `api/fallback_raw.json` as a last-good snapshot.
-- `vercel.json` sets the `/dashboard`, `/transition`, `/v2` and `/localization` rewrites and the function memory/duration.
+- `vercel.json` sets the `/dashboard`, `/story`, `/transition`, `/v2` and `/localization` rewrites and the function memory/duration.
 - `vercel.json` function `includeFiles` keeps the fallback snapshot in the bundle.
 
 Deploy with the Vercel CLI:
@@ -113,6 +113,7 @@ The classic `/transition` page remains for comparison. Both pages share the same
 
 - `server.py` — HTTP server + `/api/data` JSON endpoint. Fetches BLS in one batched POST (10 series, 2019–2026) and FRED CSVs in parallel with `curl`, merges with the last good cache, computes year-over-year changes, 2019-indexed series and the payload, and writes `cache.json`.
 - `index.html` — the `/` intro landing page: World Localization Day framing, why localization matters, quotations with attribution and links, highlights of the dashboard/transition/v2/localization pages, and action links. No framework, no CDN.
+- `story.html` — the `/story` illustrated scroll narrative: five scenes (kitchen table, cooperation, community value, local ownership, action), custom inline SVG art, sticky scene art, scroll-driven scene changes and reduced-motion support.
 - `dashboard.html` — the `/dashboard` live dashboard. Fetches `/api/data` on load, renders SVG/HTML charts, supports hover tooltips on the line chart, clickable legend toggles, a Refresh button, and hourly auto-refresh.
 - `transition.html` — the classic `/transition` model page. Pure client-side; it reads `/api/data` for live baselines and recomputes the budget model on every slider move.
 - `v2.html` — the `/v2` Transition Lab. Uses `model.js`; adds stakeholder tabs, URL-encoded scenarios, share/export, thresholds, crosswalk and reweighting. `theme.css` is shared styling for v2.

@@ -668,6 +668,10 @@ class Handler(BaseHTTPRequestHandler):
                 with open(DASHBOARD_PATH, "rb") as f:
                     self._send(200, f.read(), "text/html; charset=utf-8")
                 return
+            if path in ("/story", "/story.html"):
+                with open(os.path.join(BASE, "story.html"), "rb") as f:
+                    self._send(200, f.read(), "text/html; charset=utf-8")
+                return
             if path in ("/transition", "/transition.html"):
                 with open(os.path.join(BASE, "transition.html"), "rb") as f:
                     self._send(200, f.read(), "text/html; charset=utf-8")
