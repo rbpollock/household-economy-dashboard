@@ -45,9 +45,9 @@
   .flow-legend .corp{border-top:3px solid var(--red)}
   .flow-legend .community{border-top:3px solid #2c6740}
   .flow{fill:none;stroke-linecap:butt;stroke-linejoin:round;transition:stroke-width .35s ease,opacity .3s ease}
-  .flow-in{stroke:#9a5b00;opacity:.45}
-  .flow-corp{stroke:#a01c14;opacity:.55}
-  .flow-local{stroke:#2c6740;opacity:.6}
+  .flow-in{stroke:#d98c2b;opacity:.72}
+  .flow-corp{stroke:#cf3e2e;opacity:.72}
+  .flow-local{stroke:#2c9e6e;opacity:.76}
   .flow-node{fill:#fffdf7;stroke:#dcd2be;stroke-width:1}
   .flow-label{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:12px;fill:#181611}
   .flow-label.small{font-size:10px;fill:#6c6455}
@@ -150,61 +150,52 @@
     <p class="sub">A household is not just a shopper; it is a small economy. Money arrives as income, then flows outward to big corporations or circulates through community institutions. Drag the slider to see how a general shift toward localization changes the balance.</p>
     <div class="sankey-grid">
       <div class="sankey-svg-wrap">
-        <svg viewBox="0 0 1000 660" role="img" aria-label="Sankey diagram of household money flowing from income sources to big corporations and community institutions">
-          <g>
-            <rect class="flow-source" x="40" y="65" width="180" height="54" rx="2"/>
-            <rect class="flow-source" x="40" y="180" width="180" height="54" rx="2"/>
-            <rect class="flow-source" x="40" y="295" width="180" height="54" rx="2"/>
-            <rect class="flow-source" x="40" y="410" width="180" height="54" rx="2"/>
+        <svg viewBox="0 0 1000 900" role="img" aria-label="Vertical Sankey diagram of household money flowing from income sources to big corporations and community institutions">
+          <g class="flow-source">
+            <rect x="70" y="60" width="170" height="70" rx="2"/>
+            <rect x="250" y="60" width="170" height="70" rx="2"/>
+            <rect x="430" y="60" width="170" height="70" rx="2"/>
+            <rect x="610" y="60" width="170" height="70" rx="2"/>
+            <rect x="790" y="60" width="170" height="70" rx="2"/>
           </g>
+          <path id="source-flow-0" class="flow flow-in" d="M155 130 C155 200 250 260 420 360"/>
+          <path id="source-flow-1" class="flow flow-in" d="M335 130 C335 200 410 260 460 360"/>
+          <path id="source-flow-2" class="flow flow-in" d="M515 130 C515 200 500 260 500 360"/>
+          <path id="source-flow-3" class="flow flow-in" d="M695 130 C695 200 590 260 540 360"/>
+          <path id="source-flow-4" class="flow flow-in" d="M875 130 C875 200 790 260 580 360"/>
           <g class="flow-household">
-            <rect x="420" y="175" width="170" height="100" rx="2"/>
-            <text class="flow-label center" x="445" y="207">AVERAGE</text>
-            <text class="flow-label center" x="445" y="231">HOUSEHOLD</text>
-            <text class="flow-label small" x="445" y="256">income → spending</text>
+            <rect x="390" y="360" width="220" height="92" rx="2"/>
+            <text class="flow-label center" x="500" y="399" text-anchor="middle">AVERAGE HOUSEHOLD</text>
+            <text class="flow-label small" x="500" y="423" text-anchor="middle">income → spending</text>
           </g>
-          <path id="source-flow-0" class="flow flow-in" d="M220 92 C315 92 330 210 420 210"/>
-          <path id="source-flow-1" class="flow flow-in" d="M220 207 C315 207 330 220 420 220"/>
-          <path id="source-flow-2" class="flow flow-in" d="M220 292 C315 292 330 230 420 230"/>
-          <path id="source-flow-3" class="flow flow-in" d="M220 437 C315 437 330 240 420 240"/>
-          <path id="source-flow-4" class="flow flow-in" d="M220 492 C315 492 330 250 420 250"/>
-          <path id="corp-flow" class="flow flow-corp" d="M590 210 C690 210 700 150 820 150"/>
-          <path id="local-flow" class="flow flow-local" d="M590 240 C690 240 700 390 820 390"/>
+          <path id="corp-flow" class="flow flow-corp" d="M445 452 C445 540 280 540 280 640"/>
+          <path id="local-flow" class="flow flow-local" d="M555 452 C555 540 720 540 720 640"/>
           <g class="flow-corp-node">
-            <rect x="820" y="110" width="145" height="100" rx="2"/>
-            <text class="flow-label red" x="835" y="136">BIG CORPORATIONS</text>
-            <text class="flow-label small" id="corp-total" x="835" y="160">$59,178 / yr</text>
+            <rect x="170" y="640" width="220" height="100" rx="2"/>
+            <text class="flow-label red" x="280" y="681" text-anchor="middle">BIG CORPORATIONS</text>
+            <text class="flow-label small" id="corp-total" x="280" y="708" text-anchor="middle">$59,178 / yr</text>
           </g>
           <g class="flow-local-node">
-            <rect x="820" y="340" width="145" height="100" rx="2"/>
-            <text class="flow-label green" x="835" y="366">COMMUNITY</text>
-            <text class="flow-label small" id="local-total" x="835" y="390">$22,727 / yr</text>
+            <rect x="610" y="640" width="220" height="100" rx="2"/>
+            <text class="flow-label green" x="720" y="681" text-anchor="middle">COMMUNITY</text>
+            <text class="flow-label small" id="local-total" x="720" y="708" text-anchor="middle">$22,727 / yr</text>
           </g>
-          <text class="flow-label" x="52" y="84">CORPORATE EMPLOYERS</text>
-          <text class="flow-label small" id="source-amount-0" x="52" y="103">$39,929 / yr</text>
-          <text class="flow-label" x="52" y="199">LOCAL EMPLOYERS &amp; CO-OPS</text>
-          <text class="flow-label small" id="source-amount-1" x="52" y="218">$13,310 / yr</text>
-          <text class="flow-label" x="52" y="314">SMALL BUSINESS / SELF-EMPLOYMENT</text>
-          <text class="flow-label small" id="source-amount-2" x="52" y="333">$12,286 / yr</text>
-          <text class="flow-label" x="52" y="429">TRANSFERS / BENEFITS</text>
-          <text class="flow-label small" id="source-amount-3" x="52" y="448">$9,829 / yr</text>
-          <rect class="flow-source" x="40" y="465" width="180" height="54" rx="2"/>
-          <text class="flow-label" x="52" y="484">OTHER INCOME</text>
-          <text class="flow-label small" id="source-amount-4" x="52" y="503">$6,552 / yr</text>
-          <g id="sector-nodes" aria-label="Sector breakdown"></g>
+          <text class="flow-label" x="155" y="88" text-anchor="middle">CORPORATE</text>
+          <text class="flow-label" x="155" y="103" text-anchor="middle">EMPLOYERS</text>
+          <text class="flow-label small" id="source-amount-0" x="155" y="121" text-anchor="middle">$39,929 / yr</text>
+          <text class="flow-label" x="335" y="88" text-anchor="middle">LOCAL EMPLOYERS</text>
+          <text class="flow-label" x="335" y="103" text-anchor="middle">&amp; CO-OPS</text>
+          <text class="flow-label small" id="source-amount-1" x="335" y="121" text-anchor="middle">$13,310 / yr</text>
+          <text class="flow-label" x="515" y="88" text-anchor="middle">SMALL BUSINESS</text>
+          <text class="flow-label" x="515" y="103" text-anchor="middle">SELF-EMPLOYMENT</text>
+          <text class="flow-label small" id="source-amount-2" x="515" y="121" text-anchor="middle">$12,286 / yr</text>
+          <text class="flow-label" x="695" y="88" text-anchor="middle">TRANSFERS</text>
+          <text class="flow-label" x="695" y="103" text-anchor="middle">BENEFITS</text>
+          <text class="flow-label small" id="source-amount-3" x="695" y="121" text-anchor="middle">$9,829 / yr</text>
+          <text class="flow-label" x="875" y="88" text-anchor="middle">OTHER INCOME</text>
+          <text class="flow-label small" id="source-amount-4" x="875" y="121" text-anchor="middle">$6,552 / yr</text>
           <text class="flow-label small" x="40" y="520">Stylized income sources</text>
-          <text class="flow-label small" x="820" y="472">Modeled spending destinations</text>
-          <g class="flow-node" aria-hidden="true">
-            <path d="M260 548 H280 M270 538 V558" stroke="#9a5b00" stroke-width="2"/>
-            <rect x="294" y="533" width="12" height="24" fill="#f5e2c2" stroke="#9a5b00" stroke-width="1"/>
-            <text class="flow-label small" x="316" y="548">Household spending</text>
-            <path d="M565 548 H585 M575 538 V558" stroke="#a01c14" stroke-width="2"/>
-            <rect x="599" y="533" width="12" height="24" fill="#fbeee9" stroke="#a01c14" stroke-width="1"/>
-            <text class="flow-label small" x="621" y="548">Corporate / non-local</text>
-            <path d="M260 582 H280 M270 572 V592" stroke="#2c6740" stroke-width="2"/>
-            <rect x="294" y="567" width="12" height="24" fill="#e9f1e8" stroke="#2c6740" stroke-width="1"/>
-            <text class="flow-label small" x="316" y="582">Community / local ownership</text>
-          </g>
+          <g id="sector-nodes" aria-label="Sector breakdown"></g>
         </svg>
       </div>
       <div class="sankey-controls">
@@ -212,7 +203,7 @@
         <input id="local-shift" type="range" min="0" max="100" value="0" step="0.1" />
         <div class="sankey-readout"><span>Baseline</span><span>Stretch localization</span></div>
         <div class="sankey-kpi" aria-live="polite"><b id="local-share">27.7%</b><span>local spending<br>at baseline</span></div>
-        <p class="chart-note">0% = the model’s baseline. 100% = the stretch scenario with high local shares in food, housing, care, makers, communications and other spending.</p>
+        <p class="chart-note">Scroll down to move the dial; drag the slider to take over. 0% = the model’s baseline. 100% = the stretch scenario with high local shares in food, housing, care, makers, communications and other spending.</p>
         <p class="chart-note"><b id="local-dollars">$22,727 local</b> · <b id="corp-dollars">$59,178 corporate</b></p>
         <p class="chart-note" id="source-note">Wage sources: 25% local employers/co-ops · 75% corporate employers</p>
         <p class="chart-note">The input sources change with the slider: local employer/co-op income grows while corporate-employer income shrinks. Income sources remain stylized, not measured sector accounts. Wages &amp; salaries are 65% of modeled spending, split by employer type; small business/self-employment is 15%, transfers/benefits 12%, and other income 8%.</p>
@@ -340,6 +331,8 @@
 <script>
 (function(){
   const TM = window.TransitionModel;
+  const sankeyPanel = document.getElementById('money-flow');
+  let manualSankey = false;
   const sankeyRange = document.getElementById('local-shift');
   const money = n => '$' + Math.round(n).toLocaleString('en-US');
   const stretchShares = { housing:0.98, utilities:0.95, food:0.90, transport:0.85, householdOps:0.95, furnishings:0.85, communications:0.85, other:0.90 };
@@ -398,26 +391,8 @@
     ];
     document.getElementById('corp-list').innerHTML = corpItems.map(x => `<li>${x[0]} <b>${money(x[1])}</b></li>`).join('');
     document.getElementById('community-list').innerHTML = localItems.map(x => `<li>${x[0]} <b>${money(x[1])}</b></li>`).join('');
-    const sectorLabels = [
-      ['housing', 'Housing'],
-      ['food', 'Food'],
-      ['transport', 'Transport'],
-      ['communications', 'Communications'],
-      ['other', 'Other spending']
-    ];
-    document.getElementById('sector-nodes').innerHTML = sectorLabels.map((item, i) => {
-      const key = item[0];
-      const local = key === 'housing' ? vals.housing.local + vals.utilities.local : key === 'communications' ? vals.communications.local + vals.furnishings.local : vals[key].local;
-      const corp = key === 'housing' ? vals.housing.corp + vals.utilities.corp : key === 'communications' ? vals.communications.corp + vals.furnishings.corp : vals[key].corp;
-      const y = 470 + i * 31;
-      return `<rect x="610" y="${y-10}" width="195" height="22" fill="#fffdf7" stroke="#dcd2be"/>
-        <text x="620" y="${y+5}" font-size="10" fill="#181611">${item[1]}</text>
-        <text x="865" y="${y-2}" text-anchor="end" font-size="10" fill="#2c6740">${money(local)}</text>
-        <text x="865" y="${y+12}" text-anchor="end" font-size="10" fill="#a01c14">${money(corp)}</text>
-        <path d="M805 ${y+2} H835" stroke="#dcd2be" stroke-width="2"/>`;
-    }).join('');
   }
-  sankeyRange.addEventListener('input', updateSankey);
+  sankeyRange.addEventListener('input', () => { manualSankey = true; updateSankey(); });
   updateSankey();
 
   const scenes = Array.from(document.querySelectorAll('.scene'));
@@ -439,6 +414,15 @@
     scenes.forEach((s,j)=>{ if(s.querySelector('.scene-dots')) s.querySelector('.scene-dots').setAttribute('aria-hidden', j===i?'false':'true'); });
   }
   function update(){
+    if (!manualSankey) {
+      const top = sankeyPanel.offsetTop;
+      const start = document.getElementById('kitchen').offsetTop;
+      const scrollShift = Math.max(0, Math.min(100, (window.scrollY - top) / Math.max(1, start - top) * 100));
+      if (Number(sankeyRange.value) !== scrollShift) {
+        sankeyRange.value = scrollShift;
+        updateSankey();
+      }
+    }
     if (mobile.matches) {
       storyArt.classList.toggle('released', window.scrollY >= scenes[0].offsetTop - 24);
     } else {
