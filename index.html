@@ -505,7 +505,7 @@
     alignSankeyHeight();
     updateStickyState();
   }
-  window.addEventListener('scroll', update, {passive:true});
+  window.addEventListener('scroll', () => { manualSankey = false; update(); }, {passive:true});
   window.addEventListener('resize', update, {passive:true});
   update();
   // Poll as a fallback for environments that throttle native scroll events.
