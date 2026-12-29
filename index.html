@@ -109,7 +109,6 @@
   @media(max-width:980px){
     .story-shell{grid-template-columns:1fr;grid-template-areas:"art" "scenes"}
     .story-art{position:sticky;top:76px;margin:10px 0 16px;z-index:15}
-    .story-art.released{position:relative;top:auto;z-index:1}
     .story-art .art-caption,.story-art .art-note{display:none}
     .scene{min-height:64vh;padding:46px 0;opacity:.8}
   }
@@ -437,8 +436,6 @@
 
   const scenes = Array.from(document.querySelectorAll('.scene'));
   const artImages = scenes.map((s,i)=>document.querySelector('.art-image[data-scene="'+i+'"]'));
-  const storyArt = document.querySelector('.story-art');
-  const mobile = window.matchMedia('(max-width:980px)');
   const caption = document.getElementById('scene-caption');
   const chapter = document.getElementById('scene-chapter');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -461,11 +458,6 @@
         sankeyRange.value = scrollShift;
         updateSankey();
       }
-    }
-    if (mobile.matches) {
-      storyArt.classList.toggle('released', window.scrollY >= scenes[0].offsetTop - 24);
-    } else {
-      storyArt.classList.remove('released');
     }
     const marker = window.scrollY + window.innerHeight * .45;
     let idx = 0;
