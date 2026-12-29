@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="/theme.css" />
 <style>
   .sankey-panel{position:sticky;top:76px;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:4px 0 26px;margin-bottom:18px}
+  .sankey-panel.released{position:relative;top:auto;z-index:1}
   .sankey-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.42fr);gap:20px;align-items:start}
   .sankey-panel h2{font-size:clamp(28px,3.8vw,46px);margin:6px 0 8px}
   .sankey-panel .sub{max-width:820px}
@@ -50,10 +51,10 @@
   .flow-local{fill:#2c9e6e;opacity:.76}
   .flow-node{fill:#fffdf7;stroke:#dcd2be;stroke-width:1}
   .flow-label{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:12px;fill:#181611}
-  .flow-label.small{font-size:10px;fill:#6c6455}
+  .flow-label.small{font-size:12px;fill:#6c6455}
   .flow-label.red{fill:#a01c14;font-weight:800}
   .flow-label.green{fill:#2c6740;font-weight:800}
-  .flow-label.center{font-size:16px;font-weight:800;fill:#181611}
+  .flow-label.center{font-size:18px;font-weight:800;fill:#181611}
   .flow-source{fill:#f5e2c2;stroke:#dcd2be;stroke-width:1}
   .flow-household{fill:#f5e2c2;stroke:#9a5b00;stroke-width:2}
   .flow-corp-node{fill:#fbeee9;stroke:#a01c14;stroke-width:2}
@@ -150,7 +151,7 @@
     <p class="sub">A household is not just a shopper; it is a small economy. Money arrives as income, then flows outward to big corporations or circulates through community institutions. Drag the slider to see how a general shift toward localization changes the balance.</p>
     <div class="sankey-grid">
       <div class="sankey-svg-wrap">
-        <svg viewBox="0 0 1000 900" role="img" aria-label="Vertical Sankey diagram of household money flowing from income sources to big corporations and community institutions">
+        <svg viewBox="0 0 1000 1020" role="img" aria-label="Vertical Sankey diagram of household money flowing from income sources to big corporations and community institutions">
           <g class="flow-source">
             <rect id="source-box-0" x="70" y="80" width="170" height="44" rx="2"/>
             <rect id="source-box-1" x="250" y="80" width="170" height="44" rx="2"/>
@@ -164,9 +165,9 @@
           <path id="source-flow-3" class="flow flow-in" d="M695 124 C695 200 590 260 540 360"/>
           <path id="source-flow-4" class="flow flow-in" d="M875 124 C875 200 790 260 580 360"/>
           <g class="flow-household">
-            <rect id="household-box" x="390" y="330" width="220" height="92" rx="2"/>
-            <text class="flow-label center" x="500" y="365" text-anchor="middle">AVERAGE HOUSEHOLD</text>
-            <text class="flow-label small" x="500" y="389" text-anchor="middle">income → spending</text>
+            <rect id="household-box" x="390" y="330" width="220" height="112" rx="2"/>
+            <text class="flow-label center" x="500" y="370" text-anchor="middle">AVERAGE HOUSEHOLD</text>
+            <text class="flow-label small" x="500" y="397" text-anchor="middle">income → spending</text>
           </g>
           <path id="corp-flow" class="flow flow-corp" d="M445 422 C445 510 280 510 280 640"/>
           <path id="local-flow" class="flow flow-local" d="M555 422 C555 510 720 510 720 640"/>
@@ -195,6 +196,8 @@
           <text class="flow-label" x="875" y="42" text-anchor="middle">OTHER INCOME</text>
           <text class="flow-label small" id="source-amount-4" x="875" y="142" text-anchor="middle">$6,552 / yr</text>
           <text class="flow-label small" x="40" y="520">Stylized income sources</text>
+          <g id="corp-subnodes" aria-label="Corporate output subcategories"></g>
+          <g id="local-subnodes" aria-label="Community output subcategories"></g>
           <g id="sector-nodes" aria-label="Sector breakdown"></g>
         </svg>
       </div>
@@ -347,7 +350,7 @@
   }));
   const sankeyTotal = sankeySectors.reduce((a,b) => a + b.spend, 0);
   const sourceCenters = [155,335,515,695,875];
-  const ribbonScale = 0.0032;
+  const ribbonScale = 0.0045;
   function flowWidth(amount) { return Math.max(1.5, amount * ribbonScale); }
   function ribbonPath(sx, sy, sw, tx, ty) {
     const c1 = sy + (ty - sy) * 0.35;
@@ -391,8 +394,8 @@
     document.getElementById('household-box').setAttribute('width', householdWidth);
     const corpWidth = flowWidth(corpTotal);
     const localWidth = flowWidth(localTotal);
-    document.getElementById('corp-flow').setAttribute('d', ribbonPath(500, 422, corpWidth, 280, 640));
-    document.getElementById('local-flow').setAttribute('d', ribbonPath(500, 422, localWidth, 720, 640));
+    document.getElementById('corp-flow').setAttribute('d', ribbonPath(500, 442, corpWidth, 280, 640));
+    document.getElementById('local-flow').setAttribute('d', ribbonPath(500, 442, localWidth, 720, 640));
     document.getElementById('corp-box').setAttribute('x', 280 - corpWidth / 2);
     document.getElementById('corp-box').setAttribute('width', corpWidth);
     document.getElementById('local-box').setAttribute('x', 720 - localWidth / 2);
@@ -401,6 +404,7 @@
       ['Housing &amp; utilities', vals.housing.corp + vals.utilities.corp],
       ['Food &amp; agriculture', vals.food.corp],
       ['Transport &amp; vehicles', vals.transport.corp],
+      ['Household operations &amp; care', vals.householdOps.corp],
       ['Communications &amp; durables', vals.communications.corp + vals.furnishings.corp],
       ['Other spending', vals.other.corp]
     ];
@@ -409,10 +413,24 @@
       ['Housing &amp; energy', vals.housing.local + vals.utilities.local],
       ['Care &amp; support', vals.householdOps.local],
       ['Makers &amp; repair', vals.furnishings.local],
-      ['Finance &amp; services', vals.communications.local + vals.other.local]
+      ['Finance &amp; services', vals.communications.local],
+      ['Other local services', vals.other.local]
     ];
     document.getElementById('corp-list').innerHTML = corpItems.map(x => `<li>${x[0]} <b>${money(x[1])}</b></li>`).join('');
     document.getElementById('community-list').innerHTML = localItems.map(x => `<li>${x[0]} <b>${money(x[1])}</b></li>`).join('');
+    function renderSubnodes(id, items) {
+      const x = id === 'corp-subnodes' ? 170 : 610;
+      const fill = id === 'corp-subnodes' ? '#fbeee9' : '#e9f1e8';
+      const color = id === 'corp-subnodes' ? '#cf3e2e' : '#2c9e6e';
+      return items.map((item, i) => {
+        const y = 770 + i * 34;
+        return `<rect x="${x}" y="${y}" width="220" height="28" fill="${fill}" stroke="#dcd2be"/>
+          <text x="${x+10}" y="${y+19}" font-size="12" fill="#181611">${item[0]}</text>
+          <text x="${x+210}" y="${y+19}" text-anchor="end" font-size="12" fill="${color}">${money(item[1])}</text>`;
+      }).join('');
+    }
+    document.getElementById('corp-subnodes').innerHTML = renderSubnodes('corp-subnodes', corpItems);
+    document.getElementById('local-subnodes').innerHTML = renderSubnodes('local-subnodes', localItems);
   }
   sankeyRange.addEventListener('input', () => { manualSankey = true; updateSankey(); });
   updateSankey();
@@ -437,6 +455,7 @@
   }
   function update(){
     if (!manualSankey) {
+      sankeyPanel.classList.toggle('released', window.scrollY >= storyStart - 24);
       const scrollShift = Math.max(0, Math.min(100, (window.scrollY - sankeyStart) / Math.max(1, storyStart - sankeyStart) * 100));
       if (Number(sankeyRange.value) !== scrollShift) {
         sankeyRange.value = scrollShift;
