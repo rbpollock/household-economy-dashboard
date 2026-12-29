@@ -446,14 +446,12 @@
   function update(){
     if (!manualSankey) {
       const scrollShift = Math.max(0, Math.min(100, (window.scrollY - dialStart) / Math.max(1, storyStart - dialStart) * 100));
-      sankeyVisual.classList.toggle('released', scrollShift >= 100);
       if (Number(sankeyRange.value) !== scrollShift) {
         sankeyRange.value = scrollShift;
         updateSankey();
       }
-    } else {
-      sankeyVisual.classList.toggle('released', Number(sankeyRange.value) >= 100);
     }
+    sankeyVisual.classList.toggle('released', Number(sankeyRange.value) >= 100);
     const marker = window.scrollY + window.innerHeight * .45;
     let idx = 0;
     scenes.forEach((s,i)=>{ if(marker >= s.offsetTop) idx=i; });
