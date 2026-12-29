@@ -23,7 +23,10 @@
 <style>
   .sankey-panel{position:relative;background:var(--bg);border-bottom:1px solid var(--line);padding:4px 0 26px;margin-bottom:18px}
   .sankey-grid{position:sticky;top:76px;z-index:20;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.42fr) 86px;grid-template-areas:"diagram controls meter";gap:20px;align-items:start}
-  .sankey-grid.fixed{position:fixed;top:76px;left:50%;transform:translateX(-50%);width:min(1160px,calc(100vw - 24px));max-height:calc(100vh - 86px);overflow:auto;z-index:30}
+  .sankey-grid.fixed{position:fixed;top:76px;left:50%;transform:translateX(-50%);width:min(1160px,calc(100vw - 24px));max-height:calc(100vh - 86px);overflow:auto;z-index:30;grid-template-columns:1fr;grid-template-areas:"controls"}
+  .sankey-grid.fixed .sankey-svg-wrap,.sankey-grid.fixed .wellbeing-meter{display:none}
+  .sankey-grid.fixed .sankey-controls{grid-area:controls}
+  .sankey-grid.fixed .sankey-kpi{display:none}
   .sankey-sticky-space{display:none}
   .sankey-grid.released{position:relative;top:auto;z-index:1}
   .sankey-panel h2{font-size:clamp(28px,3.8vw,46px);margin:6px 0 8px}
@@ -171,8 +174,8 @@
             <text class="flow-label center" x="500" y="370" text-anchor="middle">AVERAGE HOUSEHOLD</text>
             <text class="flow-label small" x="500" y="397" text-anchor="middle">income → spending</text>
           </g>
-          <path id="corp-flow" class="flow flow-corp" d="M445 442 C445 510 280 510 280 700"/>
-          <path id="local-flow" class="flow flow-local" d="M555 442 C555 510 720 510 720 700"/>
+          <g id="category-flows" aria-label="Spending category flows"></g>
+          <g id="spending-categories" aria-label="Spending categories"></g>
           <g class="flow-corp-node">
             <rect id="corp-box" x="170" y="700" width="220" height="100" rx="2"/>
             <text class="flow-label red" x="280" y="741" text-anchor="middle">BIG CORPORATIONS</text>
@@ -205,10 +208,6 @@
         <input id="local-shift" type="range" min="0" max="100" value="0" step="0.1" />
         <div class="sankey-readout"><span>Baseline</span><span>Stretch localization</span></div>
         <div class="sankey-kpi" aria-live="polite"><b id="local-share">27.7%</b><span>local spending<br>at baseline</span></div>
-        <p class="chart-note">Scroll down to move the dial; drag the slider to take over. 0% = the model’s baseline. 100% = the stretch scenario with high local shares in food, housing, care, makers, communications and other spending.</p>
-        <p class="chart-note"><b id="local-dollars">$22,727 local</b> · <b id="corp-dollars">$59,178 corporate</b></p>
-        <p class="chart-note" id="source-note">Wage sources: 25% local employers/co-ops · 75% corporate employers</p>
-        <p class="chart-note">The input sources change with the slider: local employer/co-op income grows while corporate-employer income shrinks. Income sources remain stylized, not measured sector accounts. Wages &amp; salaries are 65% of modeled spending, split by employer type; small business/self-employment is 15%, transfers/benefits 12%, and other income 8%. Hover or focus the diagram for breakout details.</p>
       </div>
       <div class="wellbeing-meter" id="wellbeing-meter" aria-label="Wellbeing index meter">
         <div class="meter-label">WELLBEING</div>
@@ -337,10 +336,12 @@
   sankeyPanel.insertBefore(sankeySpacer, sankeyVisual);
   const sankeyStart = sankeyPanel.offsetTop;
   let sankeyStickyHeight = sankeyVisual.getBoundingClientRect().height;
-  const dialStart = sankeyStart + window.innerHeight * 0.75;
+  const dialStart = 0;
+  const sankeyStickyStart = sankeyStart + (sankeyPanel.querySelector('.sub') ? sankeyPanel.querySelector('.sub').offsetTop + sankeyPanel.querySelector('.sub').offsetHeight : 0) - 76;
   const storyStart = document.getElementById('kitchen').offsetTop;
   let manualSankey = false;
   const sankeyRange = document.getElementById('local-shift');
+  let categoryFlowState = [];
   const money = n => '$' + Math.round(n).toLocaleString('en-US');
   const stretchShares = { housing:0.98, utilities:0.95, food:0.90, transport:0.85, householdOps:0.95, furnishings:0.85, communications:0.85, other:0.90 };
   const modeledBase = TM.LOCAL_SECTORS.filter(s => s.baseSpend != null).reduce((a,s) => a + s.baseSpend, 0);
@@ -369,12 +370,14 @@
       const targetY = (caption.getBoundingClientRect().bottom - svg.getBoundingClientRect().top) / scale;
       const box = document.getElementById('local-box');
       box.setAttribute('y', targetY - 100);
-      const width = parseFloat(box.getAttribute('width'));
-      document.getElementById('local-flow').setAttribute('d', ribbonPath(500, 442, width, 720, targetY));
+      categoryFlowState.forEach((cat, i) => {
+        const path = document.getElementById('category-local-flow-' + i);
+        if (path) path.setAttribute('d', ribbonPath(cat.x, 570, flowWidth(cat.local), 720, targetY));
+      });
     }
   }
   function updateStickyState() {
-    const shouldStick = window.scrollY >= sankeyStart - 76 && Number(sankeyRange.value) < 100;
+    const shouldStick = window.scrollY >= sankeyStickyStart && Number(sankeyRange.value) < 100;
     if (!sankeyVisual.classList.contains('fixed')) {
       sankeyStickyHeight = sankeyVisual.getBoundingClientRect().height;
     }
@@ -399,6 +402,7 @@
     }));
     const localTotal = sankeySectors.reduce((a,s) => a + vals[s.key].local, 0);
     const corpTotal = sankeyTotal - localTotal;
+    const localShare = localTotal / sankeyTotal * 100;
     document.getElementById('shift-label').textContent = Number(sankeyRange.value).toFixed(1) + '%';
     const wellbeingScore = Math.round(shift * 100);
     document.getElementById('wellbeing-fill').style.height = wellbeingScore + '%';
@@ -413,10 +417,7 @@
       void keywordEl.offsetWidth;
       keywordEl.classList.add('pop');
     }
-    document.getElementById('source-note').textContent = 'Wage sources: ' + Math.round(wageLocalShare * 100) + '% local employers/co-ops · ' + Math.round((1 - wageLocalShare) * 100) + '% corporate employers';
-    document.getElementById('local-share').textContent = (localTotal / sankeyTotal * 100).toFixed(1) + '%';
-    document.getElementById('local-dollars').textContent = money(localTotal) + ' local';
-    document.getElementById('corp-dollars').textContent = money(corpTotal) + ' corporate';
+    document.getElementById('local-share').innerText = localShare.toFixed(1) + '%';
     document.getElementById('local-total').textContent = money(localTotal) + ' / yr';
     document.getElementById('corp-total').textContent = money(corpTotal) + ' / yr';
     const sourceAmounts = [
@@ -439,8 +440,24 @@
     document.getElementById('household-box').setAttribute('width', householdWidth);
     const corpWidth = flowWidth(corpTotal);
     const localWidth = flowWidth(localTotal);
-    document.getElementById('corp-flow').setAttribute('d', ribbonPath(500, 442, corpWidth, 280, 700));
-    document.getElementById('local-flow').setAttribute('d', ribbonPath(500, 442, localWidth, 720, 700));
+    const categories = [
+      {name:'Food', total:vals.food.corp+vals.food.local, corp:vals.food.corp, local:vals.food.local},
+      {name:'Housing', total:vals.housing.corp+vals.housing.local, corp:vals.housing.corp, local:vals.housing.local},
+      {name:'Energy', total:vals.utilities.corp+vals.utilities.local, corp:vals.utilities.corp, local:vals.utilities.local},
+      {name:'Communications', total:vals.communications.corp+vals.communications.local, corp:vals.communications.corp, local:vals.communications.local},
+      {name:'Other spending', total:vals.other.corp+vals.other.local, corp:vals.other.corp, local:vals.other.local}
+    ];
+    categoryFlowState = categories.map((cat, i) => ({...cat, x:100+i*200, width:Math.max(100, flowWidth(cat.total))}));
+    document.getElementById('category-flows').innerHTML = categoryFlowState.map((cat, i) =>
+      `<path id="category-input-flow-${i}" class="flow flow-household" d="${ribbonPath(500,442,flowWidth(cat.total),cat.x,500)}"/>
+       <path id="category-corp-flow-${i}" class="flow flow-corp" d="${ribbonPath(cat.x,570,flowWidth(cat.corp),280,700)}"/>
+       <path id="category-local-flow-${i}" class="flow flow-local" d="${ribbonPath(cat.x,570,flowWidth(cat.local),720,700)}"/>`
+    ).join('');
+    document.getElementById('spending-categories').innerHTML = categoryFlowState.map(cat =>
+      `<rect x="${cat.x-cat.width/2}" y="500" width="${cat.width}" height="70" fill="#f1ead9" stroke="#dcd2be"/>
+       <text class="flow-label" x="${cat.x}" y="526" text-anchor="middle">${cat.name}</text>
+       <text class="flow-label small" x="${cat.x}" y="548" text-anchor="middle">${money(cat.total)}</text>`
+    ).join('');
     document.getElementById('corp-box').setAttribute('x', 280 - corpWidth / 2);
     document.getElementById('corp-box').setAttribute('width', corpWidth);
     document.getElementById('local-box').setAttribute('x', 720 - localWidth / 2);
