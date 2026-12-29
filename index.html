@@ -61,11 +61,11 @@
   .flow-corp{fill:#cf3e2e;opacity:.72}
   .flow-local{fill:#2c9e6e;opacity:.76}
   .flow-node{fill:#fffdf7;stroke:#dcd2be;stroke-width:1}
-  .flow-label{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:12px;fill:#181611}
+  .flow-label{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:13px;fill:#181611}
   .flow-label.small{font-size:12px;fill:#6c6455}
-  .flow-label.red{fill:#a01c14;font-weight:800}
-  .flow-label.green{fill:#2c6740;font-weight:800}
-  .flow-label.center{font-size:18px;font-weight:800;fill:#181611}
+  .flow-label.red{fill:#a01c14;font-size:18px;font-weight:800}
+  .flow-label.green{fill:#2c6740;font-size:18px;font-weight:800}
+  .flow-label.center{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:22px;font-weight:600;fill:#181611;letter-spacing:-.01em}
   .flow-source{fill:#f5e2c2;stroke:#dcd2be;stroke-width:1}
   .flow-household{fill:#f5e2c2;stroke:#9a5b00;stroke-width:2}
   .flow-corp-node{fill:#fbeee9;stroke:#a01c14;stroke-width:2}
@@ -164,7 +164,7 @@
     <p class="sub">A household is not just a shopper; it is a small economy. Money arrives as income, then flows outward to big corporations or circulates through community institutions. Drag the slider to see how a general shift toward localization changes the balance.</p>
     <div class="sankey-grid">
       <div class="sankey-svg-wrap">
-        <svg viewBox="0 0 1000 1020" role="img" aria-label="Vertical Sankey diagram of household money flowing from income sources to big corporations and community institutions">
+        <svg viewBox="0 0 1000 800" role="img" aria-label="Vertical Sankey diagram of household money flowing from income sources to big corporations and community institutions">
           <g class="flow-source">
             <rect id="source-box-0" x="70" y="80" width="170" height="44" rx="2"/>
             <rect id="source-box-1" x="250" y="80" width="170" height="44" rx="2"/>
@@ -209,9 +209,6 @@
           <text class="flow-label" x="875" y="42" text-anchor="middle">OTHER INCOME</text>
           <text class="flow-label small" id="source-amount-4" x="875" y="142" text-anchor="middle">$6,552 / yr</text>
           <text class="flow-label small" x="40" y="520">Stylized income sources</text>
-          <g id="corp-subnodes" aria-label="Corporate output subcategories"></g>
-          <g id="local-subnodes" aria-label="Community output subcategories"></g>
-          <g id="sector-nodes" aria-label="Sector breakdown"></g>
         </svg>
       </div>
       <div class="sankey-controls">
@@ -230,16 +227,6 @@
         <div class="meter-score" id="wellbeing-value">0</div>
         <div class="meter-keywords" id="wellbeing-keywords">food security · housing stability</div>
         <div class="chart-note" style="font-size:9px;text-align:center;margin-top:8px">illustrative index</div>
-      </div>
-    </div>
-    <div class="flow-legend">
-      <div class="box corp">
-        <h3>Big corporations</h3>
-        <ul id="corp-list"></ul>
-      </div>
-      <div class="box community">
-        <h3>Community</h3>
-        <ul id="community-list"></ul>
       </div>
     </div>
     <p class="chart-note">Income sources on the left are stylized allocations, not a claim about the source of every household’s income. The spending side uses the BLS Consumer Expenditure Survey baseline and modeled local-share assumptions. “Community” means modeled local ownership and spending, including co-ops, public institutions, care, makers and local finance; it does not mean every good is produced locally.</p>
@@ -357,6 +344,7 @@
   const sankeyPanel = document.getElementById('money-flow');
   const sankeyVisual = sankeyPanel.querySelector('.sankey-grid');
   const sankeyStart = sankeyPanel.offsetTop;
+  const dialStart = sankeyStart + 160;
   const storyStart = document.getElementById('kitchen').offsetTop;
   let manualSankey = false;
   const sankeyRange = document.getElementById('local-shift');
@@ -434,37 +422,6 @@
     document.getElementById('corp-box').setAttribute('width', corpWidth);
     document.getElementById('local-box').setAttribute('x', 720 - localWidth / 2);
     document.getElementById('local-box').setAttribute('width', localWidth);
-    const corpItems = [
-      ['Housing &amp; utilities', vals.housing.corp + vals.utilities.corp],
-      ['Food &amp; agriculture', vals.food.corp],
-      ['Transport &amp; vehicles', vals.transport.corp],
-      ['Household operations &amp; care', vals.householdOps.corp],
-      ['Communications &amp; durables', vals.communications.corp + vals.furnishings.corp],
-      ['Other spending', vals.other.corp]
-    ];
-    const localItems = [
-      ['Food &amp; farms', vals.food.local],
-      ['Housing &amp; energy', vals.housing.local + vals.utilities.local],
-      ['Care &amp; support', vals.householdOps.local],
-      ['Makers &amp; repair', vals.furnishings.local],
-      ['Finance &amp; services', vals.communications.local],
-      ['Other local services', vals.other.local]
-    ];
-    document.getElementById('corp-list').innerHTML = corpItems.map(x => `<li>${x[0]} <b>${money(x[1])}</b></li>`).join('');
-    document.getElementById('community-list').innerHTML = localItems.map(x => `<li>${x[0]} <b>${money(x[1])}</b></li>`).join('');
-    function renderSubnodes(id, items) {
-      const x = id === 'corp-subnodes' ? 170 : 610;
-      const fill = id === 'corp-subnodes' ? '#fbeee9' : '#e9f1e8';
-      const color = id === 'corp-subnodes' ? '#cf3e2e' : '#2c9e6e';
-      return items.map((item, i) => {
-        const y = 770 + i * 34;
-        return `<rect x="${x}" y="${y}" width="220" height="28" fill="${fill}" stroke="#dcd2be"/>
-          <text x="${x+10}" y="${y+19}" font-size="12" fill="#181611">${item[0]}</text>
-          <text x="${x+210}" y="${y+19}" text-anchor="end" font-size="12" fill="${color}">${money(item[1])}</text>`;
-      }).join('');
-    }
-    document.getElementById('corp-subnodes').innerHTML = renderSubnodes('corp-subnodes', corpItems);
-    document.getElementById('local-subnodes').innerHTML = renderSubnodes('local-subnodes', localItems);
   }
   sankeyRange.addEventListener('input', () => { manualSankey = true; updateSankey(); });
   updateSankey();
@@ -487,7 +444,7 @@
   }
   function update(){
     if (!manualSankey) {
-      const scrollShift = Math.max(0, Math.min(100, (window.scrollY - sankeyStart) / Math.max(1, storyStart - sankeyStart) * 100));
+      const scrollShift = Math.max(0, Math.min(100, (window.scrollY - dialStart) / Math.max(1, storyStart - dialStart) * 100));
       sankeyVisual.classList.toggle('released', scrollShift >= 100);
       if (Number(sankeyRange.value) !== scrollShift) {
         sankeyRange.value = scrollShift;
