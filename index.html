@@ -45,7 +45,8 @@
   .wellbeing-meter .meter-keywords{font-size:10px;line-height:1.35;color:var(--muted);text-align:center;margin-top:9px}
   .wellbeing-meter .meter-keywords.pop{animation:wellbeing-pop .35s ease both}
   @keyframes wellbeing-pop{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-  .flow-legend{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .flow-legend{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;opacity:0;max-height:0;overflow:hidden;visibility:hidden;transition:opacity .25s ease,max-height .35s ease}
+  .sankey-panel:hover .flow-legend,.sankey-panel:focus-within .flow-legend{opacity:1;max-height:420px;visibility:visible}
   .flow-legend .box{background:var(--paper);border:1px solid var(--line);padding:14px}
   .flow-legend h3{font-size:18px;margin:0 0 8px}
   .flow-legend ul{font-size:11px;line-height:1.55;color:#4b4539;margin:0;padding-left:17px}
@@ -54,6 +55,8 @@
   .flow-legend .corp{border-top:3px solid var(--red)}
   .flow-legend .community{border-top:3px solid #2c6740}
   .flow{fill-opacity:.74;stroke:none;transition:opacity .3s ease}
+  #corp-subnodes,#local-subnodes{opacity:0;transition:opacity .25s ease}
+  .sankey-grid:hover #corp-subnodes,.sankey-grid:hover #local-subnodes,.sankey-grid:focus-within #corp-subnodes,.sankey-grid:focus-within #local-subnodes{opacity:1}
   .flow-in{fill:#d98c2b;opacity:.72}
   .flow-corp{fill:#cf3e2e;opacity:.72}
   .flow-local{fill:#2c9e6e;opacity:.76}
@@ -126,6 +129,9 @@
     .scene p{font-size:14px}
     .scene .stat b{font-size:37px}
     .scene-dots{display:none}
+    .story-art{max-height:28vh;overflow:hidden}
+    .art-frame{height:min(28vh,220px);aspect-ratio:auto}
+    .art-image{object-fit:contain}
   }
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
@@ -216,7 +222,7 @@
         <p class="chart-note">Scroll down to move the dial; drag the slider to take over. 0% = the model’s baseline. 100% = the stretch scenario with high local shares in food, housing, care, makers, communications and other spending.</p>
         <p class="chart-note"><b id="local-dollars">$22,727 local</b> · <b id="corp-dollars">$59,178 corporate</b></p>
         <p class="chart-note" id="source-note">Wage sources: 25% local employers/co-ops · 75% corporate employers</p>
-        <p class="chart-note">The input sources change with the slider: local employer/co-op income grows while corporate-employer income shrinks. Income sources remain stylized, not measured sector accounts. Wages &amp; salaries are 65% of modeled spending, split by employer type; small business/self-employment is 15%, transfers/benefits 12%, and other income 8%.</p>
+        <p class="chart-note">The input sources change with the slider: local employer/co-op income grows while corporate-employer income shrinks. Income sources remain stylized, not measured sector accounts. Wages &amp; salaries are 65% of modeled spending, split by employer type; small business/self-employment is 15%, transfers/benefits 12%, and other income 8%. Hover or focus the diagram for breakout details.</p>
       </div>
       <div class="wellbeing-meter" id="wellbeing-meter" aria-label="Wellbeing index meter">
         <div class="meter-label">WELLBEING</div>
@@ -481,12 +487,14 @@
   }
   function update(){
     if (!manualSankey) {
-      sankeyVisual.classList.toggle('released', window.scrollY >= storyStart - 24);
       const scrollShift = Math.max(0, Math.min(100, (window.scrollY - sankeyStart) / Math.max(1, storyStart - sankeyStart) * 100));
+      sankeyVisual.classList.toggle('released', scrollShift >= 100);
       if (Number(sankeyRange.value) !== scrollShift) {
         sankeyRange.value = scrollShift;
         updateSankey();
       }
+    } else {
+      sankeyVisual.classList.toggle('released', Number(sankeyRange.value) >= 100);
     }
     const marker = window.scrollY + window.innerHeight * .45;
     let idx = 0;
