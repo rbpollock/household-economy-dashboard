@@ -36,10 +36,9 @@
   .sankey-kpi b{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:33px;line-height:1;color:var(--red)}
   .sankey-kpi span{font-size:10px;color:var(--muted);line-height:1.35}
   .sankey-svg-wrap{overflow:visible;grid-area:diagram}
-  .sankey-svg-wrap svg{display:block;width:100%;min-width:0;height:auto;max-height:calc(100vh - 160px)}
-  .wellbeing-meter{grid-area:meter;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:420px;padding-top:18px}
-  .wellbeing-meter .meter-label{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--red);font-weight:800;writing-mode:vertical-rl}
-  .wellbeing-meter .meter-track{height:360px;width:28px;background:#f1ead9;border:1px solid var(--line);display:flex;align-items:flex-end;margin-top:10px}
+  .sankey-svg-wrap svg{display:block;width:100%;min-width:0;height:270px;min-height:270px;max-height:270px}
+  .wellbeing-meter{grid-area:meter;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:320px;padding-top:18px}
+  .wellbeing-meter .meter-track{height:270px;width:28px;background:#f1ead9;border:1px solid var(--line);display:flex;align-items:flex-end;margin-top:10px}
   .wellbeing-meter .meter-fill{width:100%;height:0%;background:#2c9e6e;transition:height .45s ease}
   .wellbeing-meter .meter-score{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:29px;line-height:1;color:#2c6740;margin-top:9px}
   .wellbeing-meter .meter-keywords{font-size:10px;line-height:1.35;color:var(--muted);text-align:center;margin-top:9px}
@@ -332,7 +331,7 @@
   const sankeyPanel = document.getElementById('money-flow');
   const sankeyVisual = sankeyPanel.querySelector('.sankey-grid');
   const sankeyStart = sankeyPanel.offsetTop;
-  const dialStart = sankeyStart + 160;
+  const dialStart = sankeyStart + window.innerHeight * 0.75;
   const storyStart = document.getElementById('kitchen').offsetTop;
   let manualSankey = false;
   const sankeyRange = document.getElementById('local-shift');
