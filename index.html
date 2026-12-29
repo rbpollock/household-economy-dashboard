@@ -36,7 +36,7 @@
   .sankey-kpi b{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:33px;line-height:1;color:var(--red)}
   .sankey-kpi span{font-size:10px;color:var(--muted);line-height:1.35}
   .sankey-svg-wrap{overflow:visible;grid-area:diagram}
-  .sankey-svg-wrap svg{display:block;width:100%;min-width:0;height:270px;min-height:270px;max-height:270px}
+  .sankey-svg-wrap svg{display:block;width:100%;min-width:0;height:auto;max-height:none}
   .wellbeing-meter{grid-area:meter;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:320px;padding-top:18px}
   .wellbeing-meter .meter-track{height:270px;width:28px;background:#f1ead9;border:1px solid var(--line);display:flex;align-items:flex-end;margin-top:10px}
   .wellbeing-meter .meter-fill{width:100%;height:0%;background:#2c9e6e;transition:height .45s ease}
@@ -169,17 +169,17 @@
             <text class="flow-label center" x="500" y="370" text-anchor="middle">AVERAGE HOUSEHOLD</text>
             <text class="flow-label small" x="500" y="397" text-anchor="middle">income → spending</text>
           </g>
-          <path id="corp-flow" class="flow flow-corp" d="M445 422 C445 510 280 510 280 640"/>
-          <path id="local-flow" class="flow flow-local" d="M555 422 C555 510 720 510 720 640"/>
+          <path id="corp-flow" class="flow flow-corp" d="M445 442 C445 510 280 510 280 700"/>
+          <path id="local-flow" class="flow flow-local" d="M555 442 C555 510 720 510 720 700"/>
           <g class="flow-corp-node">
-            <rect id="corp-box" x="170" y="640" width="220" height="100" rx="2"/>
-            <text class="flow-label red" x="280" y="681" text-anchor="middle">BIG CORPORATIONS</text>
-            <text class="flow-label small" id="corp-total" x="280" y="708" text-anchor="middle">$59,178 / yr</text>
+            <rect id="corp-box" x="170" y="700" width="220" height="100" rx="2"/>
+            <text class="flow-label red" x="280" y="741" text-anchor="middle">BIG CORPORATIONS</text>
+            <text class="flow-label small" id="corp-total" x="280" y="768" text-anchor="middle">$59,178 / yr</text>
           </g>
           <g class="flow-local-node">
-            <rect id="local-box" x="610" y="640" width="220" height="100" rx="2"/>
-            <text class="flow-label green" x="720" y="681" text-anchor="middle">COMMUNITY</text>
-            <text class="flow-label small" id="local-total" x="720" y="708" text-anchor="middle">$22,727 / yr</text>
+            <rect id="local-box" x="610" y="700" width="220" height="100" rx="2"/>
+            <text class="flow-label green" x="720" y="741" text-anchor="middle">COMMUNITY</text>
+            <text class="flow-label small" id="local-total" x="720" y="768" text-anchor="middle">$22,727 / yr</text>
           </g>
           <text class="flow-label" x="155" y="42" text-anchor="middle">CORPORATE</text>
           <text class="flow-label" x="155" y="60" text-anchor="middle">EMPLOYERS</text>
@@ -353,6 +353,20 @@
     const c2 = sy + (ty - sy) * 0.65;
     return `M ${sx-sw/2} ${sy} C ${sx-sw/2} ${c1} ${tx-sw/2} ${c2} ${tx-sw/2} ${ty} L ${tx+sw/2} ${ty} C ${tx+sw/2} ${c2} ${sx+sw/2} ${c1} ${sx+sw/2} ${sy} Z`;
   }
+  function alignSankeyHeight() {
+    const meter = document.getElementById('wellbeing-meter');
+    const svg = document.querySelector('#money-flow svg');
+    if (meter && svg) {
+      svg.style.height = meter.getBoundingClientRect().height + 'px';
+      const caption = meter.querySelector('.chart-note');
+      const scale = svg.getBoundingClientRect().height / 800;
+      const targetY = (caption.getBoundingClientRect().bottom - svg.getBoundingClientRect().top) / scale;
+      const box = document.getElementById('local-box');
+      box.setAttribute('y', targetY - 100);
+      const width = parseFloat(box.getAttribute('width'));
+      document.getElementById('local-flow').setAttribute('d', ribbonPath(500, 442, width, 720, targetY));
+    }
+  }
   function updateSankey() {
     const shift = Number(sankeyRange.value) / 100;
     const wageLocalShare = 0.25 + (0.70 - 0.25) * shift;
@@ -403,8 +417,8 @@
     document.getElementById('household-box').setAttribute('width', householdWidth);
     const corpWidth = flowWidth(corpTotal);
     const localWidth = flowWidth(localTotal);
-    document.getElementById('corp-flow').setAttribute('d', ribbonPath(500, 442, corpWidth, 280, 640));
-    document.getElementById('local-flow').setAttribute('d', ribbonPath(500, 442, localWidth, 720, 640));
+    document.getElementById('corp-flow').setAttribute('d', ribbonPath(500, 442, corpWidth, 280, 700));
+    document.getElementById('local-flow').setAttribute('d', ribbonPath(500, 442, localWidth, 720, 700));
     document.getElementById('corp-box').setAttribute('x', 280 - corpWidth / 2);
     document.getElementById('corp-box').setAttribute('width', corpWidth);
     document.getElementById('local-box').setAttribute('x', 720 - localWidth / 2);
@@ -452,6 +466,7 @@
     } else {
       img.style.transform = 'translateY('+((p-.5)*-24)+'px) scale('+(1.04-.04*p)+')';
     }
+    alignSankeyHeight();
   }
   window.addEventListener('scroll', update, {passive:true});
   window.addEventListener('resize', update, {passive:true});
