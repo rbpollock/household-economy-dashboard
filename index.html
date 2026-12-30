@@ -23,10 +23,8 @@
 <style>
   .sankey-panel{position:relative;background:var(--bg);border-bottom:1px solid var(--line);padding:4px 0 26px;margin-bottom:18px}
   .sankey-grid{position:sticky;top:76px;z-index:20;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.42fr) 86px;grid-template-areas:"diagram controls meter";gap:20px;align-items:start}
-  .sankey-grid.fixed{position:fixed;top:76px;left:50%;transform:translateX(-50%);width:min(1160px,calc(100vw - 24px));max-height:calc(100vh - 86px);overflow:auto;z-index:30;grid-template-columns:1fr;grid-template-areas:"controls"}
-  .sankey-grid.fixed .sankey-svg-wrap,.sankey-grid.fixed .wellbeing-meter{display:none}
+  .sankey-grid.fixed{position:fixed;top:76px;left:50%;transform:translateX(-50%);width:min(1160px,calc(100vw - 24px));max-height:calc(100vh - 86px);overflow:auto;z-index:30;grid-template-columns:minmax(0,1fr) minmax(260px,.42fr) 86px;grid-template-areas:"diagram controls meter"}
   .sankey-grid.fixed .sankey-controls{grid-area:controls}
-  .sankey-grid.fixed .sankey-kpi{display:none}
   .sankey-sticky-space{display:none}
   .sankey-grid.released{position:relative;top:auto;z-index:1}
   .sankey-panel h2{font-size:clamp(28px,3.8vw,46px);margin:6px 0 8px}
@@ -63,7 +61,7 @@
   .flow-household{fill:#f5e2c2;stroke:#9a5b00;stroke-width:2}
   .flow-corp-node{fill:#fbeee9;stroke:#a01c14;stroke-width:2}
   .flow-local-node{fill:#e9f1e8;stroke:#2c6740;stroke-width:2}
-  @media(max-width:900px){.sankey-grid{grid-template-columns:minmax(0,1fr) 86px;grid-template-areas:"diagram meter" "controls controls"}.sankey-controls{margin-top:10px}.wellbeing-meter{min-height:320px}}
+  @media(max-width:900px){.sankey-grid{grid-template-columns:minmax(0,1fr) 86px;grid-template-areas:"diagram meter" "controls controls"}.sankey-grid.fixed{grid-template-columns:minmax(0,1fr) 86px;grid-template-areas:"diagram meter" "controls controls"}.sankey-controls{margin-top:10px}.wellbeing-meter{min-height:320px}}
   .story-intro{max-width:860px;padding:24px 0 28px;border-bottom:1px solid var(--line);margin-bottom:12px}
   .story-intro h1{font-size:clamp(44px,6.5vw,86px);line-height:.92;letter-spacing:-.035em;margin:10px 0 16px}
   .story-intro .deck{font-size:clamp(17px,1.9vw,21px);max-width:760px}
