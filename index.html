@@ -61,7 +61,7 @@
   .flow-household{fill:#f5e2c2;stroke:#9a5b00;stroke-width:2}
   .flow-corp-node{fill:#fbeee9;stroke:#a01c14;stroke-width:2}
   .flow-local-node{fill:#e9f1e8;stroke:#2c6740;stroke-width:2}
-  @media(max-width:900px){.sankey-grid{grid-template-columns:minmax(0,1fr) 86px;grid-template-areas:"diagram meter" "controls controls"}.sankey-grid.fixed{grid-template-columns:minmax(0,1fr) 86px;grid-template-areas:"diagram meter" "controls controls"}.sankey-controls{margin-top:10px}.wellbeing-meter{min-height:320px}}
+  @media(max-width:900px){.sankey-grid{grid-template-columns:minmax(0,1fr) 86px;grid-template-areas:"diagram meter" "controls controls"}.sankey-grid.fixed{grid-template-columns:minmax(0,1fr) 86px;grid-template-areas:"diagram meter" "controls controls";overflow:visible;max-height:none}.sankey-controls{margin-top:10px}.wellbeing-meter{min-height:320px}}
   .story-intro{max-width:860px;padding:24px 0 28px;border-bottom:1px solid var(--line);margin-bottom:12px}
   .story-intro h1{font-size:clamp(44px,6.5vw,86px);line-height:.92;letter-spacing:-.035em;margin:10px 0 16px}
   .story-intro .deck{font-size:clamp(17px,1.9vw,21px);max-width:760px}
@@ -362,7 +362,9 @@
     const meter = document.getElementById('wellbeing-meter');
     const svg = document.querySelector('#money-flow svg');
     if (meter && svg) {
-      svg.style.height = meter.getBoundingClientRect().height + 'px';
+      if (!sankeyVisual.classList.contains('fixed')) {
+        svg.style.height = meter.getBoundingClientRect().height + 'px';
+      }
       const caption = meter.querySelector('.chart-note');
       const scale = svg.getBoundingClientRect().height / 800;
       const targetY = (caption.getBoundingClientRect().bottom - svg.getBoundingClientRect().top) / scale;
