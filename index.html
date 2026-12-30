@@ -27,6 +27,7 @@
   .sankey-grid.fixed .sankey-controls{grid-area:controls}
   .sankey-sticky-space{display:none}
   .sankey-grid.released{position:relative;top:auto;z-index:1}
+  .sankey-lock{overflow:hidden}
   .sankey-panel h2{font-size:clamp(28px,3.8vw,46px);margin:6px 0 8px}
   .sankey-panel .sub{max-width:820px}
   .sankey-panel .chart-note{font-size:10.5px;line-height:1.5;max-width:760px}
@@ -378,6 +379,8 @@
   }
   function updateStickyState() {
     const shouldStick = window.scrollY >= sankeyStickyStart && Number(sankeyRange.value) < 100;
+    document.documentElement.classList.toggle('sankey-lock', shouldStick);
+    document.body.classList.toggle('sankey-lock', shouldStick);
     if (!sankeyVisual.classList.contains('fixed')) {
       sankeyStickyHeight = sankeyVisual.getBoundingClientRect().height;
     }
@@ -392,6 +395,37 @@
       sankeyVisual.classList.toggle('released', Number(sankeyRange.value) >= 100);
     }
   }
+  function advanceSankey(delta) {
+    if (!document.documentElement.classList.contains('sankey-lock')) return;
+    const next = Math.max(0, Math.min(100, Number(sankeyRange.value) + delta / Math.max(1, storyStart - dialStart) * 100));
+    sankeyRange.value = next;
+    updateSankey();
+    updateStickyState();
+    if (next >= 100) window.scrollTo({top: storyStart, behavior:'instant'});
+  }
+  window.addEventListener('wheel', e => {
+    if (!document.documentElement.classList.contains('sankey-lock')) return;
+    e.preventDefault();
+    advanceSankey(e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1));
+  }, {passive:false});
+  let sankeyTouchY = null;
+  window.addEventListener('touchstart', e => {
+    if (document.documentElement.classList.contains('sankey-lock')) sankeyTouchY = e.touches[0].clientY;
+  }, {passive:true});
+  window.addEventListener('touchmove', e => {
+    if (!document.documentElement.classList.contains('sankey-lock')) return;
+    e.preventDefault();
+    const y = e.touches[0].clientY;
+    const delta = sankeyTouchY - y;
+    sankeyTouchY = y;
+    advanceSankey(delta);
+  }, {passive:false});
+  window.addEventListener('touchend', () => { sankeyTouchY = null; }, {passive:true});
+  window.addEventListener('keydown', e => {
+    if (!document.documentElement.classList.contains('sankey-lock')) return;
+    const delta = e.key === 'PageDown' || e.key === ' ' ? window.innerHeight : e.key === 'ArrowDown' ? 40 : 0;
+    if (delta) { e.preventDefault(); advanceSankey(delta); }
+  });
   function updateSankey() {
     const shift = Number(sankeyRange.value) / 100;
     const wageLocalShare = 0.25 + (0.70 - 0.25) * shift;
