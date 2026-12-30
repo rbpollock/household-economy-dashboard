@@ -517,7 +517,7 @@
     scenes.forEach((s,j)=>{ if(s.querySelector('.scene-dots')) s.querySelector('.scene-dots').setAttribute('aria-hidden', j===i?'false':'true'); });
   }
   function update(){
-    if (!manualSankey) {
+    if (!manualSankey && !document.documentElement.classList.contains('sankey-lock')) {
       const scrollShift = Math.max(0, Math.min(100, (window.scrollY - dialStart) / Math.max(1, storyStart - dialStart) * 100));
       if (Number(sankeyRange.value) !== scrollShift) {
         sankeyRange.value = scrollShift;
